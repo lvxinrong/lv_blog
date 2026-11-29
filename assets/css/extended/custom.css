@@ -5239,45 +5239,19 @@ body.roadmap-matrix-mode .phase-toggle {
 }
 
 .home-feed-summary {
-    display: none;
+    grid-area: summary;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--secondary);
 }
 
 @media (min-width: 1024px) {
     .home-grid {
         grid-template-columns: minmax(0, 1fr) 300px;
-    }
-
-    .home-feed-item {
-        grid-template-areas:
-            "date title series"
-            "date summary summary";
-        gap: 2px 12px;
-        align-items: start;
-    }
-
-    .home-feed-date {
-        grid-area: date;
-        padding-top: 2px;
-    }
-
-    .home-feed-title {
-        grid-area: title;
-    }
-
-    .home-feed-series {
-        grid-area: series;
-        padding-top: 3px;
-    }
-
-    .home-feed-summary {
-        grid-area: summary;
-        display: -webkit-box;
-        -webkit-line-clamp: 1;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        font-size: 12.5px;
-        line-height: 1.55;
-        color: var(--secondary);
     }
 }
 
@@ -5300,8 +5274,11 @@ body.roadmap-matrix-mode .phase-toggle {
 .home-feed-item {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: baseline;
+    grid-template-areas:
+        "date title series"
+        "date summary summary";
+    gap: 2px 12px;
+    align-items: start;
     padding: 10px 14px;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -5309,12 +5286,15 @@ body.roadmap-matrix-mode .phase-toggle {
 }
 
 .home-feed-date {
+    grid-area: date;
+    padding-top: 2px;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--series, var(--accent));
 }
 
 .home-feed-title {
+    grid-area: title;
     overflow: hidden;
     font-size: 14px;
     font-weight: 600;
@@ -5329,6 +5309,8 @@ body.roadmap-matrix-mode .phase-toggle {
 }
 
 .home-feed-series {
+    grid-area: series;
+    padding-top: 3px;
     font-size: 11px;
     color: var(--secondary);
 }
