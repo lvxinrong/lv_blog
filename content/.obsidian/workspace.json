@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "llm/手搓LLM笔记32-S0性能基线与显存账本.md",
+                "file": "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "手搓LLM笔记32-S0性能基线与显存账本"
+              "title": "vLLM 与 SGLang 大模型高效推理双引擎实战"
             }
           }
         ]
@@ -187,9 +187,11 @@
   },
   "active": "071d7c7cc80fdc43",
   "lastOpenFiles": [
+    "reading/图解大模型.md",
+    "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
+    "llm/手搓LLM笔记32-S0性能基线与显存账本.md",
     "roadmap.md.tmp.89349.1796019247422",
     "llm/手搓LLM笔记31-I6-4B基座对照与边界墙.md",
-    "llm/手搓LLM笔记32-S0性能基线与显存账本.md",
     "roadmap.md.tmp.2907.1795751654154",
     "roadmap.md.tmp.2907.1795751630398",
     "roadmap.md.tmp.2907.1795751517405",
@@ -218,12 +220,10 @@
     "source/_index.md",
     "source",
     "llm/source/zhipu/_index.md",
-    "llm/source/zhipu",
     "llm/source/moonshot/_index.md",
     "llm/source/hunyuan/_index.md",
     "llm/source/deepseek/_index.md",
     "llm/source/qwen/_index.md",
-    "llm/source/_index.md",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
     "Pasted image 20261028104954.png",
