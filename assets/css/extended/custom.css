@@ -5154,6 +5154,19 @@ body.roadmap-matrix-mode .phase-toggle {
     color: var(--secondary);
 }
 
+.roadmap-north-star-evo-repo {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    white-space: nowrap;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.roadmap-north-star-evo-repo:hover {
+    text-decoration: underline;
+}
+
 /* --------------------------------------------------------------------------
    O. 统一阅读壳宽度：所有页型共享 --main-width（704 → ≥1280:820 → ≥1800:1020），
       home 仪表盘保留独立 980。右目录已移除，正文单独居中。

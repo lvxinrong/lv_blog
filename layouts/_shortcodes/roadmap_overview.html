@@ -2,7 +2,7 @@
        参数：
          north_star            当前北极星指标宣言
          north_star_evolution  北极星阶段演进（可选），用 "|" 分隔，每项格式：
-                               "标题::状态(done|closed|active|planning)::宣言与边界"
+                               "标题::状态(done|closed|active|planning)::宣言与边界::交付仓库URL(可选)"
          phases                用 "|" 分隔的阶段概览，每项格式：
                                "锚点id::阶段编号::阶段名称::状态(done|active|planning)::时间窗或进度说明"
 */ -}}
@@ -25,7 +25,7 @@
       <li>
         <span class="roadmap-north-star-evo-state is-{{ $st }}">{{ index $stateText $st | default $st }}</span>
         <strong>{{ trim (index $e 0) " " }}</strong>
-        <p>{{ trim (index $e 2) " " }}</p>
+        <p>{{ trim (index $e 2) " " }}{{- if ge (len $e) 4 }}{{- with trim (index $e 3) " " }} <a class="roadmap-north-star-evo-repo" href="{{ . }}">交付仓库 {{ path.Base . }} ↗</a>{{ end }}{{- end }}</p>
       </li>
         {{- end }}
       {{- end }}
