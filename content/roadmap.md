@@ -5,7 +5,7 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-11-27T11:49:36+08:00
+lastmod = 2026-12-01T20:55:24+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
@@ -330,7 +330,7 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
     unit="主里程碑已验收"
     delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 S1 结构实现后回填，S0 主里程碑暂不验收；S1～S9 尚未启动。"
     next="S1-A Mini MoE（下一施工点，尚未开始；S0-E 回填不阻塞其开工）"
-    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 S1 结构实现回填，主里程碑暂不验收）；S1-A 可以开始，S1-B/C 与 S2～S9 尚未启动；按 S0 → S1 → Squid-Serving → S2 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
+    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 S1 结构实现回填，主里程碑暂不验收）；S1-A 可以开始，S1-B/C 与 S2～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
     steps="s0:S0:性能基线:next, s1:S1:架构进阶:todo, s2:S2:源码地图:planning, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
 >}}
 
@@ -454,8 +454,8 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
   - 不虚构未实际阅读过的源码细节。
 {{< /milestone >}}
 
-{{< milestone id="mini-vllm" code="↳ 第三阶段主干实践" title="Squid-Serving：手搓单一主干推理引擎（vLLM / SGLang 对照）" status="planning" status_label="规划中 · 独立推理引擎工程" sub="true" question="怎样像手搓 Transformer 那样，先搭稳定主干、再逐局部替换，亲手写懂推理引擎的调度、KV 管理与输出？" summary="独立工程正式定名 `squid-serving`（仓库尚未创建、尚未上传 GitHub，不虚构仓库 URL）：负责请求调度、KV 管理、模型执行与流式输出；只创建一个独立推理引擎工程，在同一主干上用 vLLM 对照调度与 Paged KV、SGLang 对照 Radix 前缀复用，不为两者分别建工程。计划在 S0 与 S2 源码地图之后创建工程，最小闭环与测试真实通过后再上传 GitHub。第一版只支持单个 V4 / Qwen3 模型、单进程单设备固定 dtype、贪心与最小流式。" >}}
-- **工程分工与命名**：`squid-llms` 继续负责模型、训练、生成与评估；`squid-serving` 负责请求调度、KV 管理、模型执行与流式输出；模型能力复用 `squid-llms`，不复制第三份模型实现。milestone id 保留 `mini-vllm` 仅作页面锚点兼容标识，不代表单独复刻 vLLM。
+{{< milestone id="mini-vllm" code="↳ 第三阶段主干实践" title="Squid-Serving：手搓单一主干推理引擎（vLLM / SGLang 对照）" status="planning" status_label="规划中 · 独立推理引擎工程" sub="true" question="怎样像手搓 Transformer 那样，先搭稳定主干、再逐局部替换，亲手写懂推理引擎的调度、KV 管理与输出？" summary="独立工程正式定名 `squid-serving`：独立仓库已建立并同步本地，当前为空白工程，主体施工尚未开始；负责请求调度、KV 管理、模型执行与流式输出；只创建一个独立推理引擎工程，在同一主干上用 vLLM 对照调度与 Paged KV、SGLang 对照 Radix 前缀复用，不为两者分别建工程。主体施工仍按 S0 与 S2 源码地图之后推进，最小闭环与真实测试通过后才作为已实现成果展示。第一版只支持单个 V4 / Qwen3 模型、单进程单设备固定 dtype、贪心与最小流式。" >}}
+- **工程分工与命名**：`squid-llms` 继续负责模型、训练、生成与评估；`squid-serving` 负责请求调度、KV 管理、模型执行与流式输出；模型能力复用 `squid-llms`，不复制第三份模型实现。Squid-Serving 独立仓库已建立并同步本地，当前为空白工程，主体施工尚未开始。milestone id 保留 `mini-vllm` 仅作页面锚点兼容标识，不代表单独复刻 vLLM。
 - **定位与类比**：手搓 Transformer 先完成稳定主干，再替换 Attention / Norm / FFN；手搓推理引擎同理，先完成请求调度、模型执行、KV 管理与输出，再逐局部替换 Scheduler、KV Store、Attention Backend、Output Processor。vLLM 与 SGLang 都具备调度、分页 KV 与前缀复用；本项目用 vLLM 对照调度与分页管理、用 SGLang 对照 Radix 前缀复用，这只是学习侧重点，不是两者的独占功能划分。所有机制都在同一个引擎上逐步加入，不分别重写一套 vLLM 和一套 SGLang。
 - **前置依赖**：`S0` 性能基线与 `S2` 源码地图（含 vLLM V1 / SGLang 对照研读），以及已验收的 V4 / Qwen3-0.6B 串行贪心基线；位于 `S2` 之后、`S3` 之前，是 `S0～S9` 之外的实践子项目，不计入主里程碑数量，不改变任何阶段完成度。
 - **第一版范围**：一个现有 V4 / Qwen3 模型；单进程、单设备、固定 dtype；贪心生成；最小流式输出。Session 多轮历史不是第一版前置，先验收独立请求，之后再适配现有 ChatSession。
@@ -732,8 +732,11 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **交付**：《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》教程 + 可复现脚本、环境清单、兼容矩阵。
 {{< /milestone >}}
 
-{{< milestone id="h-ref" code="↳ 官方参考" title="DeepSeek DeepInfer：昇腾生产级推理开源实现" status="planning" status_label="官方一手参考 · 第四阶段期间研读" sub="true" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" question="Ascend / CANN 上的生产级推理实现长什么样，哪些机制值得我们的适配与测量借鉴？" summary="作为第四阶段研究 Ascend / CANN 生产级推理实现的官方一手资料，重点阅读核心算子、通信、内存管理、推理流程与任务调度，为算子兼容矩阵、Golden Trace 观测点、后端适配和性能测量提供参考。参考实现不等于我们的代码已达生产级。" >}}
-- **阅读重点**：核心算子、通信、内存管理、推理流程与任务调度；对照产出算子兼容矩阵、Golden Trace 观测点、后端适配与性能测量的参考依据。
+{{< milestone id="h-ref" code="↳ 官方参考" title="DeepSeek DeepInfer：昇腾离线推理开源实现" status="planning" status_label="官方一手参考 · 第四阶段期间研读" sub="true" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" question="Ascend / CANN 上的离线推理与底层适配实现长什么样，哪些机制值得我们的适配与测量借鉴？" summary="作为第四阶段研究 Ascend / CANN 离线推理与底层适配的官方一手资料，重点阅读核心算子、通信、内存管理、离线推理流程与模型执行，为算子兼容矩阵、Golden Trace 观测点、后端适配和性能测量提供参考。官方开源范围为离线推理部分，不包含完整在线服务栈；参考实现不等于我们的代码已达生产级。" >}}
+- **阅读重点**：核心算子、通信、内存管理、离线推理流程与模型执行；对照产出算子兼容矩阵、Golden Trace 观测点、后端适配与性能测量的参考依据。
+- **开源范围**：官方开源范围为离线推理部分，不包含完整在线服务栈；网关、请求路由、动态批处理、队列及其他在线控制面不属于本次开源范围；线上生产环境承接流量，不代表完整线上系统全部开源。
+- **数据口径**：公告中的线上性能与经济数据对应完整生产系统及特定硬件、模型和流量，不能直接视为开源离线部分独立运行的可复现结果。
+- **使用边界**：第四阶段只将 DeepInfer 用于离线推理与昇腾底层适配参考；Squid-Serving 的网关、请求路由、动态批处理与在线控制面仍由项目自行设计、实现与验收；第五阶段异构请求路由不将 DeepInfer 开源仓库作为直接控制面参考，继续以 vLLM / SGLang 和自研对照实验为主要依据。
 - **公告案例（归因口径）**：DeepSeek 官方公告称，其 DeepInfer 昇腾版本已在生产环境承接 DeepSeek V4.1 Flash 流量；公告数据对应昇腾 950DT-PC16 UBL128、平均 98K Tokens 输入等特定条件。
 - **引用纪律**：如引用 P50 首字时延、单流速度或每卡收入，必须同时注明硬件、模型、输入长度与“官方公告”来源，不单独抽出来做宣传。
 - **边界**：官方模型、硬件和流量与我们的 0.6B 探雷及约 27B 验收不同，不直接外推性能；昇腾 950DT 的支持不代表 Atlas 300I 或其他昇腾设备天然兼容；官方收入数据不等于成本、利润或我们的预期收益；该资料是参考实现，不表示我们的代码已经达到生产级。
