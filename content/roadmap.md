@@ -10,7 +10,7 @@ hiddenInRss = true
 ShowBreadCrumbs = false
 ShowPostNavLinks = false
 tags = ["LLM", "nanochat", "lvchat", "diy-llm", "AI-Infra", "学习笔记"]
-summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LLM，M0～M6）已 7/7 完整交付；第二阶段（已收官，施工 7/7）完成 I0～I6 主线与 CUDA、ModelV4 / Qwen3 两个番外，I6 领域后训练收官但真实 Defects4J 未见缺陷稳定最小修复目标尚未完成、暂缓待复入（后续带着新机制与明确假设在云端或其他合适算力重新打开 4B 微调）；第三阶段（当前阶段，证明系统真的有效，S0～S9（含 S1 架构进阶 Mini MoE / MLA / MTP 主线必修、S4/S8 版本主线）+ Squid-Serving 手搓单一主干推理引擎实践 + S3.5 长上下文选修，共 10 个主里程碑，S0 施工中、主里程碑验收 0/10）覆盖性能基线、架构进阶（MoE / MLA / MTP）、源码地图、手搓推理引擎、算子优化、稀疏架构与低秩表示、分布式训练与稳定性、专家并行、生产 Serving、长上下文记忆与推理协同与综合验收；第四阶段（证明模型能力真的变强了）聚焦 Agentic 后训练与能力形成，并含 V4 Pro vs Flash 架构选型研究；第五阶段沉淀 Skill 工程与工具生态；第六阶段构建多角色协作与 Agent Team 软件交付沙盘。"
+summary = "按能力层级划分为七个阶段：第一阶段（从零手搓 LLM，M0～M6）已 7/7 完整交付；第二阶段（已收官，施工 7/7）完成 I0～I6 主线与 CUDA、ModelV4 / Qwen3 两个番外，I6 领域后训练收官但真实 Defects4J 未见缺陷稳定最小修复目标尚未完成、暂缓待复入（后续带着新机制与明确假设在云端或其他合适算力重新打开 4B 微调）；第三阶段（当前阶段，证明系统真的有效，S0～S9（含 S1 架构进阶 Mini MoE / MLA / MTP 主线必修、S4/S8 版本主线）+ Squid-Serving 手搓单一主干推理引擎实践 + S3.5 长上下文选修，共 10 个主里程碑，S0 施工中、主里程碑验收 0/10）覆盖性能基线、架构进阶（MoE / MLA / MTP）、源码地图、手搓推理引擎、算子优化、稀疏架构与低秩表示、分布式训练与稳定性、专家并行、生产 Serving、长上下文记忆与推理协同与综合验收；第四阶段（规划中、未启动）为 CUDA → Ascend 国产异构推理适配与 27B 单卡验收，以 0.6B 探雷与逐层对照渐进放大到约 27B 单卡驻留验收；第五阶段（证明模型能力真的变强了）聚焦 Agentic 后训练与能力形成，并含 V4 Pro vs Flash 架构选型研究；第六阶段沉淀 Skill 工程与工具生态；第七阶段构建多角色协作与 Agent Team 软件交付沙盘。"
 [cover]
     image = "covers/lvchat-roadmap.jpg"
     alt = "lvchat 实现导图"
@@ -19,9 +19,9 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 +++
 
 {{< roadmap_overview
-    north_star="构建并持续演进可对话的小模型及其工程系统，贯通数据、训练、后训练、推理、评估与服务；用可复现、可对照、可解释的证据说明每一代版本的能力、成本与边界。"
-    north_star_archived="用纯 PyTorch 交付一个可对话的 355M 模型，并打通从数据到 WebUI 的全链路。"
-    phases="phase-01::STAGE 01 · 第一阶段::从零手搓 LLM::done::2026.10.13 → 2026.11.04 (M0～M6 已完成) | phase-02::STAGE 02 · 第二阶段::现代架构与模型承接::done::2026.11.04 → 2026.11.27 · I0～I6 施工收官 (I6 真实修复未验收、暂缓待复入) | phase-03::STAGE 03 · 第三阶段::工业级训练、推理与分布式系统::active::当前阶段 · S0～S9（含 S1 架构进阶、S4/S8 版本主线）+ Squid-Serving + S3.5 · S0 施工中 · 主里程碑验收 0/10 | phase-04::STAGE 04 · 第四阶段::后训练与领域能力形成::planning::规划中 · Agentic 后训练/能力形成/V4 Pro–Flash 选型/M7 个人语料 | phase-05::STAGE 05 · 第五阶段::Skill 工程与工具生态::planning::远期 · 扫描/排查/MCP/开源规范 | phase-06::STAGE 06 · 第六阶段::Agent 与多模型协作::planning::远期 · 多角色分工与编排闭环 · Agent Team 交付沙盘"
+    north_star="构建并持续演进可对话的小模型及其工程系统，贯通数据、训练、后训练、推理、评估与服务；进一步使同一套模型语义与 Serving 主干能够在 CUDA 和国产异构算力上迁移、观测与验收，用可复现、可对照、可解释的证据，说明每一代版本的能力、成本、兼容性与边界。"
+    north_star_evolution="第一季北极星::done::用纯 PyTorch 交付一个可对话的 355M 模型，并打通从数据到 WebUI 的全链路。 | 第二季北极星::closed::完成现代架构演进与 Qwen 权重承接，贯通数据、训练、推理、后训练和评估，建立可复现、可对照、可解释的白盒实验体系，并完成领域后训练的阶段施工。边界：第二季是阶段收官，并非所有研究目标均已验收；I6“真实 Defects4J 未见缺陷稳定最小修复”尚未完成，暂缓待复入。 | 当前 S 阶段北极星::active::证明系统真的有效：建立可信性能与资源账本，完成 MoE / MLA / MTP 等架构进阶、Squid-Serving、分布式训练与稳定性建设，使模型与推理系统可测量、可对照、可解释。 | 跨异构算力北极星（第四阶段）::planning::以 0.6B squid-llm 与 squid-serving 为最小载体，完成 CUDA 到华为昇腾 Ascend / CANN 的单卡适配与 Golden Trace 分层对照，先验证单请求推理，再接入 Serving 主干；产出可复现的兼容矩阵、适配报告与《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》教程。原则：昇腾是 NPU / AI 加速卡，不写成 GPU；设备型号、显存、CANN / 驱动 / PyTorch 与 torch_npu 版本在实验开始时确认；96GB 为目标显存级别而非已核实设备参数，不写死 1/10 成本等未核实数字，不把大显存等同于更低总成本；不追求跨设备逐 bit 相等，先 FP32 对齐语义再分析 BF16 误差；不改变 Squid-Serving 第一版不含 TP / PP / EP 的边界；该愿景为独立第四阶段（规划中、未启动），前置为第三阶段完成与 Squid-Serving 最小主干验收，不改变 S0～S9 的 10 个主里程碑，也不提前启动。"
+    phases="phase-01::STAGE 01 · 第一阶段::从零手搓 LLM::done::2026.10.13 → 2026.11.04 (M0～M6 已完成) | phase-02::STAGE 02 · 第二阶段::现代架构与模型承接::done::2026.11.04 → 2026.11.27 · I0～I6 施工收官 (I6 真实修复未验收、暂缓待复入) | phase-03::STAGE 03 · 第三阶段::工业级训练、推理与分布式系统::active::当前阶段 · S0～S9（含 S1 架构进阶、S4/S8 版本主线）+ Squid-Serving + S3.5 · S0 施工中 · 主里程碑验收 0/10 | phase-04::STAGE 04 · 第四阶段::CUDA → Ascend 国产异构推理适配与 27B 单卡验收::planning::规划中 · 0.6B 探雷 → 27B 单卡驻留验收 · 未启动 | phase-05::STAGE 05 · 第五阶段::后训练与领域能力形成::planning::规划中 · Agentic 后训练/能力形成/V4 Pro–Flash 选型/M7 个人语料 | phase-06::STAGE 06 · 第六阶段::Skill 工程与工具生态::planning::远期 · 扫描/排查/MCP/开源规范 | phase-07::STAGE 07 · 第七阶段::Agent 与多模型协作::planning::远期 · 多角色分工与编排闭环 · Agent Team 交付沙盘"
 >}}
 
 {{< roadmap_progress
@@ -312,7 +312,7 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 
 > **阶段定位**：从会写模型，进阶到理解工业级训练与推理系统；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 S1 结构实现后回填、主里程碑暂不验收，S1～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
 >
-> **推进顺序**：`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP，主线必修）→ S2 → Squid-Serving 主干实践 → S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 分布式训练与稳定性 → S6 专家并行 → S7 生产 Serving → S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 Agentic 后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP（S1），避免把结构正确、缓存收益和实际性能混为一谈；Squid-Serving 主干实践与 S3.5 均为选修或实践子项目，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
+> **推进顺序**：`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP，主线必修）→ S2 → Squid-Serving 主干实践 → S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 分布式训练与稳定性 → S6 专家并行 → S7 生产 Serving → S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 CUDA → Ascend 国产异构推理适配与 27B 单卡验收 → 第五阶段 Agentic 后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP（S1），避免把结构正确、缓存收益和实际性能混为一谈；Squid-Serving 主干实践与 S3.5 均为选修或实践子项目，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
 
 {{< roadmap_progress
     id="phase-03"
@@ -675,18 +675,73 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 
 ---
 
-## 后续演进阶段（第四至第六阶段 · 方向与依赖）
+## 第四阶段规划蓝图：CUDA → Ascend 国产异构推理适配与 27B 单卡验收（规划中）
 
-> 第四至第六阶段只保留演进方向与前置依赖，不提前拆细任务清单，也不承诺时间；**[DataWhale `diy-llm`](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html)** 作为第二至第四阶段的系统理论蓝本，按实际项目需要随时调用，无需无差别重读所有章节。
+> **阶段定位**：以已经验证的 squid-llm 与 squid-serving 为基础，先使用 0.6B 模型完成昇腾单卡探雷和逐层对照，再逐步扩大到约 27B 模型，验证同一套模型语义与 Serving 主干在 CUDA 和 Ascend / CANN 上的可迁移性、兼容性、性能、成本与边界。**本阶段规划中、未启动；前置为第三阶段完成与 Squid-Serving 最小主干验收；不改变第三阶段 S0～S9 的数量、状态与施工顺序，不提前开始环境搭建、编码或模型下载。**
+>
+> **最终目标**：在明确的 96GB 级昇腾推理卡上，运行约 27B 的目标模型，完成单卡推理与 Squid-Serving 接入验收；0.6B 只作为前期探雷和对照工具，不作为最终能力上限。候选模型为 Qwen3.5-27B 或启动时选定的约 27B 模型，不锁定未经核实的具体型号。
 
 {{< roadmap_progress
     id="phase-04"
     season="STAGE 04 · 第四阶段（规划中）"
+    title="CUDA → Ascend：国产异构推理适配与 27B 单卡验收"
+    phase_state="planning"
+    repo="squid-llms / squid-serving"
+    rules="阶段定位::国产异构推理适配与实测——0.6B 探雷 → 数值对齐 → 推理与 Serving → 27B 渐进放大 → 稳定性 / 成本 / 教程 | 前置依赖::第三阶段完成与 Squid-Serving 最小主干验收；不改变 S0～S9 的数量、状态与施工顺序 | 验收边界::只承诺推理适配与实测，不承诺 27B 训练或微调能在 96GB 单卡完成；单卡运行 27B 默认指目标权重驻留该昇腾卡，CPU / SSD Offload 必须单独标注，不冒充纯单卡驻留验收；不承诺超过 CUDA 的性能，只报告同口径实测；昇腾是 NPU / AI 加速卡，不写成 GPU；大显存不等同更低总成本；0.6B 探雷成功不等于 27B 已验收"
+    done="0"
+    total="5"
+    unit="规划里程碑（尚未启动）"
+    delivered="尚未交付；H1～H5 均为规划里程碑"
+    next="H1 · 环境与算子探雷（规划起点，未启动）"
+    planning_note="规划中 · 独立第四阶段（不再作为 S9 后番外）；按 H1 → H2 → H3 → H4 → H5 推进；96GB 为目标显存级别，具体 SKU 与可用显存实验开始时确认"
+    steps="h1:H1:环境探雷:planning, h2:H2:0.6B数值对齐:planning, h3:H3:0.6B推理Serving:planning, h4:H4:27B渐进放大:planning, h5:H5:稳定性成本教程:planning"
+>}}
+
+{{< milestone id="h1" code="H1" title="环境与算子探雷" status="planning" question="昇腾单卡上，哪些算子与计时口径可以直接信任，哪些必须回退或自实现？" summary="确认具体昇腾 SKU、实际可用显存、驱动、CANN、PyTorch 与 torch_npu 版本；验证 MatMul、RMSNorm、RoPE、Attention、KV Cache、采样与同步计时；建立算子兼容矩阵和回退清单。设备与版本在实验开始时确认，不预设未核实参数。" >}}
+- **环境确认**：具体昇腾 SKU、实际可用显存、驱动、CANN、PyTorch、torch_npu 版本逐项记录，形成环境清单。
+- **算子验证**：MatMul、RMSNorm、RoPE、Attention、KV Cache、采样与同步计时逐项最小验证。
+- **交付**：算子兼容矩阵与回退清单；探雷结论只写实测，不写推测。
+{{< /milestone >}}
+
+{{< milestone id="h2" code="H2" title="0.6B 数值对齐" status="planning" question="同一套模型语义在 CUDA 与 Ascend 上，逐层观测能否对齐到可解释的误差范围？" summary="固定权重、输入 IDs、dtype、position_offset 与贪心策略；在 Embedding、Attention、FFN、Norm、Logits、KV 写入处设置 Golden Trace 观测点；先 FP32 对齐语义，再分析 BF16 / FP16 误差。不要求跨设备逐 bit 相等，不把完整生成文本逐字一致作为唯一判据。" >}}
+- **受控条件**：固定权重、输入 IDs、dtype、position_offset 与贪心策略，两侧同口径。
+- **观测点**：Embedding、Attention、FFN、Norm、Logits、KV 写入处设 Golden Trace，逐层对照。
+- **误差口径**：先 FP32 对齐语义，再分析 BF16 / FP16 误差；不要求逐 bit 相等，不以生成文本逐字一致为唯一判据。
+{{< /milestone >}}
+
+{{< milestone id="h3" code="H3" title="0.6B 推理与 Serving" status="planning" question="0.6B 在昇腾单卡上能否跑通完整推理链路并接入 Squid-Serving 单请求主干？" summary="完成单步前向、Prefill、KV Cache、固定长度 Decode；接入 Squid-Serving 单请求主干，再评估批处理；保持设备、同步与内存统计接口清晰，不在第一版引入 TP / PP / EP。" >}}
+- **推理链路**：单步前向 → Prefill → KV Cache → 固定长度 Decode，逐步验收。
+- **Serving 接入**：先单请求主干，再评估批处理；设备、同步与内存统计接口保持清晰。
+- **边界**：第一版不引入 TP / PP / EP，与 Squid-Serving 既有边界一致。
+{{< /milestone >}}
+
+{{< milestone id="h4" code="H4" title="27B 渐进放大" status="planning" question="约 27B 模型能否以纯单卡驻留方式在昇腾上完成推理与 Serving 接入验收？" summary="先加载与前向，再单请求生成，再接入 Serving；按较短上下文逐步扩大，L=8192 可作为后续正式测量点之一，不预设原生最大上下文必须跑通。27B BF16 权重理论约 54GB 仅作显存预算起点；实际验收记录权重、KV、激活、临时工作区与运行时占用；使用量化必须与 BF16 / FP16 结果分报告。" >}}
+- **放大顺序**：加载与前向 → 单请求生成 → Serving 接入；上下文由短到长渐进。
+- **显存账本**：BF16 权重理论约 54GB 只是预算起点；验收记录权重、KV、激活、临时工作区与运行时占用。
+- **驻留口径**：默认目标权重驻留该昇腾卡；CPU / SSD Offload 单独标注，不冒充纯单卡驻留验收。
+- **精度口径**：量化结果与 BF16 / FP16 分报告，不混为同精度对照；候选模型为 Qwen3.5-27B 或启动时选定的约 27B 模型。
+{{< /milestone >}}
+
+{{< milestone id="h5" code="H5" title="稳定性、成本与教程" status="planning" question="异构适配的真实成本、稳定性与工作量能否用可复现证据说清楚？" summary="记录 TTFT、TPOT、tokens/s、峰值显存、长 run 稳定性与失败恢复；对比 CUDA 与 Ascend 的兼容差异和适配工作量；成本只根据真实硬件价格或云端账单与实测吞吐计算，不预设 1/10 成本；产出《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》及可复现脚本、环境清单和兼容矩阵。" >}}
+- **实测指标**：TTFT、TPOT、tokens/s、峰值显存、长 run 稳定性与失败恢复。
+- **对照与成本**：CUDA vs Ascend 兼容差异与适配工作量；成本只按真实硬件价格或云端账单与实测吞吐计算，不预设 1/10 成本，不把大显存等同更低总成本。
+- **交付**：《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》教程 + 可复现脚本、环境清单、兼容矩阵。
+{{< /milestone >}}
+
+---
+
+## 后续演进阶段（第五至第七阶段 · 方向与依赖）
+
+> 第五至第七阶段只保留演进方向与前置依赖，不提前拆细任务清单，也不承诺时间；**[DataWhale `diy-llm`](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html)** 作为第二至第五阶段的系统理论蓝本，按实际项目需要随时调用，无需无差别重读所有章节。
+
+{{< roadmap_progress
+    id="phase-05"
+    season="STAGE 05 · 第五阶段（规划中）"
     title="后训练与领域能力形成"
     phase_state="planning"
     hide_bar="true"
     repo="squid-llms"
-    rules="阶段定位::证明模型能力真的变强了——以 Agentic 后训练与能力形成为核心，多模态保持选修 | 前置依赖::现代架构底座已就绪，待 I4 / I5 后训练基础与第三阶段系统能力完成后展开 | 架构选型::V4 Pro vs Flash 不同资源约束下的架构取舍（模型谱系、架构选型与场景适配），逐项机制回答节省什么 / 放松条件 / 买到什么 / 是否能力形成，具备部署条件再做同口径对照 | 探索衔接::承载推理强化、模型诊断、扩层后训练（后续选修），以及下方尚未开始训练的 M7 个人中文语料 Midtrain"
+    rules="阶段定位::证明模型能力真的变强了——以 Agentic 后训练与能力形成为核心，多模态保持选修 | 前置依赖::现代架构底座已就绪，待 I4 / I5 后训练基础与第三、第四阶段完成后展开 | 架构选型::V4 Pro vs Flash 不同资源约束下的架构取舍（模型谱系、架构选型与场景适配），逐项机制回答节省什么 / 放松条件 / 买到什么 / 是否能力形成，具备部署条件再做同口径对照 | 探索衔接::承载推理强化、模型诊断、扩层后训练（后续选修），以及下方尚未开始训练的 M7 个人中文语料 Midtrain"
 >}}
 
 - **Agentic 后训练与能力形成**：大规模 Agentic 数据合成、RLVR、自我评价奖励、工具调用与环境交互，以及更进一步的推理强化；
@@ -698,7 +753,7 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 - **多模态（保持选修）**：不作为主阶段，只保留未来选修，不为补清单改变当前主线；
 - **个人中文语料 midtrain（尚未开始训练）**：承载下方 `M7` 独立彩蛋。
 
-{{< milestone id="v4-pro-flash-comparison" code="V4 Pro / Flash" title="V4 Pro vs Flash：不同资源约束下的架构取舍" status="planning" question="当资源不再那么紧张时，哪些压缩可以放松、哪些稀疏机制即使面对更高成本仍然值得保留，为什么？" summary="第四阶段正式架构选型研究（规划中，非番外 / 追新）：主线是不同资源约束下的架构取舍——逐项机制回答它节省什么资源、放松需要什么条件、增加资源买到什么、是硬件适配还是能力形成的一部分；对照覆盖参数 / 激活、Attention / KV / RoPE、长上下文、稀疏机制、量化、部署成本与任务适配，不只比参数规模。Flash 侧已有 text_config 解读，Pro 侧待官方核对；具备部署条件后再做同口径对照，不提前断言谁更强更快。" >}}
+{{< milestone id="v4-pro-flash-comparison" code="V4 Pro / Flash" title="V4 Pro vs Flash：不同资源约束下的架构取舍" status="planning" question="当资源不再那么紧张时，哪些压缩可以放松、哪些稀疏机制即使面对更高成本仍然值得保留，为什么？" summary="第五阶段正式架构选型研究（规划中，非番外 / 追新）：主线是不同资源约束下的架构取舍——逐项机制回答它节省什么资源、放松需要什么条件、增加资源买到什么、是硬件适配还是能力形成的一部分；对照覆盖参数 / 激活、Attention / KV / RoPE、长上下文、稀疏机制、量化、部署成本与任务适配，不只比参数规模。Flash 侧已有 text_config 解读，Pro 侧待官方核对；具备部署条件后再做同口径对照，不提前断言谁更强更快。" >}}
 - **定位说明**：正式研究方向（非番外、非临时追新），研究同一模型家族中 Pro 与 Flash 在不同资源约束下的架构取舍及其各自适合的任务与部署环境；服务于模型谱系、架构选型与场景适配。
 - **逐项机制四问**（对照每项机制时回答）：
   1. 它节省的是什么资源：显存、访存带宽、计算量，还是通信与调度成本？
@@ -725,8 +780,8 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 - **暂无部署条件时**：只写配置与架构差异，不提前声称 Pro 一定更强或 Flash 一定更快；没有同口径实验不写性能 / 质量 / 成本结论。
 {{< /milestone >}}
 
-{{< milestone id="m7" code="M7" title="第四阶段独立彩蛋：个人中文语料中间训练（Midtrain）" status="optional" summary="第四阶段独立彩蛋（尚未开始训练，仅完成语料盘点）：基于已就绪的 Qwen 底座与个人中文语料开展 midtrain 与评估对照。" >}}
-- **定位与当前状态**：属于第四阶段独立彩蛋（不计入第一或第二阶段主线完成度），**目前尚未开始训练**（仅完成个人语料盘点，尚未产生 midtrain loss 或新 checkpoint）。
+{{< milestone id="m7" code="M7" title="第五阶段独立彩蛋：个人中文语料中间训练（Midtrain）" status="optional" summary="第五阶段独立彩蛋（尚未开始训练，仅完成语料盘点）：基于已就绪的 Qwen 底座与个人中文语料开展 midtrain 与评估对照。" >}}
+- **定位与当前状态**：属于第五阶段独立彩蛋（不计入第一或第二阶段主线完成度），**目前尚未开始训练**（仅完成个人语料盘点，尚未产生 midtrain loss 或新 checkpoint）。
 - **底座边界说明**：第一阶段 GPT-2 355M 底座偏英文，不适合直接承接全中文个人语料；现 `I0` 现代架构改造与 Qwen 权重加载已就绪，后续将在 Qwen 底座上启动。
 - **前置依赖**：
   1. 已就绪：完成现代架构改造（`I0`）并能正确加载运行 Qwen 权重；
@@ -735,8 +790,8 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 {{< /milestone >}}
 
 {{< roadmap_progress
-    id="phase-05"
-    season="STAGE 05 · 第五阶段（远期）"
+    id="phase-06"
+    season="STAGE 06 · 第六阶段（远期）"
     title="Skill 工程与工具生态"
     phase_state="planning"
     hide_bar="true"
@@ -746,8 +801,8 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 - **核心方向**：系统扫描、生产排查、学习辅助、MCP / CLI、权限、评估、开源文档（前期实践见[《生产排查 Skill 深解》](/incident-skill/introduction/)与[《系统扫描 Skill 深解》](/scan-skill/introduction/)）。
 
 {{< roadmap_progress
-    id="phase-06"
-    season="STAGE 06 · 第六阶段（远期）"
+    id="phase-07"
+    season="STAGE 07 · 第七阶段（远期）"
     title="Agent 与多模型协作"
     phase_state="planning"
     hide_bar="true"
@@ -757,7 +812,7 @@ summary = "按能力层级划分为六个阶段：第一阶段（从零手搓 LL
 - **核心方向**：规划、执行、测试、运维分工（思路见[《企业级 AI 编程的终极形态：当模型开始分工》](/ai/enterprise-ai-model-division/)），以及记忆、上下文、权限、反馈闭环和多模型编排。
 - **独立支线**：下方 `Agent Team 软件交付沙盘` 以已有炒股系统为业务载体，演练多角色协作与可审计交付，不阻塞其他阶段。
 
-{{< milestone id="agent-team-stock-delivery" code="↳ 第六阶段支线" title="Agent Team：从需求到上线的炒股系统交付沙盘" status="planning" status_label="规划中 · 多角色软件交付沙盘" sub="true" question="怎样让多角色 Agent Team 在真实工程约束下，完成从需求到运维上线的可审计软件交付？" summary="第六阶段独立规划支线（不阻塞其他阶段）：以已有炒股系统为业务载体，组建产品 / 数据 / 后端 / 前端 / 测试 / SRE 多角色 Agent Team，打通需求—数据—后端—前端—测试—运维上线的完整交付闭环；重点是多角色协作、工具权限、工程质量与可审计交付，不是学习炒股策略，也不让 Agent 自动进行真实资金交易。" >}}
+{{< milestone id="agent-team-stock-delivery" code="↳ 第七阶段支线" title="Agent Team：从需求到上线的炒股系统交付沙盘" status="planning" status_label="规划中 · 多角色软件交付沙盘" sub="true" question="怎样让多角色 Agent Team 在真实工程约束下，完成从需求到运维上线的可审计软件交付？" summary="第七阶段独立规划支线（不阻塞其他阶段）：以已有炒股系统为业务载体，组建产品 / 数据 / 后端 / 前端 / 测试 / SRE 多角色 Agent Team，打通需求—数据—后端—前端—测试—运维上线的完整交付闭环；重点是多角色协作、工具权限、工程质量与可审计交付，不是学习炒股策略，也不让 Agent 自动进行真实资金交易。" >}}
 - **任务定位**：以已有炒股系统的真实前端、后端与数据复杂度为业务载体，组建多角色 Agent Team，打通从需求产生到运维上线的完整软件交付链路；重点是多角色协作、工具权限、工程质量和可审计交付，不是学习炒股策略，也不是让 Agent 自动进行真实资金交易。
 - **角色与交付物**：
   1. **产品 / 需求 Agent**：需求说明、用户故事、验收条件、范围边界；

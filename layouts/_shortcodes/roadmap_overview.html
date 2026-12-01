@@ -1,12 +1,13 @@
-{{- /* 导图顶部：北极星指标 + 多阶段（Phase 1～N）全局演进鸟瞰轴。
+{{- /* 导图顶部：北极星指标 + 阶段演进时间线 + 多阶段（Phase 1～N）全局演进鸟瞰轴。
        参数：
-         north_star           当前北极星指标宣言
-         north_star_archived  已归档的上一季北极星（可选，弱化显示）
-         phases               用 "|" 分隔的阶段概览，每项格式：
-                              "锚点id::阶段编号::阶段名称::状态(done|active|planning)::时间窗或进度说明"
+         north_star            当前北极星指标宣言
+         north_star_evolution  北极星阶段演进（可选），用 "|" 分隔，每项格式：
+                               "标题::状态(done|closed|active|planning)::宣言与边界"
+         phases                用 "|" 分隔的阶段概览，每项格式：
+                               "锚点id::阶段编号::阶段名称::状态(done|active|planning)::时间窗或进度说明"
 */ -}}
 {{- $northStar := .Get "north_star" -}}
-{{- $northStarArchived := .Get "north_star_archived" -}}
+{{- $evolutionRaw := .Get "north_star_evolution" -}}
 {{- $phasesRaw := .Get "phases" -}}
 
 {{- with $northStar }}
@@ -14,8 +15,21 @@
   <span class="roadmap-north-star-badge"><span class="roadmap-north-star-dot" aria-hidden="true"></span>NORTH STAR · 北极星指标</span>
   <div class="roadmap-north-star-body">
     <p class="roadmap-north-star-text">{{ . }}</p>
-    {{- with $northStarArchived }}
-    <p class="roadmap-north-star-archived">第一季北极星（已完成）：{{ . }}</p>
+    {{- with $evolutionRaw }}
+    <ol class="roadmap-north-star-evolution" aria-label="北极星阶段演进">
+      {{- range (split . "|") }}
+        {{- $e := split (trim . " ") "::" }}
+        {{- if ge (len $e) 3 }}
+          {{- $st := trim (index $e 1) " " }}
+          {{- $stateText := dict "done" "✓ 已完成" "closed" "✓ 已收官" "active" "◎ 进行中" "planning" "◌ 未启动" }}
+      <li>
+        <span class="roadmap-north-star-evo-state is-{{ $st }}">{{ index $stateText $st | default $st }}</span>
+        <strong>{{ trim (index $e 0) " " }}</strong>
+        <p>{{ trim (index $e 2) " " }}</p>
+      </li>
+        {{- end }}
+      {{- end }}
+    </ol>
     {{- end }}
   </div>
 </div>
