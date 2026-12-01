@@ -16,14 +16,18 @@ stages:
     color: "#0e8f9c"
     range: "S0～S9"
   "4":
+    word: 异构适配
+    color: "#e11d48"
+    range: "CUDA → Ascend"
+  "5":
     word: 能力形成
     color: "#d97706"
     range: "Agentic 后训练"
-  "5":
+  "6":
     word: Skill 生态
     color: "#0e8f9c"
     range: "工具与规范"
-  "6":
+  "7":
     word: Agent 协作
     color: "#7c4ddb"
     range: "多角色编排"
