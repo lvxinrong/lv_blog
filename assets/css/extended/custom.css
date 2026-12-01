@@ -521,6 +521,21 @@ a {
     color: var(--primary);
 }
 
+.post-subtitle {
+    margin: 10px 0 0;
+    font-size: clamp(16px, 2vw, 21px);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--secondary);
+}
+
+.post-motto {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    letter-spacing: 0.02em;
+    color: var(--secondary);
+}
+
 :root[data-series] .post-title::after {
     content: "";
     display: block;

@@ -20,14 +20,18 @@ stages:
     color: "#e11d48"
     range: "CUDA → Ascend"
   "5":
+    word: 设备池调度
+    color: "#0ea5e9"
+    range: "请求级路由 / 容量规划"
+  "6":
     word: 能力形成
     color: "#d97706"
     range: "Agentic 后训练"
-  "6":
+  "7":
     word: Skill 生态
     color: "#0e8f9c"
     range: "工具与规范"
-  "7":
+  "8":
     word: Agent 协作
     color: "#7c4ddb"
     range: "多角色编排"
