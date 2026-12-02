@@ -32,7 +32,7 @@
   {{- else if $planned }}
   <p class="series-latest series-empty">{{ len $planned }} 篇章节规划 · 内容待写</p>
   {{- else }}
-  <p class="series-latest series-empty">章节正在准备中</p>
+  <p class="series-latest series-empty">{{ $p.Param "curatedNote" | default "章节正在准备中" }}</p>
   {{- end }}
   {{- if eq $kind "serial" }}
   <div class="series-actions">
@@ -43,7 +43,7 @@
       {{- with index ($planned.ByDate) 0 }}<a href="{{ .RelPermalink }}">预览首篇 →</a>{{ end }}
       <a href="{{ $p.RelPermalink }}">章节目录 →</a>
     {{- else }}
-      <a href="{{ $p.RelPermalink }}">查看连载 →</a>
+      <a href="{{ $p.RelPermalink }}">{{ if $p.Param "curatedNote" }}查看收录 →{{ else }}查看连载 →{{ end }}</a>
     {{- end }}
   </div>
 </article>
