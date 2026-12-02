@@ -187,6 +187,8 @@
   },
   "active": "071d7c7cc80fdc43",
   "lastOpenFiles": [
+    "experiments/_index.md",
+    "experiments",
     "roadmap.md.tmp.5220.1796187930273",
     "inference-systems/_index.md",
     "inference-systems/squid-serving-00-runtime.md",
@@ -222,8 +224,6 @@
     "source/deepseek/_index.md",
     "source/zhipu",
     "source/qwen",
-    "source/moonshot",
-    "source/hunyuan",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
     "Pasted image 20261028104954.png",

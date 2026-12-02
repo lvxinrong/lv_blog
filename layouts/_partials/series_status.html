@@ -26,6 +26,10 @@
   {{- if $modDate.IsZero -}}{{- $modDate = $latestMod.Date -}}{{- end -}}
   {{- $facts = printf "%s · 最近更新 %s" $facts ($modDate.Format (default "2006年1月2日" site.Params.DateFormat)) -}}
 {{- end -}}
+{{- /* 策展型系列：自有文章为 0 但跨系列收录了他处原文时，补一句事实，避免被读成空白规划系列。 */ -}}
+{{- with $p.Param "curatedNote" -}}
+  {{- $facts = printf "%s · %s" $facts . -}}
+{{- end -}}
 
 {{- if eq $variant "header" -}}
 <div class="pstat pstat-header" data-series="{{ $p.Section }}" data-kind="{{ $kind }}">
