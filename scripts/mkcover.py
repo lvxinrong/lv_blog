@@ -39,6 +39,7 @@ SERIES = {
     "incident-skill": ("生产排查 Skill", "#0e8f9c", "#3fc9d6"),
     "scan-skill":     ("系统扫描 Skill", "#0e8f9c", "#3fc9d6"),
     "reading":        ("读书笔记", "#d97706", "#f59e0b"),
+    "inference-systems": ("手搓推理系统", "#16a34a", "#4ade80"),
 }
 FONT = "PingFang SC, Hiragino Sans GB, Heiti SC, sans-serif"
 CLOSERS = "。，、；：？！」』）》〉…—·"   # 不让这些跑到行首

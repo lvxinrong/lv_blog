@@ -66,13 +66,15 @@
     --glow-2: rgba(124, 92, 230, 0.11);
     --wash: rgba(255, 255, 255, 0.64);
 
-    /* 右上角四大导航系列的专属色：手搓 LLM（蓝）、AI 随想（紫）、工程实践（青）、读书笔记（琥珀金） */
+    /* 各系列专属色：手搓 LLM（蓝）、手搓推理系统（绿）、AI 随想（紫）、工程实践（青）、读书笔记（琥珀金） */
     --series-llm: #1f6fe0;
+    --series-inference: #16a34a;
     --series-ai: #7c4ddb;
     --series-craft: #0e8f9c;
     --series-reading: #d97706;
 
     --series-llm-soft: rgba(31, 111, 224, 0.13);
+    --series-inference-soft: rgba(22, 163, 74, 0.13);
     --series-ai-soft: rgba(124, 77, 219, 0.13);
     --series-craft-soft: rgba(14, 143, 156, 0.13);
     --series-reading-soft: rgba(217, 119, 6, 0.13);
@@ -113,13 +115,15 @@
     --glow-2: rgba(140, 88, 255, 0.15);
     --wash: rgba(18, 20, 25, 0.94);
 
-    /* 深色下四大系列专属色提亮，确保在深底上有充足对比度 */
+    /* 深色下各系列专属色提亮，确保在深底上有充足对比度 */
     --series-llm: #5ea4ff;
+    --series-inference: #4ade80;
     --series-ai: #a78bfa;
     --series-craft: #3fc9d6;
     --series-reading: #f59e0b;
 
     --series-llm-soft: rgba(94, 164, 255, 0.17);
+    --series-inference-soft: rgba(74, 222, 128, 0.17);
     --series-ai-soft: rgba(167, 139, 250, 0.17);
     --series-craft-soft: rgba(63, 201, 214, 0.17);
     --series-reading-soft: rgba(245, 158, 11, 0.17);
@@ -130,11 +134,13 @@
     color-scheme: dark;
 }
 
-/* 按右上角四大导航分组统一映射颜色：
+/* 按导航分组统一映射颜色：
    1. 手搓 LLM（llm / nanochat / diy-llm）            → 蓝 (--series-llm)
    2. AI 随想（ai）                                    → 紫 (--series-ai)
    3. 工程实践（craft / incident-skill / scan-skill） → 青 (--series-craft)
-   4. 读书笔记（reading）                              → 琥珀金 (--series-reading) */
+   4. 读书笔记（reading）                              → 琥珀金 (--series-reading)
+   5. 手搓推理系统（inference-systems）                → 绿 (--series-inference)
+      绿色避开阶段徽章已占用的玫红（第四阶段）与天蓝（第五阶段），归档里不与徽章混色 */
 [data-series="llm"],
 [data-series="nanochat"],
 [data-series="diy-llm"] {
@@ -157,6 +163,11 @@
 [data-series="reading"] {
     --series: var(--series-reading);
     --series-soft: var(--series-reading-soft);
+}
+
+[data-series="inference-systems"] {
+    --series: var(--series-inference);
+    --series-soft: var(--series-inference-soft);
 }
 
 /* --------------------------------------------------------------------------
