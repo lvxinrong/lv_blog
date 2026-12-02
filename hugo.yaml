@@ -121,6 +121,7 @@ params:
 
   mainSections:
     - llm
+    - inference-systems
     - source
     - ai
     - craft
@@ -209,6 +210,13 @@ menu:
       params:
         kind: 连载
         description: 读《从零构建大模型》，一章一篇从零实现，不复制粘贴
+    - name: 手搓推理系统
+      parent: handcraft
+      pageRef: /inference-systems
+      weight: 2
+      params:
+        kind: 连载
+        description: Squid-Serving 主干、KV 管理、前缀复用与异构设备池（筹备中）
     - name: 栏目
       identifier: columns
       weight: 3
