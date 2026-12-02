@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "inference-systems/squid-serving-00-runtime.md",
+                "file": "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "squid-serving-00-runtime"
+              "title": "vLLM 与 SGLang 大模型高效推理双引擎实战"
             }
           }
         ]
@@ -187,11 +187,11 @@
   },
   "active": "071d7c7cc80fdc43",
   "lastOpenFiles": [
+    "inference-systems/squid-serving-00-runtime.md",
     "experiments/_index.md",
     "experiments",
     "roadmap.md.tmp.5220.1796187930273",
     "inference-systems/_index.md",
-    "inference-systems/squid-serving-00-runtime.md",
     "about.md",
     "archives.md",
     "columns.md",
