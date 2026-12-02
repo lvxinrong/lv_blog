@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
+                "file": "inference-systems/squid-serving-00-runtime.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "vLLM 与 SGLang 大模型高效推理双引擎实战"
+              "title": "squid-serving-00-runtime"
             }
           }
         ]
@@ -187,9 +187,15 @@
   },
   "active": "071d7c7cc80fdc43",
   "lastOpenFiles": [
+    "inference-systems/_index.md",
+    "inference-systems/squid-serving-00-runtime.md",
+    "about.md",
+    "archives.md",
+    "columns.md",
+    "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
+    "inference-systems",
     "roadmap.md.tmp.89349.1796126719935",
     "reading/图解大模型.md",
-    "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
     "llm/手搓LLM笔记32-S0性能基线与显存账本.md",
     "roadmap.md.tmp.89349.1796019247422",
     "llm/手搓LLM笔记31-I6-4B基座对照与边界墙.md",
@@ -217,13 +223,7 @@
     "source/qwen",
     "source/moonshot",
     "source/hunyuan",
-    "source/deepseek",
     "source/_index.md",
-    "source",
-    "llm/source/zhipu/_index.md",
-    "llm/source/moonshot/_index.md",
-    "llm/source/hunyuan/_index.md",
-    "llm/source/deepseek/_index.md",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
     "Pasted image 20261028104954.png",

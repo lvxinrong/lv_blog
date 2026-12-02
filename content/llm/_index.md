@@ -32,6 +32,8 @@ featured = 1
 
 **并列栏目：[大模型源码图谱](/source/)** —— 与手搓 LLM 并列的顶级长期源码阅读地图（Qwen / DeepSeek / 混元 / Moonshot / 智谱），独立于 I 阶段主线、按需展开；不要求所有家族同时开工，不改变当前主线优先级。当前全部规划中。
 
+**并列系列：[手搓推理系统](/inference-systems/)** —— 手搓工坊下与手搓 LLM 并列的独立系列：负责 Squid-Serving 主干、Prefill / Decode、KV 管理、前缀复用与异构设备池；模型结构、训练与能力评估仍归本连载。当前筹备中，尚无已发布实践笔记。
+
 {{< series_status >}}
 
 {{< series_reading >}}

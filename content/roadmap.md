@@ -5,7 +5,7 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-01T20:55:24+08:00
+lastmod = 2026-12-02T12:06:24+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
@@ -328,10 +328,11 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
     done="0"
     total="10"
     unit="主里程碑已验收"
-    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 S1 结构实现后回填，S0 主里程碑暂不验收；S1～S9 尚未启动。"
-    next="S1-A Mini MoE（下一施工点，尚未开始；S0-E 回填不阻塞其开工）"
-    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 S1 结构实现回填，主里程碑暂不验收）；S1-A 可以开始，S1-B/C 与 S2～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
-    steps="s0:S0:性能基线:next, s1:S1:架构进阶:todo, s2:S2:源码地图:planning, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
+    current="S0 主干 A～D 已闭环，S1-A Mini MoE 进入设计阶段（S0 主里程碑暂不验收）"
+    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 S1 结构实现后回填，S0 主里程碑暂不验收；S1-A 设计中（尚未写代码），S1-B/C 与 S2～S9 尚未启动。"
+    next="形成 Mini MoE 的最小数据流与模块边界，再开始最小实现（S1-A 设计中；S0-E 回填不阻塞其开工）"
+    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 S1 结构实现回填，主里程碑暂不验收）；S1-A 设计中、尚未写代码，S1-B/C 与 S2～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
+    steps="s0:S0:性能基线:next, s1:S1:架构进阶:next, s2:S2:源码地图:planning, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
 >}}
 
 {{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 施工中） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、Squid-Serving 主干实践、S3.5 长上下文选修与总交付目标（点击上方节点可直接跳转）" >}}
@@ -366,7 +367,7 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **记录与决策**：实录见笔记 32《S0 性能基线与显存账本》（draft，尚未发布）；GPT-2 旧实验不为凑完整性重跑。
 {{< /milestone >}}
 
-{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP" status="planning" status_label="规划中 · 第三阶段主线必修" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A/B/C 三个子任务均必修、不分别计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP 顺序逐一验证现代结构写对了；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
+{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP" status="next" status_label="进行中 · S1-A 设计中，S1-B/C 未启动" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A/B/C 三个子任务均必修、不分别计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP 顺序逐一验证现代结构写对了；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
 - **定位说明**：第三阶段主线必修（不再作为第二阶段遗留选修）：计一个主里程碑，置于 S0 之后、S2 / S4 之前；先建立可信的显存、吞吐与性能测量口径，再验证 MoE / MLA / MTP，避免把结构正确、缓存收益和实际性能混为一谈。
 - **三个子任务（依次推进，均必修）**：
   1. **S1-A Mini MoE**：Top-K 路由、Shared Expert 与负载均衡，验证路由正确、负载可观察；
@@ -377,8 +378,8 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **边界**：本节点只做结构最小验证，不要求小模型提速，不在此引入分布式；DDP / ZeRO / FSDP 与 Expert Parallel 的详细内容见 `S5` / `S6`，生产部署见 `S7`。
 {{< /milestone >}}
 
-{{< milestone id="s1-moe" code="↳ S1-A" title="Mini MoE：从稠密 FFN 到稀疏专家" status="planning" status_label="规划中 · 主线必修子任务" sub="true" question="怎样在总参数量放大的同时，让单 token 只激活部分专家？" summary="S1 架构进阶第一步（主线必修）：在小模型上实现 Top-K 路由、Shared Expert 与负载均衡辅助损失的迷你 MoE 层，验证结构正确性；不引入分布式，不要求提速。" >}}
-- **下一施工点（尚未开始）**：保持 Attention 主干不动，只替换 Norm2 后面的 Dense FFN；最小结构为 Router + Top-K Routed Experts + Shared Expert；先验证结构、路由正确性与负载可观察，再接入 S0 同口径基线；总参数与每 Token 激活参数分开记录，Top-2 不等于只驻留两个专家；不预设小模型一定提速，不提前引入分布式、专家并行或生产 Serving。
+{{< milestone id="s1-moe" code="↳ S1-A" title="Mini MoE：从稠密 FFN 到稀疏专家" status="next" status_label="设计中 · 尚未进入代码实现" sub="true" question="怎样在总参数量放大的同时，让单 token 只激活部分专家？" summary="S1 架构进阶第一步（主线必修）：在小模型上实现 Top-K 路由、Shared Expert 与负载均衡辅助损失的迷你 MoE 层，验证结构正确性；不引入分布式，不要求提速。" >}}
+- **施工点（设计中，尚未写代码）**：保持 Attention 主干不动，只替换 Norm2 后面的 Dense FFN；最小结构为 Router + Top-K Routed Experts + Shared Expert；先验证结构、路由正确性与负载可观察，再接入 S0 同口径基线；总参数与每 Token 激活参数分开记录，Top-2 不等于只驻留两个专家；不预设小模型一定提速，不提前引入分布式、专家并行或生产 Serving。当前已开始工程设计讨论，尚无实现代码、测试或验收结果。
 - **学习内容**：
   - Router、Top-K 门控路由；
   - Shared Expert（共享专家）；
