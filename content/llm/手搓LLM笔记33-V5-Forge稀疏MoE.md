@@ -1,11 +1,11 @@
 +++
 title = "手搓 LLM 笔记 33：V5 Forge——从 Dense FFN 到稀疏 MoE"
 date = 2026-12-03T15:28:32+08:00
-lastmod = 2026-12-03T15:28:32+08:00
-draft = true
+lastmod = 2026-12-03T16:03:45+08:00
+draft = false
 slug = "llm-33-v5-forge-mini-moe"
 tags = ["LLM", "V5 Forge", "MoE", "PyTorch", "学习笔记"]
-summary = "独立实现 V5 Forge 的 Mini MoE、稀疏分发、路由辅助损失与最小 GPTModelV5；记录张量形状、A0/A1 输出与梯度对照、Dense 训练对照，以及代码审查发现的跨层 FFN 共享问题。"
+summary = "独立实现 V5 Forge 的 Mini MoE、稀疏分发、路由辅助损失与最小 GPTModelV5；记录张量形状、A0/A1 输出与梯度对照、Dense 训练对照、跨层 FFN 共享修复，以及同 ffn_dim 下 MoE 的参数、延迟、显存与分发成本。"
 +++
 
 今天的目标不是给 V4 再塞一个模块，而是新开一个完全独立的版本：**V5 Forge**。
@@ -288,7 +288,7 @@ for _ in range(n_layers):
     )
 ```
 
-**当前状态：问题已定位，工厂函数修复和防止模块共享的测试已经给出，但尚未完成最终运行验收，不能写成已修复。**
+**当前状态：已使用工厂函数让每层独立创建 FFN，并新增模块对象与参数存储独立性测试。全部 V5 测试最终为 `27 passed`，跨层 FFN 共享问题已修复并复测。**
 
 这次 Bug 也让我意识到：验收不能只看 shape 和输出，还要检查模块对象与参数存储是否真的独立。
 
@@ -309,29 +309,128 @@ for _ in range(n_layers):
 | Router 信息逐层传出 | `24 passed` |
 | 训练冒烟 | `25 passed` |
 | Dense / MoE 对照训练 | `26 passed` |
+| 跨层 FFN 独立性修复与全套回归 | `27 passed` |
+| 总参数与每 Token 激活参数账本 | `30 passed` |
+| 同口径生成基线与全部 V5 回归 | `33 passed` |
 
-这些测试都是小配置、CPU 上的最小验证，不能替代 BF16、CUDA、长序列、真实数据收敛和性能验收。
+这些测试与基线分别来自 CPU 小配置和 WSL + RTX 4070 Ti 的小模型实验，不能替代更长序列、真实权重、真实数据收敛和生产性能验收。
 
-## 十、当前边界与下一步
+## 十、总参数、激活参数与 S0 同口径基线
 
-今天的 V5-A 仍然处于施工中：
+最后使用同一套 V5 小模型配置，比较 Dense FFN 与 Sparse MoE：
+
+```text
+BF16
+4 层、4 个 Routed Experts、Top-2
+Prompt：541 tokens
+固定生成：64 tokens
+warmup：2 次
+正式测量：5 次
+统计：中位数
+相同非 FFN 初始权重与 Shared Expert 初始权重
+```
+
+报告文件：
+
+```text
+data/reports/v5-dense-bf16-baseline.json
+data/reports/v5-moe-bf16-baseline.json
+```
+
+### 参数与延迟
+
+| 指标 | Dense | MoE | MoE / Dense |
+| --- | ---: | ---: | ---: |
+| 总参数 | 1,115,392 | 2,690,304 | 约 2.41× |
+| 每 Token 激活参数 | 1,115,392 | 1,903,872 | 约 1.71× |
+| TTFT | 4.25 ms | 8.23 ms | 约 1.94× |
+| Decode TPS | 267.82 | 155.57 | 约 0.58× |
+| Decode 时间 | 0.235 s | 0.405 s | 约 1.72× |
+| 总耗时 | 0.243 s | 0.420 s | 约 1.73× |
+
+Top-2 只减少了相对于全部专家的激活成本。当前每个 Token 仍需 Router、Shared Expert 和两个 Routed Expert，因此 MoE 的激活参数仍高于 Dense，不能预设它会更快。
+
+延迟比例与激活参数比例接近，但不能据此声称线性关系。稀疏分发还引入了专家循环、Mask、nonzero、index_select、index_add 和 Host 调度成本，后续若要优化，需要 profiler 继续拆分。
+
+### 显存
+
+| 指标 | Dense | MoE | 差值 |
+| --- | ---: | ---: | ---: |
+| 加载后 reserved | 8.39 MB | 10.49 MB | +2.10 MB |
+| 测量 peak allocated | 39.67 MB | 42.82 MB | +3.15 MB |
+| 测量 peak reserved | 52.43 MB | 54.53 MB | +2.10 MB |
+
+两边加载后的 allocated 差值是 `3,149,824 Bytes`，与 MoE 多出的总参数按 BF16 计算的结果完全一致：
+
+```text
+(2,690,304 - 1,115,392) × 2 Bytes
+= 3,149,824 Bytes
+```
+
+这再次证明：权重驻留看总参数，不看每 Token 激活参数。未激活的专家仍然占用显存。
+
+加载到测量之间的 reserved 增量，两边都是 `44.04 MB`。按当前配置粗算，541 Token 的 Prefill KV 只有约 `0.277 MB`，因此这部分增长主要应由运行时激活、logits、临时工作区和分配器行为解释，不能只归因于 KV Cache。
+
+当前 MoE 的总参数约为 Dense 的 2.41 倍，但 peak reserved 只多约 4%。这并不代表 MoE 天然节省显存，而是因为当前模型很小，共享运行时和临时分配占据了很大比例。
+
+至此，S1-A 的结构、训练、参数与同口径性能最小验收已经闭环。MoE 当前更慢不是需要掩饰的结果，它准确反映了这次结构与实现的成本。
+
+### 同 ffn_dim 的边界：稀疏选择不等于更少计算
+
+这组基线还有一个必须写清楚的限制：Dense 与 MoE 使用了相同的 `ffn_dim`。它比较的是“同专家宽度”，不是“同计算预算”。
+
+Dense 每个 Token 只使用一个 FFN，而当前 MoE 的权重与激活账分别是：
+
+```text
+总权重：
+4 个 Routed Experts + 1 个 Shared Expert
+= 5 份 FFN 权重 + Router
+
+每 Token 激活计算：
+Top-2 Routed Experts + 1 个 Shared Expert
+= 3 份 FFN 计算 + Router
+```
+
+因此，Top-2 只是没有执行全部 4 个 Routed Experts，并不意味着只拥有或只加载两个专家，也不意味着 MoE 的计算会低于 Dense。直接给每个 Expert 硬套 Dense 的 `ffn_dim`，会让激活计算自然膨胀。
+
+后续如果要比较同预算架构，需要把配置拆成 `dense_ffn_dim`、`moe_expert_ffn_dim` 与 `moe_shared_ffn_dim`，再增加激活预算或总参数预算对齐组。当前这组结果仍然有效，但它回答的是同宽度下的成本，不是所有 MoE 配置的普遍结论。
+
+### MoE 变慢的三类成本
+
+这次结果也不能只归因于“参数更多”。
+
+第一类是**真实计算量增加**：Dense 每个 Token 经过一次 FFN，MoE 则需要 Router、两个 Routed Experts 和 Shared Expert。
+
+第二类是**路由与分发开销**：Router 投影本身不一定是大头，但 Top-K 之后的 assignment_mask、nonzero、index_select、权重计算和 index_add 都是额外工作。Token 的选取、分发和合并本身就需要时间与内存访问。
+
+第三类是**执行效率下降**：连续的大张量被拆成多个较小的 Token 子集后，单个 Expert 的计算规模变小，Kernel Launch 与临时张量增多，还可能降低矩阵运算效率。当前实现还逐个 Expert 循环，并通过 `assignment_mask.any()` 引入 Host 同步，因此它只能作为教学版稀疏分发，不能把慢速全部归因于 MoE 架构本身。
+
+所以这次慢速更准确的解释是：
+
+> **一部分来自算得更多，一部分来自路由与合并，另一部分来自连续计算被拆碎后的执行效率损失。具体占比需要 profiler 才能继续证明。**
+
+## 十一、当前边界与下一步
+
+当前状态：
 
 - Mini MoE 的路由、稀疏分发和 Shared Expert 已实现；
 - 路由统计与辅助损失已接入模型；
 - 最小 GPTModelV5 已跑通全量与增量前向；
 - Dense / MoE 对照训练已跑通；
-- 跨层 FFN 共享问题已定位，待修复并复测；
-- 尚无 BF16 / CUDA 长序列与性能基线；
+- 跨层 FFN 共享问题已修复并复测；
+- 总参数、激活参数、延迟与显存基线已完成；
+- **S1-A 可以验收，S0-E 仍需等 MLA / MTP 接入，S0 整体仍未收官；**
+- 已有 BF16 / CUDA 小模型基线，尚无更长序列与真实权重对照；
 - 尚无真实数据上的长期收敛结论；
 - 不包含 SSD Offload、专家预取、Grouped GEMM 或生产级优化；
 - V5-B MLA、V5-C MTP 均未开始。
 
 下一步优先完成：
 
-1. 用工厂函数确保每层独立创建 FFN，并增加对象与参数存储独立性测试；
-2. 重跑全部 V5 测试，确认没有引入新的回归；
-3. 再检查训练对照中的总参数、每 Token 激活参数和路由分布；
-4. 将 Mini MoE 接入 S0 同口径基线，区分结构正确与实际性能。
+1. S1-B：实现并验收 MLA；
+2. 补充更长序列与真实权重的正确性和资源对照；
+3. 在真实数据上建立更完整的训练与收敛对照；
+4. MLA / MTP 实现后，继续回填 S0-E 的同口径性能基线。
 
 今天收获的不只是 MoE。一个小时的 shape 推导、一次梯度对照、一次对象引用审查，最终指向的是同一件事：
 
