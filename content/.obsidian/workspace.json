@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "llm/大模型是黑盒但工程管线必须是白盒-0.6B-Java微调复盘.md",
+                "file": "llm/手搓LLM笔记34-V5-Forge-MLA.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "大模型是黑盒但工程管线必须是白盒-0.6B-Java微调复盘"
+              "title": "手搓LLM笔记34-V5-Forge-MLA"
             }
           }
         ]
@@ -188,8 +188,10 @@
   "active": "071d7c7cc80fdc43",
   "lastOpenFiles": [
     "llm/手搓LLM笔记33-V5-Forge稀疏MoE.md",
-    "llm/手搓 LLM 笔记 15：让 AI 直接修改模型权重，能学会四则运算吗？.md",
+    "llm/手搓LLM笔记34-V5-Forge-MLA.md",
+    "llm/手搓LLM笔记32-S0性能基线与显存账本.md",
     "llm/大模型是黑盒但工程管线必须是白盒-0.6B-Java微调复盘.md",
+    "llm/手搓 LLM 笔记 15：让 AI 直接修改模型权重，能学会四则运算吗？.md",
     "reading/vLLM 与 SGLang 大模型高效推理双引擎实战.md",
     "inference-systems/squid-serving-00-runtime.md",
     "experiments/_index.md",
@@ -202,7 +204,6 @@
     "inference-systems",
     "roadmap.md.tmp.89349.1796126719935",
     "reading/图解大模型.md",
-    "llm/手搓LLM笔记32-S0性能基线与显存账本.md",
     "roadmap.md.tmp.89349.1796019247422",
     "llm/手搓LLM笔记31-I6-4B基座对照与边界墙.md",
     "roadmap.md.tmp.2907.1795751654154",
@@ -221,7 +222,6 @@
     "source/zhipu/_index.md",
     "source/qwen/_index.md",
     "source/moonshot/_index.md",
-    "source/hunyuan/_index.md",
     "source/zhipu",
     "source/qwen",
     "llm/llm-05-a4-generate.jpg",
