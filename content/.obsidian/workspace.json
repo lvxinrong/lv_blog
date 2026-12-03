@@ -187,6 +187,8 @@
   },
   "active": "683a0879f32b0ffd",
   "lastOpenFiles": [
+    "proposals/_index.md",
+    "proposals",
     "roadmap.md",
     "proposal.md",
     "llm-backlog.md",
@@ -221,9 +223,7 @@
     "llm/手搓LLM笔记28-I6领域后训练起步.md",
     "ai/致我的房东.md",
     "ai/硅基董事会：如何构建不内耗的多智能体圆桌会议.md",
-    "ai/当权重也开始需要一种高级语言.md",
     "source/zhipu",
-    "source/qwen",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
     "Pasted image 20261028104954.png",
