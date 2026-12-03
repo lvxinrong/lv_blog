@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "proposal.md",
+                "file": "ai/从私人AI实验室到家庭异构推理集群.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "proposal"
+              "title": "从私人AI实验室到家庭异构推理集群"
             }
           }
         ]
@@ -187,11 +187,12 @@
   },
   "active": "683a0879f32b0ffd",
   "lastOpenFiles": [
+    "proposal.md",
+    "ai/从私人AI实验室到家庭异构推理集群.md",
+    "llm-backlog.md",
     "proposals/_index.md",
     "proposals",
     "roadmap.md",
-    "proposal.md",
-    "llm-backlog.md",
     "llm/手搓LLM荣誉墙-V1.md",
     "llm/手搓LLM笔记00-立项书.md",
     "llm/手搓LLM笔记34-V5-Forge-MLA.md",
@@ -222,7 +223,6 @@
     "llm/手搓LLM笔记29-I6能力分层与Loss边界.md",
     "llm/手搓LLM笔记28-I6领域后训练起步.md",
     "ai/致我的房东.md",
-    "ai/硅基董事会：如何构建不内耗的多智能体圆桌会议.md",
     "source/zhipu",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
