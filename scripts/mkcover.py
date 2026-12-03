@@ -41,6 +41,7 @@ SERIES = {
     "reading":        ("读书笔记", "#d97706", "#f59e0b"),
     "inference-systems": ("手搓推理系统", "#16a34a", "#4ade80"),
     "experiments":    ("手搓实验室", "#65a30d", "#a3e635"),
+    "proposals":      ("立项书", "#db2777", "#f472b6"),
 }
 FONT = "PingFang SC, Hiragino Sans GB, Heiti SC, sans-serif"
 CLOSERS = "。，、；：？！」』）》〉…—·"   # 不让这些跑到行首
