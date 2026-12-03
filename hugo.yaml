@@ -225,6 +225,13 @@ menu:
       params:
         kind: 连载
         description: 独立对照实验：权重、性能与设备；保留假设、基线、真实结果与失败现场
+    - name: 第二次立项书
+      parent: handcraft
+      pageRef: /proposal
+      weight: 4
+      params:
+        kind: 立项
+        description: 手搓世界总方向：squid-llms、squid-serving 与手搓实验室的目标、军规与边界
     - name: 栏目
       identifier: columns
       weight: 3
