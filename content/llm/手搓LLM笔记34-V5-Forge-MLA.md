@@ -1,6 +1,6 @@
 +++
 title = "手搓 LLM 笔记 34：V5 Forge——从 KV Cache 到 MLA 的 Latent 表示"
-date = 2026-12-03T23:26:17+08:00
+date = 2026-12-04T18:40:47+08:00
 lastmod = 2026-12-04T18:40:47+08:00
 draft = false
 slug = "llm-34-v5-forge-mla"
