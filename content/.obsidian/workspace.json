@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ai/从私人AI实验室到家庭异构推理集群.md",
+                "file": "llm/手搓LLM笔记34-V5-Forge-MLA.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "从私人AI实验室到家庭异构推理集群"
+              "title": "手搓LLM笔记34-V5-Forge-MLA"
             }
           }
         ]
@@ -188,6 +188,7 @@
   "active": "e811f833882cf080",
   "lastOpenFiles": [
     "ai/K线即世界.md",
+    "ai/_index.md",
     "ai/从私人AI实验室到家庭异构推理集群.md",
     "proposal.md",
     "llm-backlog.md",
@@ -222,7 +223,6 @@
     "ai/我想把家里的设备组成一个私人AI实验室.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/手搓LLM笔记29-I6能力分层与Loss边界.md",
-    "llm/手搓LLM笔记28-I6领域后训练起步.md",
     "source/zhipu",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
