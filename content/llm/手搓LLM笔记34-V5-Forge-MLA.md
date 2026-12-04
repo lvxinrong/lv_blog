@@ -1,11 +1,11 @@
 +++
 title = "手搓 LLM 笔记 34：V5 Forge——从 KV Cache 到 MLA 的 Latent 表示"
 date = 2026-12-03T23:26:17+08:00
-lastmod = 2026-12-03T23:31:05+08:00
+lastmod = 2026-12-04T15:31:48+08:00
 draft = false
 slug = "llm-34-v5-forge-mla"
 tags = ["LLM", "V5 Forge", "MLA", "KV Cache", "RoPE", "学习笔记"]
-summary = "从 MoE 转向 V5-B MLA：先实现并理解 MLAKVProjector，拆清 Latent KV、内容 K/V 与共享 RoPE Key 的维度和职责；当前仅是 KV 投影教学模块，完整 MLA Attention 尚未完成。"
+summary = "从 MoE 转向 V5-B MLA：完成 MLAKVProjector 与最小 V5MLAAttention，记录 Latent KV、RoPE、W_key/W_value 的 down/up 重构、原生低秩训练感悟及当前集成与性能验收边界。"
 +++
 
 今天正式进入 **V5-B MLA**。
@@ -193,46 +193,150 @@ k_rope：[B, 1, T, qk_rope_head_dim]
 
 后续计算 Cache 大小时，也必须分别计算 Latent 和 RoPE 分支，不能混成一个维度。
 
-## 六、当前真实状态：只完成投影理解，尚未完成 MLA 验收
+## 六、从投影修复到完整 Attention
 
 第一次运行 `test_v5_mla.py` 时，3 个 MLA 测试全部失败，报错发生在 `v_up` 的 `view` 阶段：输出元素总数与目标形状不一致。
 
-随后检查发现是自己把 `v_up` 写错了。当前代码中的输出宽度已经改回：
+随后检查发现是自己把 `v_up` 写错了。修正输出宽度后，重新运行投影器测试得到 `3 passed`，确认：
 
-```python
-n_heads * v_head_dim
+- Latent KV、内容 K/V、RoPE Key 的形状正确；
+- 改变 `position_offset` 只影响 RoPE 分支；
+- 分段投影与完整序列投影一致。
+
+随后新建独立的 `mla_attention.py`，实现 `V5MLAAttention`，不再把完整 Attention 塞进 `MLAKVProjector` 所在的 `mla.py`。
+
+完整前向变成：
+
+```text
+Q：q_proj → 拆分 q_nope / q_rope
+
+KV：x → Latent KV + 共享 RoPE Key
+内容 K/V：从 Latent 历史中显式上投影
+
+内容分数 = q_nope @ k_nope.T
+位置分数 = q_rope @ k_rope.T
+总分数 = 两部分相加后除以 sqrt(head_dim)
 ```
 
-**但修改后尚未重新运行 `test_v5_mla.py`，因此不能把 MLA 测试写成已通过。**
+Cache 中保存的是：
 
-之后重新运行的 `33 passed` 是此前 MoE、Attention、Block、GPTModelV5 等旧测试，不包含新增的 MLA 测试。这个边界必须保留，不能用旧测试通过替代新功能验收。
+```text
+latent_kv
+k_rope
+```
 
-当前只完成：
+而不是每个 Head 的完整 K/V。历史 Latent 会沿 Token 维拼接，再显式上投影成内容 K/V。
 
-- Latent KV、内容 K/V、RoPE Key 的结构设计；
-- 相关维度与共享方式的理解；
-- 一个 MLA 风格的 KV 投影教学模块；
-- `v_up` 形状错误的定位。
+新增测试验证了：
 
-尚未完成：
+- 输出和 Cache 形状；
+- 修改未来 Token 不会改变历史输出；
+- 全量 Prefill 与逐 Token Cache Decode 输出一致。
 
-- MLA 新增测试复跑；
-- Q 的 Nope/RoPE 拆分与完整分数计算；
-- 历史 Latent Cache 的增量复用；
-- 与 V5Attention / GPTModelV5 的集成；
-- MLA 与 MHA / GQA 的缓存和性能对照；
-- DeepSeek 官方实现或权重兼容。
+这一阶段全部 V5 测试最终为 `39 passed`。这只是 V5 相关测试集合，不代表整个项目全量回归。
 
-## 七、下一步
+## 七、W_query、W_key、W_value 去哪了
 
-下次继续时，按这个顺序走：
+实现之后，我才真正看明白：Q/K/V 没有消失，只是生成方式变了。
 
-1. 重新运行 `tests/test_v5_mla.py`，先确认 `v_up` 修复后的投影与增量拼接测试；
-2. 将 Q 拆成 Nope 与 RoPE 两部分；
-3. 合并内容分数与位置分数；
-4. 接入完整的 V5Attention 和增量 Decode；
-5. 再比较 MLA / GQA 的理论 Cache、实际显存和性能。
+Q 仍然由：
 
-今晚只走到这里。它没有交付一个完整的 MLA，但至少把第一层迷雾拆开了：
+```text
+x → q_proj → Q
+```
 
-> **Latent KV 负责压缩内容，RoPE Key 负责保留位置，上投影负责生成各 Head 的内容 K/V。它们不是同一条路径，也不该共享一套含混的维度命名。**
+生成，`q_proj` 就相当于以前的 `W_query`。
+
+但 K/V 不再是：
+
+```text
+x → W_key → K
+x → W_value → V
+```
+
+而是：
+
+```text
+x → kv_down → Latent KV
+                  ├─ k_up → 内容 K
+                  └─ v_up → V
+
+x → k_rope_proj → 共享 RoPE Key
+```
+
+所以完整 `W_key / W_value` 在原生 MLA 结构中并不是先存在、再被压缩，而是**从架构上就被两段投影替代了**。
+
+如果只是从已有 Dense / GQA 权重出发，也可以通过低秩分解初始化 down / up 矩阵；但原生 MLA 可以直接从训练开始学习这些投影，不需要先存在一个完整 W_key。
+
+这是今天最出乎意料、也最值得记住的一点。
+
+## 八、原生低秩与事后压缩，不是一回事
+
+事后压缩更像是：
+
+```text
+模型已经学好完整表示
+→ 再压掉一部分信息
+→ 希望不要损失太多
+```
+
+而原生低秩结构是：
+
+```text
+模型从出生起就只有有限的 Latent 通道
+→ down / up 投影在训练中共同学习
+→ 任务损失决定哪些信息值得保留
+```
+
+所以模型不是在学习“压缩损失”这个抽象概念，而是**从训练开始，就学习怎样在有限通道里保留对任务最有用的信息**。
+
+模型里的其他部件也会围绕这个瓶颈共同适应，而不是先形成完整表示，再被迫砍一刀。
+
+这仍然不代表原生低秩一定更好，也不代表没有信息损失。它只是把压缩从“事后附加的损伤”，变成“结构出生时就存在的约束”。
+
+## 九、从模型结构到排查 Skill 的类比
+
+这个思路还让我想起了之前设计生产问题排查 Skill 的经验：要给足模型上下文信息。
+
+两者其实发生在不同阶段：
+
+```text
+排查 Skill：
+推理时提供日志、源码、指标和证据
+→ 让模型在完整现场里判断
+
+原生低秩结构：
+训练时持续施加低秩或精度约束
+→ 让模型围绕约束学习保留重要信息
+```
+
+模型并不是像人一样“知道哪里会被压缩”，而是训练过程中始终受到这个约束，梯度和表示会围绕它适应。
+
+所以共同点不是“模型知道规则文字”，而是：**不要让模型在关键信息缺失或约束突然出现的情况下工作。**一个是在推理时补足现场，一个是在训练时让约束成为自身的一部分。
+
+至于“如果模型从训练开始就处于异构环境，是否一定更适合异构推理”，我现在的回答是：不一定自动成立。模型结构、训练方式和后端实现是不同层次。真正值得做的是让目标部署约束更早进入模型与系统设计，并用实验验证，而不是直接宣称异构训练一定更好。
+
+这些感悟目前都是思考假设，不是本次 MLA 实现已经验证过的实验结论。
+
+## 十、当前边界与下一步
+
+当前真实状态：
+
+- `MLAKVProjector` 修复后测试为 `3 passed`；
+- `V5MLAAttention` 已实现并通过最小前向、因果和增量 Cache 对照；
+- 当前 V5 相关测试为 `39 passed`；
+- 已实现 Latent KV 与 RoPE Key 的缓存及显式上投影；
+- 尚未将 `attention_type=mla` 接入 GPTModelV5；
+- 尚未做真实权重、长序列、训练收敛或 S0 性能对照；
+- 尚未实现矩阵吸收优化；
+- 不代表兼容 DeepSeek 官方 MLA 实现或权重；
+- S1-B 仍在施工中，不能提前写成完成。
+
+下一步优先完成：
+
+1. 给 GPTModelV5 增加明确的 Attention 类型选择，让 GQA / MLA 可以同口径切换；
+2. 验证 MLA 接入 Block 与完整模型后的增量 Decode；
+3. 比较 MLA / GQA 的理论 Cache、实际显存、训练与性能；
+4. 再决定是否需要研究矩阵吸收和更进一步的压缩传输。
+
+今天的理解已经不再只是“MLA 能压缩 KV”。更准确的是：**它把 K/V 的生成方式、缓存结构和训练约束一起改变了。**
