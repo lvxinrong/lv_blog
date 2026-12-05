@@ -5681,3 +5681,264 @@ body.roadmap-matrix-mode .phase-toggle {
         grid-template-columns: 1fr;
     }
 }
+
+/* --------------------------------------------------------------------------
+   12. 实验台皮肤（仅手搓实验室栏目顶页 body.lab-bench；文章阅读页不受影响）
+       仪器面板语言：深色面板 + 蓝图网格 + 荧光扫描 + 状态 LED + 机架角括号。
+       荧光色跟随系列 token --series，改系列色即改皮肤色。
+   -------------------------------------------------------------------------- */
+
+.lab-bench {
+    --bench-face: #0b1210;
+    --bench-face-2: #121c17;
+    --bench-line: color-mix(in srgb, var(--series, #a3e635) 30%, transparent);
+    --bench-grid: color-mix(in srgb, var(--series, #a3e635) 7%, transparent);
+    --bench-text: #eef5ec;
+    --bench-dim: #a6bab0;
+}
+
+html[data-series="experiments"] body.lab-bench .page-header {
+    position: relative;
+    overflow: hidden;
+    margin: 26px auto 20px;
+    padding: 22px 24px 18px;
+    border: 1px solid var(--bench-line);
+    border-left: 3px solid var(--series, #a3e635);
+    border-radius: 14px;
+    background:
+        radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--series, #a3e635) 14%, transparent), transparent 55%),
+        repeating-linear-gradient(0deg, var(--bench-grid) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, var(--bench-grid) 0 1px, transparent 1px 28px),
+        linear-gradient(165deg, var(--bench-face-2), var(--bench-face) 62%);
+    box-shadow:
+        0 24px 60px -38px color-mix(in srgb, var(--series, #a3e635) 45%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 荧光扫描线：只在面板内缓慢掠过 */
+html[data-series="experiments"] body.lab-bench .page-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -45%;
+    height: 45%;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        transparent,
+        color-mix(in srgb, var(--series, #a3e635) 9%, transparent),
+        transparent
+    );
+}
+
+html[data-series="experiments"] body.lab-bench .page-header .breadcrumbs,
+html[data-series="experiments"] body.lab-bench .page-header .breadcrumbs a {
+    color: var(--bench-dim);
+}
+
+html[data-series="experiments"] body.lab-bench .page-header .breadcrumbs a:hover {
+    color: var(--series, #a3e635);
+}
+
+html[data-series="experiments"] body.lab-bench .page-header h1 {
+    color: var(--bench-text);
+}
+
+html[data-series="experiments"] body.lab-bench .page-header h1 a {
+    color: var(--bench-dim);
+}
+
+html[data-series="experiments"] body.lab-bench .page-header h1 a:hover {
+    color: var(--series, #a3e635);
+}
+
+html[data-series="experiments"] body.lab-bench .post-description {
+    color: var(--bench-dim);
+}
+
+html[data-series="experiments"] body.lab-bench .pstat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--series, #a3e635);
+    background: color-mix(in srgb, var(--series, #a3e635) 12%, transparent);
+    border-color: var(--bench-line);
+}
+
+/* 状态 LED：连载中 = 呼吸亮点 */
+html[data-series="experiments"] body.lab-bench .pstat-badge::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+}
+
+html[data-series="experiments"] body.lab-bench .pstat-facts {
+    color: var(--bench-dim);
+}
+
+/* 阅读入口 = 台面按钮 */
+html[data-series="experiments"] body.lab-bench .series-reading a {
+    border-color: var(--bench-line);
+    background:
+        linear-gradient(180deg, color-mix(in srgb, var(--series, #a3e635) 6%, transparent), transparent 70%),
+        var(--entry);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+html[data-series="experiments"] body.lab-bench .series-reading a:hover {
+    border-color: var(--series, #a3e635);
+    box-shadow: 0 14px 34px -24px var(--series, #a3e635);
+    transform: translateY(-2px);
+}
+
+/* 候选卡 = 机架单元：角括号 + 通道 LED */
+html[data-series="experiments"] body.lab-bench .lab-candidate {
+    position: relative;
+    border-radius: 10px;
+}
+
+html[data-series="experiments"] body.lab-bench .lab-candidate::before,
+html[data-series="experiments"] body.lab-bench .lab-candidate::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 0 solid color-mix(in srgb, var(--series, #a3e635) 65%, transparent);
+    pointer-events: none;
+}
+
+html[data-series="experiments"] body.lab-bench .lab-candidate::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-top-left-radius: 10px;
+}
+
+html[data-series="experiments"] body.lab-bench .lab-candidate::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+    border-bottom-right-radius: 10px;
+}
+
+html[data-series="experiments"] body.lab-bench .lab-candidate-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 6px;
+}
+
+html[data-series="experiments"] body.lab-bench .lab-candidate-tag::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+}
+
+/* 时间线 = 测量日志 */
+html[data-series="experiments"] body.lab-bench .timeline-year-header a {
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+}
+
+html[data-series="experiments"] body.lab-bench .timeline-date {
+    color: var(--series, #a3e635);
+}
+
+html[data-series="experiments"] body.lab-bench .timeline-entry {
+    border-left: 2px solid color-mix(in srgb, var(--series, #a3e635) 35%, transparent);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+html[data-series="experiments"] body.lab-bench .timeline-entry:hover {
+    border-left-color: var(--series, #a3e635);
+    box-shadow: 0 12px 32px -22px var(--series, #a3e635);
+    transform: translateX(2px);
+}
+
+/* 台面环境光：顶部落一层极淡荧光 */
+html[data-series="experiments"] body.lab-bench .main {
+    background: radial-gradient(
+        62% 260px at 50% 0%,
+        color-mix(in srgb, var(--series, #a3e635) 5%, transparent),
+        transparent 72%
+    );
+}
+
+/* 实验表格横向滚动条用台面语言 */
+html[data-series="experiments"] .table-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+
+html[data-series="experiments"] .table-scroll::-webkit-scrollbar-track {
+    background: color-mix(in srgb, var(--series, #a3e635) 8%, transparent);
+    border-radius: 4px;
+}
+
+html[data-series="experiments"] .table-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--series, #a3e635) 45%, transparent);
+    border-radius: 4px;
+}
+
+html[data-series="experiments"] .table-scroll::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--series, #a3e635) 65%, transparent);
+}
+
+@media (max-width: 768px) {
+    html[data-series="experiments"] body.lab-bench .page-header {
+        padding: 18px 16px 14px;
+        border-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-series="experiments"] body.lab-bench .page-header::after {
+        animation: bench-scan 8s linear infinite;
+    }
+
+    html[data-series="experiments"] body.lab-bench .pstat-badge::before {
+        animation: bench-led 2.4s ease-in-out infinite;
+    }
+
+    html[data-series="experiments"] body.lab-bench .lab-candidate-tag::before {
+        animation: bench-led 3.2s ease-in-out infinite;
+    }
+
+    html[data-series="experiments"] body.lab-bench .page-header {
+        animation: bench-in 0.5s ease-out both;
+    }
+
+    html[data-series="experiments"] body.lab-bench .lab-candidate {
+        animation: bench-in 0.5s ease-out both;
+    }
+
+    html[data-series="experiments"] body.lab-bench .lab-candidate:nth-child(2) { animation-delay: 0.06s; }
+    html[data-series="experiments"] body.lab-bench .lab-candidate:nth-child(3) { animation-delay: 0.12s; }
+    html[data-series="experiments"] body.lab-bench .lab-candidate:nth-child(4) { animation-delay: 0.18s; }
+}
+
+@keyframes bench-scan {
+    to { transform: translateY(320%); }
+}
+
+@keyframes bench-led {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+@keyframes bench-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
