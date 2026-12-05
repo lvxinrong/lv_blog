@@ -3,6 +3,7 @@ title = "手搓 LLM 笔记 22：Qwen3 兼容性"
 date = 2026-11-12
 draft = false
 slug = "llm-22-qwen3-compatibility"
+aliases = ["/llm/llm-22-qwen3-compatibility/"]
 tags = ["LLM", "I3番外", "Qwen3", "模型兼容性", "学习笔记"]
 summary = "从 config 与 safetensors 审计出发，从零实现隔离的 V4 / Qwen3-0.6B，完成官方前向、cache decode、固定生成和本地对话验收，并复盘流式渲染、增量解码与 token 上限问题。"
 [cover]

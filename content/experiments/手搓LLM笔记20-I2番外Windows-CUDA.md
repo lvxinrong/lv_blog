@@ -3,6 +3,7 @@ title = "手搓 LLM 笔记 20：CUDA 对照"
 date = 2026-11-11T10:57:55+08:00
 draft = false
 slug = "llm-20-i2-windows-cuda"
+aliases = ["/llm/llm-20-i2-windows-cuda/"]
 tags = ["LLM", "I2", "CUDA", "WSL2", "SSH", "torch.compile", "学习笔记"]
 summary = "搭建 Windows + WSL2 + RTX 4070 Ti 环境，定位 torch.compile 的 typing 依赖根因，并在统一测量口径下完成 AMP、SDPA、compile、checkpointing 的 CUDA 三轮对照及 MPS 横向观察。"
 [cover]

@@ -4,16 +4,12 @@ description = "不只问“它是什么”，还要问“怎样亲手验证”�
 columnKind = "serial"
 status = "ongoing"
 featured = 3
-curatedNote = "策展收录 3 项已完成实验，原文属手搓 LLM"
+curatedNote = "3 篇已完成实验自手搓 LLM 迁入 · 1 篇设计阶段未执行"
 +++
 
 **只收录满足全部以下条件的实验**：有明确、可证伪的问题；有独立对照基线或实验变量；有真实执行、测量或审计结果；允许负结果；不阻塞任何主线。番外、问答与规划不会因为改名为“实验”而进入本系列。一个实验对应本目录下一篇文章；处于设计或勘察阶段的文章必须清楚标注未执行状态，不计入已完成实验；规划摘要与占位文章不算实验成果。
 
-{{< series_reading pages="/llm/llm-15-weight-space-arithmetic/,/llm/llm-20-i2-windows-cuda/,/llm/llm-22-qwen3-compatibility/" firstLabel="进入首项" latestLabel="进入最新" >}}
-
-## 已完成实验（策展收录 · 原文在手搓 LLM）
-
-{{< curated_timeline pages="/llm/llm-15-weight-space-arithmetic/,/llm/llm-20-i2-windows-cuda/,/llm/llm-22-qwen3-compatibility/" note="按三个独立实验主题收录，不按内部轮次拆分凑数量；文章篇数仍计在手搓 LLM 连载。" >}}
+{{< series_reading firstLabel="进入首项" latestLabel="进入最新" >}}
 
 ## 候选实验（尚未开始 · 不与已完成混算）
 
@@ -36,7 +32,7 @@ curatedNote = "策展收录 3 项已完成实验，原文属手搓 LLM"
 
 {{< series_details title="收录边界、写作约定与归属说明" >}}
 
-**当前状态：已开展、持续进行。** 历史实验采用策展收录：原文保留在[手搓 LLM](/llm/)等原目录，URL、slug、aliases 与文章计数都不变；本系列不复制文章、不制造重复内容。本目录自有实验文章目前 1 篇：[Loop Transformer 的 0.6B 最小复现](/experiments/looped-transformer-recurrent-depth/)，处于设计阶段，标注未执行；未来每个实验对应本目录下一篇文章。
+**当前状态：已开展、持续进行。** 本目录现有 4 篇实验文章，按发布时间倒序进入本页时间线（最新在前）：3 篇已完成实验（权重空间算术、Windows CUDA 对照、Qwen3 兼容性）原载[手搓 LLM](/llm/)，于 2026-12-06 迁入本目录，旧 URL 以 aliases 保留跳转，迁出后手搓 LLM 连载不再计入这 3 篇；1 篇为设计阶段（[Loop Transformer 的 0.6B 最小复现](/experiments/looped-transformer-recurrent-depth/)，标注未执行）。未来每个实验对应本目录下一篇文章。
 
 ## 不纳入本系列的内容
 
@@ -61,7 +57,7 @@ curatedNote = "策展收录 3 项已完成实验，原文属手搓 LLM"
 - 复现材料；
 - 后续追加的修正记录。
 
-自有实验文章发布后，会按发布时间自动进入本页时间线，与策展收录分开呈现。设计阶段的文章同样标注未执行状态，不进入已完成口径。
+所有实验文章按发布时间倒序进入本页时间线（最新在前），已完成与设计阶段混排但状态各自标注。设计阶段的文章标注未执行状态，不进入已完成口径。
 
 主线施工顺序与阶段状态以[实现导图](/roadmap/)为准；本系列不阻塞主线，也不改变任何主线里程碑计数。
 
