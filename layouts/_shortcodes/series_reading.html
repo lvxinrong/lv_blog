@@ -1,5 +1,13 @@
-{{- /* 新读者从首篇进入，追更读者进最新篇；纯草稿连载显示预览入口。 */ -}}
+{{- /* 新读者从首篇进入，追更读者进最新篇；纯草稿连载显示预览入口。
+       策展型系列可用 pages 参数传入跨系列原文路径，并用 firstLabel / latestLabel 换文案。 */ -}}
 {{- $pages := .Page.RegularPages.ByDate -}}
+{{- with .Get "pages" -}}
+  {{- $want := slice -}}
+  {{- range split . "," -}}{{- $want = $want | append (strings.TrimSpace .) -}}{{- end -}}
+  {{- $pages = where site.RegularPages "RelPermalink" "in" $want -}}
+{{- end -}}
+{{- $firstLabel := .Get "firstLabel" | default "从头阅读" -}}
+{{- $latestLabel := .Get "latestLabel" | default "阅读最新" -}}
 {{- $published := where (where $pages "Params.placeholder" "ne" true) "Draft" false -}}
 {{- $planned := where $pages "Params.placeholder" true -}}
 <nav class="series-reading" aria-label="连载阅读入口">
@@ -7,7 +15,7 @@
     {{- with index $published 0 }}
     <a class="series-start" href="{{ .RelPermalink }}">
       <span class="series-reading-head">
-        <span class="series-reading-label">从头阅读</span>
+        <span class="series-reading-label">{{ $firstLabel }}</span>
         <span class="series-reading-tag">FIRST</span>
       </span>
       <span class="series-reading-title">{{ .Title }} →</span>
@@ -16,7 +24,7 @@
     {{- with index ($published.ByDate.Reverse) 0 }}
     <a class="series-latest-entry" href="{{ .RelPermalink }}">
       <span class="series-reading-head">
-        <span class="series-reading-label">阅读最新</span>
+        <span class="series-reading-label">{{ $latestLabel }}</span>
         <span class="series-reading-tag">LATEST</span>
       </span>
       <span class="series-reading-title">{{ .Title }} →</span>

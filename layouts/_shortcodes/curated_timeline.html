@@ -1,0 +1,13 @@
+{{- /* 策展时间线：把他处原文以本站时间线卡片语言呈现（年月分组、日期、阶段徽章、摘要）。
+       pages 为逗号分隔的页面路径；showSection 打开以在卡片 footer 标明原文栏目。
+       卡片配色继承宿主系列（见 custom.css 的 .curated-timeline 覆盖），归属靠栏目 chip 表达。 */ -}}
+{{- $want := slice -}}
+{{- range split (.Get "pages") "," -}}{{- $want = $want | append (strings.TrimSpace .) -}}{{- end -}}
+{{- $list := where site.RegularPages "RelPermalink" "in" $want -}}
+<div class="curated-timeline">
+  <div class="curated-timeline-head">
+    <span class="curated-chip">策展收录</span>
+    <span class="curated-timeline-note">{{ .Get "note" | default "原文与篇数计在原连载，点击卡片进入原文" }}</span>
+  </div>
+  {{- partial "timeline.html" (dict "pages" $list "showSection" true) -}}
+</div>

@@ -1,0 +1,6 @@
+{{- /* 候选实验板：只放尚未开始的规划候选，与已完成实验在视觉上分开（虚线卡片）。
+       内层嵌套 lab_candidate；.Inner 已由 Hugo 解析过嵌套 shortcode，直接输出。 */ -}}
+<div class="lab-board">
+  {{- with .Get "note" }}<p class="lab-board-note">{{ . }}</p>{{ end -}}
+  <div class="lab-board-grid">{{ .Inner }}</div>
+</div>

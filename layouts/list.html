@@ -48,7 +48,10 @@
 {{- /* 继续生成已经发布过的 /page/N/ 地址，避免旧链接 404；
        但所有分页地址都展示同一份全量时间线，不再输出分页导航。 */ -}}
 {{- $paginator := .Paginate $pages }}
+{{- /* 自有文章为 0 的栏目（如策展型系列）不输出空时间线框；策展卡片由正文 shortcode 呈现。 */ -}}
+{{- if $pages }}
 {{- partial "timeline.html" (dict "pages" $pages "showSection" (or .IsHome (eq .Kind "term"))) }}
+{{- end }}
 
 {{- end }}
 {{- end }}
