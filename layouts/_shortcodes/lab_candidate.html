@@ -1,0 +1,9 @@
+{{- /* 单个候选实验卡片：标题 + 状态 chip + 范围摘要；url 可选，指向对照线索（如 roadmap 支线）。 */ -}}
+<article class="lab-candidate">
+  <div class="lab-candidate-top">
+    <span class="lab-candidate-tag">{{ .Get "tag" | default "候选 · 尚未开始" }}</span>
+    {{- with .Get "url" }}<a class="lab-candidate-link" href="{{ . }}">{{ $.Get "urlLabel" | default "对照线索" }} →</a>{{ end -}}
+  </div>
+  <h3 class="lab-candidate-title">{{ .Get "title" }}</h3>
+  <div class="lab-candidate-scope">{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</article>

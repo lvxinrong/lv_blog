@@ -5,7 +5,7 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-02T20:48:18+08:00
+lastmod = 2026-12-05T13:44:45+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
@@ -312,7 +312,7 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 
 ## 第三阶段施工流水线：工业级训练、推理与分布式系统（S0 → S9 · 10 个主里程碑）
 
-> **阶段定位**：从会写模型，进阶到理解工业级训练与推理系统；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 S1 结构实现后回填、主里程碑暂不验收，S1～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
+> **阶段定位**：从会写模型，进阶到理解工业级训练与推理系统；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 MTP 实现后回填、主里程碑暂不验收；S1 施工中——S1-A Mini MoE 与 S1-B MLA 已验收、S1-C MTP 未启动，S2～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
 >
 > **推进顺序**：`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP，主线必修）→ S2 → Squid-Serving 主干实践 → S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 分布式训练与稳定性 → S6 专家并行 → S7 生产 Serving → S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 CUDA → Ascend 国产异构推理适配与 27B 单卡验收 → 第五阶段异构设备池调度与容量规划 → 第六阶段 Agentic 后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP（S1），避免把结构正确、缓存收益和实际性能混为一谈；Squid-Serving 主干实践与 S3.5 均为选修或实践子项目，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
 
@@ -328,14 +328,14 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
     done="0"
     total="10"
     unit="主里程碑已验收"
-    current="S0 主干 A～D 已闭环，S1-A Mini MoE 进入设计阶段（S0 主里程碑暂不验收）"
-    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 S1 结构实现后回填，S0 主里程碑暂不验收；S1-A 设计中（尚未写代码），S1-B/C 与 S2～S9 尚未启动。"
-    next="形成 Mini MoE 的最小数据流与模块边界，再开始最小实现（S1-A 设计中；S0-E 回填不阻塞其开工）"
-    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 S1 结构实现回填，主里程碑暂不验收）；S1-A 设计中、尚未写代码，S1-B/C 与 S2～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
+    current="S0 主干 A～D 已闭环，S1-A Mini MoE 与 S1-B MLA 已验收、S1-C MTP 待启动（S0 主里程碑暂不验收）"
+    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 MTP 实现后回填，S0 主里程碑暂不验收；S1-A Mini MoE 已验收（2026-12-03，笔记 33）：Top-2 路由 + Shared Expert + 负载均衡辅助损失、Dense 同数据对照与同 ffn_dim 参数 / 延迟 / 显存账本，MoE 当前更慢如实记录；S1-B MLA 已验收（2026-12-04，笔记 34）：Latent KV + RoPE 兼容 + 显式上投影、GQA / MLA Cache 与显存对照、V5 相关 44 passed；S1-C 与 S2～S9 尚未启动。"
+    next="实现并验收 S1-C MTP（辅助头、训练损失进入总 loss、推理与目标模型贪心路径一致），随后把 MoE / MLA / MTP 接入 S0 同口径基线回填 S0-E"
+    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 MTP 实现回填，主里程碑暂不验收）；S1 施工中（S1-A/B 已验收、S1-C 未启动），S2～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
     steps="s0:S0:性能基线:next, s1:S1:架构进阶:next, s2:S2:源码地图:planning, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
 >}}
 
-{{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 施工中） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、Squid-Serving 主干实践、S3.5 长上下文选修与总交付目标（点击上方节点可直接跳转）" >}}
+{{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 / S1 施工中） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、Squid-Serving 主干实践、S3.5 长上下文选修与总交付目标（点击上方节点可直接跳转）" >}}
 
 {{< milestone id="s-pre" code="前置条件" title="第三阶段前置依赖与硬件环境边界" status="planning" question="进入工业级训练、推理与分布式系统之前，必须先满足哪些基础与硬件边界？" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="明确 `I0～I5` 前置基础、Linux GPU 实验环境、Mac/MPS 非部署环境边界，以及 DeepInfer 对 SM100 / Ascend 950 的硬件约束。" >}}
 1. **第二阶段 `I0～I5` 的相关基础（均已完成）**：
@@ -354,7 +354,7 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
    - **不把普通 GPU 上无法运行 DeepInfer 写成学习失败**。
 {{< /milestone >}}
 
-{{< milestone id="s0" code="S0" title="GPU 系统基础与性能基线" status="next" status_label="◎ 施工中 · 主干 A～D 闭环，待 S0-E 回填验收" question="优化之前，能不能先建立一张可信的性能与资源账本？" summary="第三阶段起点里程碑（施工中，主里程碑暂不验收）：主干 A～D 已闭环——生成测量脚本固化（warmup、中位数与显存统计）、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线、Host/Device / Roofline / profiler / P50/P95 / MFU 粗估口径；S0-E 待 Mini MoE / MLA / MTP 实现后接入同口径基线。区分 FLOPs 与实际耗时、理论 KV 与设备占用、总参 / 激活参数与显存。" >}}
+{{< milestone id="s0" code="S0" title="GPU 系统基础与性能基线" status="next" status_label="◎ 施工中 · 主干 A～D 闭环，待 S0-E 回填验收" question="优化之前，能不能先建立一张可信的性能与资源账本？" summary="第三阶段起点里程碑（施工中，主里程碑暂不验收）：主干 A～D 已闭环——生成测量脚本固化（warmup、中位数与显存统计）、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线、Host/Device / Roofline / profiler / P50/P95 / MFU 粗估口径；S0-E 待 MTP 实现后接入同口径基线（Mini MoE / MLA 已实现并验收，尚未回填）。区分 FLOPs 与实际耗时、理论 KV 与设备占用、总参 / 激活参数与显存。" >}}
 - **已闭环主干（S0-A～D）**：
   - **A**：固化生成测量脚本 `scripts/s0_generation_benchmark.py` 与测试 `tests/test_s0_generation_benchmark.py`，warmup、中位数与显存统计；
   - **B**：Qwen3-0.6B / 4B 短长 Prompt 对照（BF16、单请求、KV Cache、固定 64 tokens、2 次 warmup + 5 次正式测量），记录 TTFT / Decode TPS / 总耗时 / KV / allocated/reserved；20 轮波动观察 + `torch.profiler` + nvidia-smi；慢段根因尚未确定，不写成过热降频，也不宣称环境已完全稳定；
@@ -363,23 +363,23 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **对照边界**：V3 相对 Qwen3-0.6B 的 38.46 tokens/s 两次报告约 +45.5%，但参数量、模型实现与 Prompt token 数均有差异，不得将差值全部归因于 V3 架构。
 - **MFU 口径**：RTX 4070 Ti 采用 BF16 稠密峰值 80.18 TFLOPS（不采用稀疏翻倍口径）；基于 2N 的 4B Decode 粗估 MFU 约 0.283%、Prefill 约 50.1%；仅用于理解 Prefill 偏计算、Decode 偏带宽的数量级，不是精确硬件验收值。
 - **测试边界**：Mac 16 passed（32.01s）；WSL 首轮因缺 Base 权重与 HF 本地缓存出现 5 个资源解析失败（非数值断言失败），补齐资源后原样重跑 16 passed（46.94s）；此为 S0 分支局部回归，不是最新全量测试套件；历史 224 passed 属于此前固化脚本阶段，不冒充新增分支后的全量回归。
-- **待回填（S0-E）**：Mini MoE / MLA / MTP 实现后接入同一套性能基线；S0 主里程碑暂不验收，不阻塞 S1-A 开工。
-- **记录与决策**：实录见笔记 32《S0 性能基线与显存账本》（draft，尚未发布）；GPT-2 旧实验不为凑完整性重跑。
+- **待回填（S0-E）**：Mini MoE / MLA 已实现并验收、MTP 待实现；三者接入同一套性能基线后 S0-E 才回填，S0 主里程碑暂不验收。
+- **记录与决策**：实录见[笔记 32《S0 性能基线与显存账本》](/llm/llm-32-s0-performance-baseline/)（已发布）；GPT-2 旧实验不为凑完整性重跑。
 {{< /milestone >}}
 
-{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP" status="next" status_label="进行中 · S1-A 设计中，S1-B/C 未启动" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A/B/C 三个子任务均必修、不分别计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP 顺序逐一验证现代结构写对了；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
+{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP" status="next" status_label="进行中 · S1-A/B 已验收，S1-C 未启动" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" note2_title="笔记 34：V5 Forge MLA" note2_url="/llm/llm-34-v5-forge-mla/" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A/B/C 三个子任务均必修、不分别计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP 顺序逐一验证现代结构写对了；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
 - **定位说明**：第三阶段主线必修（不再作为第二阶段遗留选修）：计一个主里程碑，置于 S0 之后、S2 / S4 之前；先建立可信的显存、吞吐与性能测量口径，再验证 MoE / MLA / MTP，避免把结构正确、缓存收益和实际性能混为一谈。
 - **三个子任务（依次推进，均必修）**：
-  1. **S1-A Mini MoE**：Top-K 路由、Shared Expert 与负载均衡，验证路由正确、负载可观察；
-  2. **S1-B MLA**：KV 低秩压缩进 Cache、上投影与 RoPE 兼容，对照 MHA / GQA；
+  1. **S1-A Mini MoE（已验收 2026-12-03，[笔记 33](/llm/llm-33-v5-forge-mini-moe/)）**：Top-K 路由、Shared Expert 与负载均衡，验证路由正确、负载可观察；
+  2. **S1-B MLA（已验收 2026-12-04，[笔记 34](/llm/llm-34-v5-forge-mla/)）**：KV 低秩压缩进 Cache、上投影与 RoPE 兼容，对照 MHA / GQA；
   3. **S1-C MTP**：多 token 预测辅助头与训练损失，推理与目标模型贪心路径一致。
 - **前置关系**：S1-A Mini MoE 是 S4 稀疏架构与 S6 专家并行的必要前置；S1-B / S1-C 同样不得默认为可跳过。必修化不意味着先做分布式、生产部署或性能优化。
 - **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 5 章（MoE 混合专家模型）；MLA / MTP 结合官方论文与源码按需调用。
 - **边界**：本节点只做结构最小验证，不要求小模型提速，不在此引入分布式；DDP / ZeRO / FSDP 与 Expert Parallel 的详细内容见 `S5` / `S6`，生产部署见 `S7`。
 {{< /milestone >}}
 
-{{< milestone id="s1-moe" code="↳ S1-A" title="Mini MoE：从稠密 FFN 到稀疏专家" status="next" status_label="设计中 · 尚未进入代码实现" sub="true" question="怎样在总参数量放大的同时，让单 token 只激活部分专家？" summary="S1 架构进阶第一步（主线必修）：在小模型上实现 Top-K 路由、Shared Expert 与负载均衡辅助损失的迷你 MoE 层，验证结构正确性；不引入分布式，不要求提速。" >}}
-- **施工点（设计中，尚未写代码）**：保持 Attention 主干不动，只替换 Norm2 后面的 Dense FFN；最小结构为 Router + Top-K Routed Experts + Shared Expert；先验证结构、路由正确性与负载可观察，再接入 S0 同口径基线；总参数与每 Token 激活参数分开记录，Top-2 不等于只驻留两个专家；不预设小模型一定提速，不提前引入分布式、专家并行或生产 Serving。当前已开始工程设计讨论，尚无实现代码、测试或验收结果。
+{{< milestone id="s1-moe" code="↳ S1-A" title="Mini MoE：从稠密 FFN 到稀疏专家" status="done" status_label="✓ 已验收 · 结构 / 训练 / 同口径性能闭环" sub="true" date="2026-12-03" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" question="怎样在总参数量放大的同时，让单 token 只激活部分专家？" summary="S1 架构进阶第一步（主线必修，已验收）：Top-2 Router + 4 Routed Experts + Shared Expert 与负载均衡辅助损失落地，最小 GPTModelV5 全量 / 增量前向与 Dense 同数据训练对照跑通，跨层 FFN 共享修复复测；同 ffn_dim 下总参约 Dense 2.41 倍、peak reserved 仅 +4%，MoE 当前更慢如实记录（同宽度对照，非同计算预算）；不引入分布式。" >}}
+- **施工与验收（已闭环）**：保持 Attention 主干不动，只替换 Norm2 后面的 Dense FFN；Router + Top-2 Routed Experts + Shared Expert 已实现，路由统计与负载均衡辅助损失接入模型；最小 GPTModelV5 全量与增量前向、Dense / MoE 对照训练跑通，跨层 FFN 共享问题修复并复测；总参数与每 Token 激活参数分开记录，Top-2 不等于只驻留两个专家；同口径延迟 / 显存基线完成，MoE 当前更慢不掩饰；未引入分布式、专家并行或生产 Serving。
 - **学习内容**：
   - Router、Top-K 门控路由；
   - Shared Expert（共享专家）；
@@ -392,10 +392,12 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
   - 与 Dense FFN 做同数据收敛对照；
   - 不要求小模型提速；
   - 不在此阶段引入分布式（Expert Parallel 留待 `S6`）。
+- **验收结论（2026-12-03）**：上述最小验收已达成（见笔记 33）；更长序列、真实权重与真实数据长期收敛对照仍缺，不冒充已完成；同 ffn_dim 对照回答的是同宽度成本，不是所有 MoE 配置的普遍结论。
 - **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 5 章（MoE 混合专家模型）
 {{< /milestone >}}
 
-{{< milestone id="s1-mla" code="↳ S1-B" title="MLA：KV 低秩压缩与缓存" status="planning" status_label="规划中 · 主线必修子任务" sub="true" question="KV 低秩压缩如何进入 KV Cache，又怎样与 RoPE 兼容？" summary="S1 架构进阶第二步（主线必修）：实现 mini MLA 的低秩 KV 压缩、上投影与 RoPE 兼容，对照 MHA / GQA 的缓存与计算差异；理论缓存与实测占用分开，不要求加载 DeepSeek-V3。" >}}
+{{< milestone id="s1-mla" code="↳ S1-B" title="MLA：KV 低秩压缩与缓存" status="done" status_label="✓ 已验收 · Latent KV / RoPE / 上投影闭环" sub="true" date="2026-12-04" note1_title="笔记 34：V5 Forge MLA" note1_url="/llm/llm-34-v5-forge-mla/" question="KV 低秩压缩如何进入 KV Cache，又怎样与 RoPE 兼容？" summary="S1 架构进阶第二步（主线必修，已验收）：MLAKVProjector 与 V5MLAAttention 实现 Latent KV 缓存、RoPE Key 与显式上投影，attention_type=mla 接入 GPTModelV5 并通过模型级 Cache / 增量 Decode 对照；Q 侧 RoPE 漏旋转经红队发现并以位置平移不变量测试补齐；V5 相关 44 passed、训练冒烟 loss 16.2813 → 14.6668；GQA / MLA Cache、显存与性能对照完成，理论缓存与实测占用分开；未做矩阵吸收与真实权重验证。" >}}
+- **施工与验收（已闭环）**：Latent KV 与 RoPE Key 缓存、显式上投影已实现；模型级 Cache 与增量 Decode 对照通过；Q 侧 RoPE 漏旋转由红队发现并补齐位置平移不变量测试；训练冒烟通过，任务损失 16.281300 → 14.666806；GQA / MLA 的 Cache、显存与性能对照完成。
 - **学习内容**：
   - KV 低秩压缩（low-rank KV compression）；
   - 压缩表示如何进入 KV Cache；
@@ -405,6 +407,7 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
   - mini MLA 前向、Cache 与生成对照；
   - 理论缓存大小与设备实测占用分开报告；
   - 不要求下载或加载 DeepSeek-V3。
+- **验收结论（2026-12-04）**：上述最小验收已达成（见笔记 34）；矩阵吸收优化、真实权重、更长序列与长期训练收敛尚未验证，不代表兼容 DeepSeek 官方 MLA 实现或权重。
 {{< /milestone >}}
 
 {{< milestone id="s1-mtp" code="↳ S1-C" title="MTP：多 token 预测辅助头" status="planning" status_label="规划中 · 主线必修子任务" sub="true" question="多 token 预测辅助头怎样训练，又怎样与 I3 的 Draft / Target 投机解码区分？" summary="S1 架构进阶第三步（主线必修）：实现至少一个 MTP 辅助头并让训练损失正确进入总 loss，推理接受 / 修正 / Cache 回滚与目标模型贪心路径一致；最后再测吞吐，不预设提速。" >}}
@@ -926,12 +929,12 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 ## 支线探索与日常节奏
 
 - **权重空间编程（不阻塞主线）**：三轮 Weight-Space Programming 实验已独立整理为[《手搓 LLM 笔记 15：让 AI 直接修改模型权重，能学会四则运算吗？》](/llm/llm-15-weight-space-arithmetic/)，不放入主线依赖，不阻塞 M5、M6 或后续阶段。
-- **Loop / Looped Transformer：共享中间层的参数效率与迭代计算对照（未来候选实验）**：探索共享 Transformer 中间层的重复执行，能否用较少独立权重获得更深的迭代计算；区分独立权重层数与实际前向执行层数，不把共享权重误认为同时节省计算。**原始论文、作者与准确名称尚未核对，尚未开始实现**；不进入当前 Mini MoE 主线，不计入 S0～S9 的 10 个主里程碑，不改变任何阶段状态与施工顺序。
+- **Loop / Looped Transformer：共享中间层的参数效率与迭代计算对照（未来候选实验）**：探索共享 Transformer 中间层的重复执行，能否用较少独立权重获得更深的迭代计算；区分独立权重层数与实际前向执行层数，不把共享权重误认为同时节省计算。**原始论文、作者与准确名称尚未核对，尚未开始实现**；不进入当前 S1 主线，不计入 S0～S9 的 10 个主里程碑，不改变任何阶段状态与施工顺序。
   - **候选配置（仅示例）**：40 个独立权重层，中间 20 层共享权重并顺序重复执行一次（第二遍输入是第一遍输出，顺序执行而非并行）；独立权重层数仍为 40，实际前向执行层数为 60。不代表已确定最终实现或原始论文结构。
   - **最小对照（资料核对完成后设置）**：A 组 40 独立层；B 组 60 独立层；C 组 40 独立层、中间 20 层共享权重顺序执行两次。尽量保持隐藏维度与 Attention 配置、训练数据与训练 Token 数、评估任务一致；初始化、训练预算与调参预算明确记录。
   - **分别报告**：独立参数量、实际前向执行层数、训练与推理计算量、训练稳定性与任务质量、推理延迟 / 吞吐 / 显存、改变循环次数后的质量与行为变化；区分参数效率、计算成本、模型质量、推理性能四类口径。不预设 C 优于 A 或 B，不预设循环执行提速，不把“层数增加”写成独立权重增加。
-  - **资料与实现边界**：开始前先核对用户提供的视频、作者或原始论文；确认共享的是单个 Block、一组中间层还是其他结构；确认位置编码、KV Cache、循环状态与训练方式，不凭短视频描述补全细节；若只是个人推演，明确标为个人假设，不冒充论文结论；不阻塞 S1-A Mini MoE，不为此提前新建工程。
-  - **第二阶段扩展方向：动态 Loop：Token 级自适应计算深度（个人研究假设 / 候选扩展）**：由静态 Loop 推演出的个人实验设想，**不冒充原始 Loop 论文结论，不宣称已有实现或效果**；原始 Loop 论文与准确结构仍待核对，尚未开始实现；不进入当前 Mini MoE 主线，不改变 S0～S9、各阶段完成度及施工顺序。
+  - **资料与实现边界**：开始前先核对用户提供的视频、作者或原始论文；确认共享的是单个 Block、一组中间层还是其他结构；确认位置编码、KV Cache、循环状态与训练方式，不凭短视频描述补全细节；若只是个人推演，明确标为个人假设，不冒充论文结论；不阻塞 S1 主线施工，不为此提前新建工程。
+  - **第二阶段扩展方向：动态 Loop：Token 级自适应计算深度（个人研究假设 / 候选扩展）**：由静态 Loop 推演出的个人实验设想，**不冒充原始 Loop 论文结论，不宣称已有实现或效果**；原始 Loop 论文与准确结构仍待核对，尚未开始实现；不进入当前 S1 主线，不改变 S0～S9、各阶段完成度及施工顺序。
     - **研究问题**：在静态共享层循环的基础上引入因果 Observer，使每个 Token 根据自身隐藏状态、当前层数、已执行次数与历史信息，决定跳过、执行一次、继续循环或进入下一层；探索能否用更少的平均计算量，为需要更多迭代的 Token 保留计算深度。与 MoE Router 的区别：MoE Router 选择“由哪个专家计算”，本 Observer 选择“还需要多少计算深度”。Adaptive Computation Time、Mixture-of-Depths、Early Exit 只作为相近研究方向与检索线索，不宣称机制完全相同。
     - **因果与实现边界**：Observer 可以由各层共享参数，但不能读取未来 Token；决策只能使用当前及过去的因果信息；不预先人工认定某些词一定简单或复杂，代词、否定词等看似普通的 Token 也可能十分关键；若动态跳过某一轮 Attention，必须定义该 Token 在后续 Token 计算中的 KV 语义；第一版只做训练或单步前向观察，不直接挑战动态生成与 KV Cache；减少理论计算量不等于端到端提速，动态分支可能降低 GPU 执行效率。
     - **渐进实验顺序**：A 静态基线——所有 Token 固定执行一次或两次，先回答“共享层循环本身是否有价值”；B 人工跳层探针——固定跳过指定层，观察隐藏状态变化、逐层 logits、置信度、任务 loss、生成分歧与最终质量，中间层 logits 改善只作为观察信号，不能直接证明某层具有因果关键性；C 因果 Observer——为每个 Token 输出跳过、执行一次、继续循环或进入下一层的决策，同时记录任务损失与平均执行深度，可探索“任务损失 + λ × 平均执行层数”的计算成本约束，λ 与路由规则必须记录。不要一开始就直接训练 Observer，先完成 A / B，确认循环收益和可观察现象。

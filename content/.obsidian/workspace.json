@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "reading/人工智能 大模型数学基础.md",
+                "file": "source/qwen/qwen4-35b-a3b.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "人工智能 大模型数学基础"
+              "title": "qwen4-35b-a3b"
             }
           }
         ]
@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 297.19140625
+    "width": 297.19140625,
+    "collapsed": true
   },
   "right": {
     "id": "b259208a98b9cff1",
@@ -187,10 +188,11 @@
   },
   "active": "be76546a678cabf3",
   "lastOpenFiles": [
+    "reading/人工智能 大模型数学基础.md",
+    "source/qwen/qwen4-35b-a3b.md",
     "未命名 1.base",
     "未命名.base",
     "ai/K线即世界.md",
-    "reading/人工智能 大模型数学基础.md",
     "ai/AI时代下程序员何去何从.md",
     "llm/手搓LLM笔记34-V5-Forge-MLA.md",
     "ai/_index.md",
@@ -222,7 +224,6 @@
     "llm/手搓LLM笔记31-I6-4B基座对照与边界墙.md",
     "roadmap.md.tmp.2907.1795751654154",
     "roadmap.md.tmp.2907.1795751630398",
-    "roadmap.md.tmp.2907.1795751517405",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
