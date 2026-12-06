@@ -1,5 +1,5 @@
 +++
-title = "**九紫离火运：PPT 造神，算力拆台**"
+title = "九紫离火运：PPT 造神，算力拆台"
 slug = "ai-preference-truth-and-agency"
 date = 2026-12-06
 lastmod = 2026-12-06
