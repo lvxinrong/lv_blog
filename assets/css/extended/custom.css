@@ -4444,6 +4444,13 @@ details.roadmap-phase-drawer[open] .roadmap-phase-drawer-hint::after {
     gap: 12px;
 }
 
+/* 十个栏目卡片：宽屏双列控制页面高度，窄屏保持单列 */
+@media (min-width: 720px) {
+    .about-columns-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 .about-col-card {
     display: flex;
     flex-direction: column;

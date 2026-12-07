@@ -37,11 +37,11 @@
     </div>
   </section>
 
-  <!-- 2. 这个博客里有什么：三大系列色卡片 -->
+  <!-- 2. 这个博客里有什么：十个栏目色卡片（六个连载 + 四个专栏） -->
   <section class="about-section" aria-labelledby="about-what">
     <header class="about-section-head">
       <h2 id="about-what">这个博客里有什么</h2>
-      <span class="about-section-sub">一个连载，两个专栏。</span>
+      <span class="about-section-sub">六个连载，四个专栏。</span>
     </header>
 
     <div class="about-columns-grid">
@@ -53,6 +53,61 @@
         </div>
         <p class="about-col-desc">
           读《从零构建大模型》的全程笔记。一章一篇，从零实现，不复制粘贴。欢迎围观，更欢迎挑错——指出我哪里理解错了，是这个博客存在的意义之一；
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="inference-systems" href="{{ "/inference-systems/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">连载 · 手搓推理系统</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          从一次 Generate，到请求调度、KV 管理、异构设备池。Squid-Serving 的设计与实现，筹备中；
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="experiments" href="{{ "/experiments/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">连载 · 手搓实验室</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          独立于主线的对照实验。保留假设、基线、真实结果，也保留失败现场；
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="incident-skill" href="{{ "/incident-skill/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">连载 · 生产排查 Skill 诞生记</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          从一次排查的困境出发，记录工具接入、证据约束和反复打磨的过程；
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="scan-skill" href="{{ "/scan-skill/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">连载 · 系统扫描 Skill 诞生记</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          从接手陌生系统的困境出发，记录分层扫描、输出契约与多模型协作的打磨过程；
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="proposals" href="{{ "/proposals/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">连载 · 立项书</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          两次立项，同一把尺子；
         </p>
       </a>
 
@@ -75,6 +130,28 @@
         </div>
         <p class="about-col-desc">
           生产排查、系统架构、AI 工程化实践。真实战场上捡回来的东西。
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="source" href="{{ "/source/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">专栏 · 大模型源码图谱</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          按模块拆解主流模型源码、横向比较。规划中的阅读地图；
+        </p>
+      </a>
+
+      <a class="about-col-card" data-series="reading" href="{{ "/reading/" | relLangURL }}">
+        <div class="about-col-top">
+          <span class="about-col-dot" aria-hidden="true"></span>
+          <span class="about-col-tag">专栏 · 读书笔记</span>
+          <span class="about-col-arrow" aria-hidden="true">→</span>
+        </div>
+        <p class="about-col-desc">
+          一本书一篇文档，随读随记。
         </p>
       </a>
     </div>

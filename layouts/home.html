@@ -27,14 +27,15 @@
 
 {{- $recent := where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- $recent = where $recent "Params.placeholder" "ne" true }}
-{{- $recent = $recent.ByDate.Reverse }}
+{{- /* 按更新时间排序：旧文修订后重新浮上来，日期也显示最后更新 */ -}}
+{{- $recent = $recent.ByLastmod.Reverse }}
 <div class="home-grid">
   <section class="home-feed" aria-labelledby="home-feed-title">
     <h2 id="home-feed-title" class="home-block-title">最新笔记</h2>
     <ol class="home-feed-list">
       {{- range first 7 $recent }}
       <li class="home-feed-item" data-series="{{ .Section }}">
-        <time class="home-feed-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+        <time class="home-feed-date" datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "01.02" }}</time>
         <a class="home-feed-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
         <span class="home-feed-series">{{ with site.GetPage (printf "/%s" .Section) }}{{ .Title }}{{ end }}</span>
         <span class="home-feed-summary">{{ .Summary | plainify | chomp }}</span>
