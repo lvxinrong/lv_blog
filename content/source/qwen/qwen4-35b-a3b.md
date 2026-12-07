@@ -186,3 +186,125 @@ indexer_kv_heads: 1, 索引检索的KV头1
 indexer_head_dim  索引检索头的维度 128维度
 indexer_compress_ratio: 4  第二步中的压缩历史比例 这里就是把4个token的k 平均成1个 「块 k」。 
 `indexer_budget: 2048` 是第 4 步的预算。
+
+---
+
+
+"initializer_range": 0.02  **标准差** 权重初始值从正态分布 N(0, 0.02²) 里随机抽——也就是一堆接近 0 的小随机数，绝大多数落在 ±0.04 以内
+
+```
+"layer_types": [
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention"
+    ],
+```
+
+
+
+---
+
+"linear_conv_kernel_dim": 4,
+"linear_key_head_dim": 128,
+"linear_num_key_heads": 16,
+"linear_num_value_heads": 32,
+"linear_value_head_dim": 128,
+
+线性注意力层的相关配置
+
+linear_num_key_heads Q和K各16个头
+linear_key_head_dim  每个Q/K头128维 
+
+linear_num_value_heads V有32个头
+linear_value_head_dim 每个V头128维度
+linear_conv_kernel_dim 短卷积的窗口：每个位置能看到自己 + 前 3 个 token|
+```
+循环状态是历史的「有损摘要」，对紧邻的上下文反而不敏感。短卷积让每个位置先看一眼前 3 个 token，把局部信息补上。官方实现是深度可分离卷积：通道数 8192（Q 2048 + K 2048 + V 4096），`groups=8192`，所以每个通道自己卷自己，参数只有 8192 × 4 = 32,768。这也是为什么 GDN 的缓存除了状态还要存一个 conv state（3 个历史位置 × 8192 通道）。
+```
+
+线性注意力层已加入到主干学习计划中。
+
+---
+
+"make_ngram_vocab_size_divisible_by": 512,
+
+ n-gram 那张表**总行数怎么取整**
+官方代码里，16 张表各有自己的行数，加起来得到总行数，然后：
+padded_vocab_size = ceil(total_vocab_size / 512) * 512
+也就是把总行数向上补齐到 512 的倍数。
+### 为什么要补齐
+让矩阵维度对硬件友好：GPU 的矩阵计算按 8 / 16 / 128 / 512 这样的块切，维度是块的整数倍时不会浪费算力；分布式切分时也更整。
+
+
+---
+"mamba_ssm_dtype": "float32",
+
+- **SSM** = State Space Model，状态空间模型：一类「带一个状态、每步更新状态」的序列模型。最简单的形式是 `h_t = A·h_{t-1} + B·x_t`，`y_t = C·h_t`。可以理解成一个有记忆的滤波器，或者一个线性的 RNN。
+- **Mamba** = 这一族里最有名的一个（Gu & Dao 2023）。它让 A/B/C 随输入变化，所以叫「selective」，在长序列上效果好，同时保持线性时间。
+
+共同点只有一句：**不存每个 token 的 K/V，只存一个固定大小的状态**。计算量随长度线性，缓存是常数——这正是 GDN 那一层在做的事。
+
+### 为什么状态要 FP32
+状态是「历史累加器」，1M token 就要累加 1M 次。BF16 只有 7 位尾数，反复乘加后误差会累积、漂移；FP32 有 23 位尾数，稳得多。**中间累积用高精度，输入输出保持低精度**。
+
+---
+
+"model_type": "qwen4_moe_text",
+模型类型，qwen4 moe text
+
+"moe_intermediate_size": 512,
+**每个 MoE 专家内部 FFN 的中间维度为 512。**
+
+
+---
+
+"mtp": {
+  "hybrid": true,
+  "layer_types": [
+	"full_attention"
+  ],
+  "mtp_use_hidden_state_from_layer": null,
+  "num_hidden_layers": 1,
+  "rope_theta": 10000000
+},
+"mtp_num_hidden_layers": 1,
+"mtp_use_dedicated_embeddings": false,
+
+
