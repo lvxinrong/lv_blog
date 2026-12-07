@@ -3,6 +3,8 @@ title = "手搓 LLM · 学习回炉待办"
 url = "/llm/backlog/"
 hiddenInRss = true
 comments = false
+# 学习待办是个人工作清单，不是公开内容页：不进搜索引擎索引，也不进 sitemap
+robotsNoIndex = true
 +++
 
 > 这里收「会影响理解、但不需要今天立刻还」的知识债。
