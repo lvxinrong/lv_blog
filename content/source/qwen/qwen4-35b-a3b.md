@@ -1,11 +1,11 @@
 +++
-title = "Qwen4-35B-A3B 源码研读"
+title = "Qwen4-35B-A3B 源码研读：config.json 第一遍"
 slug = "qwen4-35b-a3b"
 date = 2026-12-05T14:20:04+08:00
-lastmod = 2026-12-05T14:20:04+08:00
+lastmod = 2026-12-07
 draft = false
-tags = ["源码图谱", "Qwen", "MoE", "线性注意力"]
-summary = "Qwen 源码图谱第一篇开工笔记：Qwen4-35B-A3B（2026-12-04 开源）的模型卡口径已核对录入，源码与 config 尚未逐行读；混合注意力、256 专家 MoE、n-gram embedding 与 MTP 列为今日阅读计划，结论随源码证据追加。"
+tags = ["源码图谱", "Qwen", "MoE", "Gated DeltaNet", "N-gram", "MTP", "RoPE"]
+summary = "Qwen4-35B-A3B 第一遍 Text config 通读笔记：从 35B/A3B、30 层 Gated DeltaNet 与 10 层 QSA，到 HyperConnection、N-gram/PLE、MoE、Partial RoPE 与单层 MTP。多模态配置暂缓，具体实现仍待源码复核。"
 [cover]
     image = "covers/qwen4-35b-a3b.jpg"
     alt = "Qwen4-35B-A3B 源码研读"
@@ -13,298 +13,484 @@ summary = "Qwen 源码图谱第一篇开工笔记：Qwen4-35B-A3B（2026-12-04 �
     hiddenInSingle = true
 +++
 
-> 本篇是 Qwen 源码图谱的第一篇开工笔记，不是已读结论。
-> 模型卡口径于 2026-12-05 核对页面后录入；源码、config 与权重 key 尚未逐行读，本文不预写任何源码结论，也不把模型卡宣传口径当成实现事实。
+> 这是 Qwen 源码图谱的第一篇开工笔记，不是源码逐行读完后的最终结论。
+>
+> - 2026-12-05：核对官方模型卡与配置入口。
+> - 2026-12-07：完成 `text_config` 第一遍通读，保留原始疑问，并补入 MiniMax / Kimi 的辅助解释。
+> - 暂未逐行核对官方实现与全部权重 key；涉及具体算子、索引和默认分支的细节，仍以源码复核为准。
+> - `vision_config` 与图像、视频专用字段暂时跳过。
 
+Qwen 系列确实给个人研究 LLM 提供了很多好的基础模型。上次读的是 DeepSeek V4.1 Flash 的 `config.json`，当时感受到的是工程化上的狂野；这次换成 Qwen4，我选择先从配置入手，不急着假装自己已经理解整个模型。
 
-Qwen系列家族确实在小参数模型上很强，作为个人想研究LLM其实Qwen体系是非常好的基础模型，上次阅读的是deepseek v4.1 flash的config.json，通过上次阅读已经初步感受到了deepseek在工程化上的狂野，但是我的Kimi伙伴告诉我，Qwen反而是最学术的实现方式，所以本篇就仅仅从Qwen4-35B-A3B的config.json读起来
+配置与模型卡入口：
 
----
+- [官方 config.json](https://huggingface.co/Qwen/Qwen4-35B-A3B/raw/main/config.json)
+- [ModelScope 配置页](https://www.modelscope.cn/models/Qwen/Qwen4-35B-A3B/file/view/master/config.json)
+- [官方模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 
-Qwen4-35B-A3B
-https://www.modelscope.cn/models/Qwen/Qwen4-35B-A3B/file/view/master/config.json
+## 一、35B、A3B 与额外参数
 
-从名字就可以看到，模型家族是Qwen4系列。35B是权重参数，A3B是激活参数3B
+从名字先读出两件事：
 
-> 从名字就可以看到，模型家族是Qwen4系列。35B是权重参数，A3B是激活参数3B 对了，Qwen4-35B-A3B 35B我应该理解的没有问题，这个A3B是激活参数3B 但激活参数到底是什么？Moe里面的专家么？也就是每次激活的专家参数规模是3B？也不对，那还有ffn前面的att呢。还是说全部加起来是3B。那att占比好像又很低，除非FFN占35B很大部分
+- `35B`：主语言模型的参数规模。
+- `A3B`：每个 Token 前向时激活约 3B 参数。
 
-好吧，确认了，就是FFN占了很大的规模
+官方还单独列出：
 
-主干 35B ffn专家权重是32.34B 占比 93.5%~94.2%。等等，也就是说，等等，我这里突然想到，moe应该是稠密模型的等效降维(过于垄断) 假设把所有的专家看成一个FFN，每次都激活的话，是不是就是标准的稠密模型，那moe带来的并不是激活的时候参数量小，而是在同等参数规模下(训练 + 推理) Moe 可以认为是稠密模型等一个低秩向量(投影) 但是这样的好处是，每次激活的专家也是在大参数规模下训练出来的。直觉认知就是 2048 -> 512  > 512 
+- 约 `20B` N-gram Embedding。
+- 约 `2B` MTP 模块。
 
-所以 什么是激活参数: 
-	指一个 token 走一遍前向时真正参与计算的权重。它不只是专家
-	1. **attention 是稠密的**，每层的 q/k/v/o 对每个 token 都要全算。
-	2. **MoE 层只用到被选中的 8 个 routed 加 1 个 shared 专家**，router 本身也算。
+所以 **A3B 不等于只需加载 3B 权重，35B 也不是整个仓库全部参数的简单总和**。
 
+### 激活参数到底是什么
 
-官方的描述中 - Number of Parameters: 35B with 3B activated, plus 20B n-gram embedding and 2B MTP
+它指一个 Token 走一遍前向时真正参与计算的权重，不只是专家：
 
+1. Attention / GDN、归一化、残差等公共路径要计算。
+2. 每个 MoE 层只计算被选中的 8 个 Routed Experts，另有 Shared Expert 路径。
+3. Router 本身也参与计算。
 
-```
+当时我还留下了一个直觉：FFN 专家占了主模型参数的绝大多数，因此 `2048 → 512` 可能比一开始就是 512 更有表达潜力。
+
+现在给这个直觉补上边界：**单个专家内部有低秩瓶颈，但整个 MoE 不是一张固定的低秩矩阵，而是按 Token 动态选择多个非线性子空间。高维输入侧拥有更高上限，也不等于实际效果必然更好。**
+
+## 二、架构入口与基础配置
+
+### `architectures`
+
+```json
 "architectures": [
-    "Qwen4MoeForConditionalGeneration"
-  ]
-```
-用哪个类来实例化 ，针对transformer中的适配类而言，可以使用Qwen4MoeForConditionalGeneration来承载权重
-
----
-
-"image_token_id": 248056 
-这个过，暂时对多模态没兴趣
-
----
-
-"language_model_only": false,
-应该是表示不仅仅是语言模型，感觉和多模态有关系，但具体需要看官方实现代码确认用处。
-
----
-
-"model_type": "qwen4_moe",
-模型架构家族表示 这里就表示是qwen4家族 moe架构
-
----
-
-## text_config
-
-
-"attention_bias": false,
-嗯，偏置，我基本是在接触了大模型后，几乎没见过这个是打开的，这种传统机器学习的手段因为思维惯性的方式被带到了新的领域中，和drop_rate一样
-
-"attention_dropout": 0.0,
-刚说呢，就来了。传统机器学习中用来防止过拟合的手段
-
-"bos_token_id": 248044,
-特殊占位符，应该是begin的占位符 不过这一代的词表比起来qwen3 大了不少，qwen3我记得是15万来着，qwen4就干到快25万了。(因为多模态么?)
-
-"eos_token_id": 248044,
-特殊占位符， edn的占位符。等等，bos_token_id 和 eos_token_id 怎么用的是同一个token
-
-"dtype": "bfloat16",
-嗯，我比较喜欢bf16，因为fp32 降低到bf16不需要考虑溢出，fp16就溢出个屁的了，而且这种溢出之后还比较隐秘。实验过程中如果不特殊查找，只看输出其实很难。
-
----
-
-
-"full_attention_interval": 4,
-
-应该是full_attention的循环出现，看下面的layer_types 每隔三个linear_attention 就会有一个full_attention
-
-full_attention应该就是标准的注意力分数: 每个 token 对它之前的所有 token 算注意力分数，softmax 后对 V 加权求和。
-
-「full」这个词是相对于 `linear attention` 说的：
-
-|       | full attention                | linear attention |
-| ----- | ----------------------------- | ---------------- |
-| 历史怎么存 | 每个 token 的 K/V 都留下来（KV Cache） | 压成一个固定大小的状态      |
-| 缓存随长度 | 线性增长                          | 不变               |
-| 计算量   | prefill O(L²)，decode 每步 O(L)  | O(L)             |
-| 能力    | 能精确检索任意一个历史 token             | 有损压缩，远距离细节容易丢    |
-
-linear attention  
-目前理解为注意力att的一种变形，比起full attention，好像是不在逐token存kv，而是把kv压缩成一个固定大小的状态 (是不是有点像MLA中的把 k v head都压进一个低秩矩阵了？)，现在就记住是一种注意力计算的变体。
-
----
-
-
-"hc_count": 4,
-"hc_lowrank": 256,
-
-`hc` 是 **hyper-connections**（超连接）：
-- `hc_count`：Number of residual streams used by the hyper-connections（默认 4）。
-- `hc_lowrank`：Rank of the learned hyper-connection input mixer（默认 320，这份 config 写的是 256）
-好吧，这个还没实现过，当初在看deepseek v4.1的配置里面也出现过。
-这个是在针对残差流的优化  不过和deepseek还不一样，deepseek应该是 多路残差流与 Sinkhorn 混合
-
-
----
-
-"head_dim": 256
-多头注意力里面tou的dim
-
----
-
-
-"heads_per_ngram": 8,
-
-`heads_per_ngram: 8` 的意思是：每一种 n-gram 阶各用 8 张独立的哈希表。官方代码里：
-
-python
-
-```
-self.ngram_heads = (ngram_size - 1) * heads_per_ngram      # (3-1) × 8 = 16head_dim_per_ngram = embedding_dim // self.ngram_heads    # 2048 // 16 = 128
+  "Qwen4MoeForConditionalGeneration"
+]
 ```
 
-`ngram_size: 3` 表示用到 bigram 和 trigram 两种（`context_len = 2`，要往前看 2 个 token），所以一共 16 张表：8 张查 bigram、8 张查 trigram，每张表约 1000 万行、128 维。
+在 Transformers 适配体系中，它声明用于承载这套原生多模态 MoE 权重的模型类。
 
-**为什么用多个头**：每张表用不同的素数做取模（`_find_nth_prime_after(ngram_vocab_size_base - 1, i)`，第 i 张表取第 i 个素数），同一个 n-gram 在 8 张表里落到不同的行。这样单张表的哈希冲突被摊薄，是经典的多哈希表做法。
+### `language_model_only: false`
 
-**参数核对**：16 × 约 1000 万行 × 128 维 ≈ 20.5B，正好是模型卡说的「20B n-gram embedding」。所以那 20B 不是一张 1000 万 × 2048 的表，而是 16 张约 1000 万 × 128 的表拼起来。
+表示当前配置不是纯语言模型形态，包含多模态能力。具体加载时如何裁掉 Vision 部分，要看运行时实现。
 
-**怎么查**：对每个位置取当前 token 和前 1、前 2 个 token（不跨 EOS），用逐层乘数做乘法再 XOR 混成一个 id，对每张表的素数取模得到行号；16 个查出来的 128 维向量拼成 2048 维。
+### `model_type`
 
----
+- 外层：`qwen4_moe`
+- Text 内部：`qwen4_moe_text`
 
-"hidden_act": "silu",
-ffn中的激活函数 silu
+分别标识多模态外层架构和文本模型类型。
 
-"hidden_size": 2048,
-残差流维度
+### `attention_bias: false`
 
----
+Attention 投影默认不使用偏置。`false` 不代表整个模型所有 Linear 都没有 bias，具体仍看各模块构造。
 
-"indexer_budget": 2048,
-"indexer_compress_ratio": 4,
-"indexer_head_dim": 128,
-"indexer_kv_heads": 1,
-"indexer_n_heads": 4,
+### `attention_dropout: 0.0`
 
+Attention 路径不施加 Dropout。Dropout 是训练正则化手段，推理时本来也应处于关闭状态。
 
-这应该就是属于 layer_typer里面的full_attention的，但是据Minimax M4说代码中的实现名字叫 indexed_attention。
+### `bos_token_id` 与 `eos_token_id`
 
+二者在这份配置中都是 `248044`。这看起来有点反常，先如实记录：**它们是配置值相同，不代表语义上“开始”和“结束”完全等价；实际如何使用，要对照 Tokenizer、Chat Template 与生成停止逻辑。**
 
-### indexer到底是啥
-一句话：**在真正算注意力之前，先用一个很便宜的办法挑出「哪几千个 token 值得看」的那一步**。
+### `dtype: bfloat16`
 
-名字来自数据库的索引。查 `WHERE id = 5` 不会扫全表，而是先查索引定位到那一行。indexer 干的是同一件事：1M 个历史 token 里，先挑出和当前 token 最相关的 2048 个，主注意力只在这 2048 个上算。
+权重和主要计算口径使用 BF16，但部分状态与累积可以使用 FP32。
 
-####  为什么需要它
-full attention 的代价：每个 token 的 K/V 都要存（KV Cache 随长度线性增长），decode 时每生成一个 token 都要把全部历史读一遍。这个模型即使只有 10 层是 full attention，1M token 也要 20 GiB 缓存，每步还要读 20 GiB——读显存带宽就撑不住。
+我原来写“BF16 不需要考虑溢出”，这句话太满了。更准确地说：
 
-#### 它是怎么挑的
-它其实就是一个很小的注意力：
-1. **投影**：从隐藏状态线性投影出 q 和 k，q 是 4 个头、k 是 1 个头（MQA），每头 128 维。主注意力是 16 头、256 维——indexer 小得多，所以便宜。
-2. **压缩历史**：把连续 4 个 token 的 k 平均成 1 个「块 k」。1M 个 token 就变成 25 万个块。打分在块上做，不在单个 token 上做。
-3. **打分**：`q · k_块`，过 relu，把 4 个头的分数相加，再除以 √128。
-4. **选 top**：按分数排序，取前 512 块，也就是 2048 个 token（`indexer_budget`）。
-5. **交给主注意力**：主注意力只在这 2048 个 token 上做 softmax。
-一个具体的小例子：上下文 8 个 token，按 4 个一块分成 2 块；当前 query 对块 0 的分数是 1.5、对块 1 是 0.2。预算 2048 远大于 8，所以两块都选——这时它和普通全注意力没区别。只有当上下文远大于预算时（比如 1M token、25 万块、只留 512 块），才会真正丢掉 99.8% 的历史。这就是「稀疏」的来源。
+- BF16 保留接近 FP32 的指数范围，因此通常比 FP16 更不容易出现上溢。
+- 但 BF16 尾数更短，精度损失仍然需要关注。
+- FP16 的风险也不只溢出，还包括有限精度下的累积误差。
 
-indexer_n_heads 4 索引检索的Q头4
-indexer_kv_heads: 1, 索引检索的KV头1
-非常标准的MQA(所有 Q 头共享同一个 KV 头)  **MQA**（Multi-Query Attention，Shazeer 2019）：多个 query 头共享**一个** key/value 头。
-indexer_head_dim  索引检索头的维度 128维度
-indexer_compress_ratio: 4  第二步中的压缩历史比例 这里就是把4个token的k 平均成1个 「块 k」。 
-`indexer_budget: 2048` 是第 4 步的预算。
+### `initializer_range: 0.02`
 
----
+常见解释是使用标准差为 0.02 的零均值正态分布初始化相应权重。约 95% 样本落在均值正负两个标准差内，但具体哪些模块使用它，以初始化代码为准。
 
+## 三、40 层主干：30 层 GDN + 10 层 QSA
 
-"initializer_range": 0.02  **标准差** 权重初始值从正态分布 N(0, 0.02²) 里随机抽——也就是一堆接近 0 的小随机数，绝大多数落在 ±0.04 以内
+`layer_types` 明确列出 40 层，排列为：
 
-```
-"layer_types": [
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention",
-      "linear_attention",
-      "linear_attention",
-      "linear_attention",
-      "full_attention"
-    ],
+```text
+10 × [linear_attention × 3 + full_attention × 1]
 ```
 
+因此：
 
+- 30 层 Gated DeltaNet（GDN）线性注意力。
+- 10 层 Qwen Sparse Attention（QSA）。
 
----
+`full_attention_interval: 4` 与这个排列对应：每 4 层出现一个配置名为 `full_attention` 的位置。
 
+### Full Attention 不能只看名字
+
+在通用语境里，稠密 Full Attention 会为每个位置计算其对全部可见历史的注意力；但 Qwen4 的 `full_attention` 位置采用 QSA / Indexer 路径，不能直接理解成“每个 Query 永远读取全部历史”。
+
+通用对比可以先记成：
+
+| 路径 | 历史组织方式 | 随序列长度增长的状态 |
+|---|---|---|
+| 稠密 Full Attention | 保存逐 Token K/V，Query 直接检索历史 | KV Cache 线性增长 |
+| Linear / GDN | 把历史写入固定大小的循环状态 | 状态不随长度线性增长 |
+
+但“能访问全部历史”不等于“保证精确检索”，固定状态也不等于无损保存全部历史。
+
+### GDN 相关配置
+
+```json
 "linear_conv_kernel_dim": 4,
 "linear_key_head_dim": 128,
 "linear_num_key_heads": 16,
 "linear_num_value_heads": 32,
-"linear_value_head_dim": 128,
-
-线性注意力层的相关配置
-
-linear_num_key_heads Q和K各16个头
-linear_key_head_dim  每个Q/K头128维 
-
-linear_num_value_heads V有32个头
-linear_value_head_dim 每个V头128维度
-linear_conv_kernel_dim 短卷积的窗口：每个位置能看到自己 + 前 3 个 token|
-```
-循环状态是历史的「有损摘要」，对紧邻的上下文反而不敏感。短卷积让每个位置先看一眼前 3 个 token，把局部信息补上。官方实现是深度可分离卷积：通道数 8192（Q 2048 + K 2048 + V 4096），`groups=8192`，所以每个通道自己卷自己，参数只有 8192 × 4 = 32,768。这也是为什么 GDN 的缓存除了状态还要存一个 conv state（3 个历史位置 × 8192 通道）。
+"linear_value_head_dim": 128
 ```
 
-线性注意力层已加入到主干学习计划中。
+当前理解：
 
----
+- Q/K 各 16 个头，每头 128 维。
+- V 有 32 个头，每头 128 维。
+- 短卷积窗口为 4，当前位置可结合自己与之前的局部信息。
 
-"make_ngram_vocab_size_divisible_by": 512,
+按这些数字估算，Q、K、V 投影通道合计为：
 
- n-gram 那张表**总行数怎么取整**
-官方代码里，16 张表各有自己的行数，加起来得到总行数，然后：
-padded_vocab_size = ceil(total_vocab_size / 512) * 512
-也就是把总行数向上补齐到 512 的倍数。
-### 为什么要补齐
-让矩阵维度对硬件友好：GPU 的矩阵计算按 8 / 16 / 128 / 512 这样的块切，维度是块的整数倍时不会浪费算力；分布式切分时也更整。
+```text
+Q：16 × 128 = 2048
+K：16 × 128 = 2048
+V：32 × 128 = 4096
+总计：8192 通道
+```
 
+MiniMax 给出的辅助解释是：短卷积用于补足紧邻上下文，GDN Cache 除循环状态外还需保存卷积状态。具体通道布局、`groups` 和 Cache 形状，留给 GDN 源码精读复核。
 
----
-"mamba_ssm_dtype": "float32",
+### `mamba_ssm_dtype: float32`
 
-- **SSM** = State Space Model，状态空间模型：一类「带一个状态、每步更新状态」的序列模型。最简单的形式是 `h_t = A·h_{t-1} + B·x_t`，`y_t = C·h_t`。可以理解成一个有记忆的滤波器，或者一个线性的 RNN。
-- **Mamba** = 这一族里最有名的一个（Gu & Dao 2023）。它让 A/B/C 随输入变化，所以叫「selective」，在长序列上效果好，同时保持线性时间。
+这里的 `mamba` 命名不等于 Qwen4 使用了标准 Mamba 层。GDN 与 Mamba 都使用递推状态，但更新规则不同。
 
-共同点只有一句：**不存每个 token 的 K/V，只存一个固定大小的状态**。计算量随长度线性，缓存是常数——这正是 GDN 那一层在做的事。
+`float32` 表示相关 SSM / 循环状态采用较高精度保存或累积：
 
-### 为什么状态要 FP32
-状态是「历史累加器」，1M token 就要累加 1M 次。BF16 只有 7 位尾数，反复乘加后误差会累积、漂移；FP32 有 23 位尾数，稳得多。**中间累积用高精度，输入输出保持低精度**。
+- 循环状态会反复更新，微小误差可能逐步积累。
+- FP32 的尾数精度高于 BF16。
+- 输入输出和主要权重仍可使用 BF16，状态累积则保留 FP32。
 
----
+Mamba 主线学习时再单独处理 Selective SSM；这里先不把 GDN 与 Mamba 混称。
 
-"model_type": "qwen4_moe_text",
-模型类型，qwen4 moe text
+## 四、HyperConnection：四条残差流
 
+```json
+"hc_count": 4,
+"hc_lowrank": 256
+```
+
+`hc` 是 HyperConnection：
+
+- `hc_count = 4`：四条并行残差流。
+- `hc_lowrank = 256`：可学习输入 Mixer 的低秩瓶颈维度。
+
+它改变的是残差信息的组织方式，不是 Attention Head 数，也不是把 Batch 复制成四份。
+
+我之前在 DeepSeek 配置里也见过类似多路残差结构，但两者具体混合机制不能凭名字互相套用。HyperConnection 的读写门、流形状和低秩映射，留到源码与最小实现阶段。
+
+## 五、QSA Indexer：先选历史，再算主注意力
+
+```json
+"indexer_budget": 2048,
+"indexer_compress_ratio": 4,
+"indexer_head_dim": 128,
+"indexer_kv_heads": 1,
+"indexer_n_heads": 4
+```
+
+当前直觉：Indexer 像数据库索引，先用较便宜的方式挑出值得读取的历史块，再让主注意力处理这些候选。
+
+根据辅助解释，流程暂记为：
+
+1. 用 4 个 Q 头、1 个共享 K 头构造轻量检索器，每头 128 维。
+2. 将连续 4 个 Token 的 K 压缩为一个块表示。
+3. Query 对块打分。
+4. 按预算选择约 2048 个 Token，对应约 512 个块。
+5. 主注意力只处理候选历史。
+
+一个直观例子：上下文只有 8 个 Token 时，预算远大于实际长度，稀疏选择基本没有效果；当上下文远大于预算时，Indexer 才会显著减少主注意力需要读取的历史。
+
+这里的 ReLU、具体归一化、块平均方式与 Top-k 细节，均标记为**待源码复核**。预算为 2048 也不等于短上下文一定会丢失历史。
+
+## 六、N-gram 与 PLE：20B 参数主要花在查表上
+
+### `ngram_size: 3`
+
+最大使用到 3-gram，即同时使用：
+
+- Bigram：两个 Token 的组合。
+- Trigram：三个 Token 的组合。
+
+它不会把三个 Token 合并成一个 Token，也不会缩短原 Token 序列；它只是利用局部组合查询额外 Embedding。
+
+### `heads_per_ngram: 8`
+
+每一种 N-gram 阶使用 8 张独立哈希表：
+
+```text
+Bigram：8 张
+Trigram：8 张
+合计：16 张
+```
+
+每张表查询出约 128 维，16 份拼成：
+
+```text
+16 × 128 = 2048 维
+```
+
+多表与不同取模方式的意义，是让同一个 N-gram 获得多份独立表示，并降低单次哈希冲突的影响。具体素数选取、XOR 混合和 EOS 边界处理，待源码复核。
+
+### `ngram_vocab_size_base: 10000000`
+
+表示每张 N-gram 哈希表的基础行数规模约为 1000 万，不是 Tokenizer 词表大小，也不是所有表的总行数。
+
+参数规模粗估：
+
+```text
+16 张表 × 约 1000 万行 × 128 维 ≈ 20B 参数
+```
+
+这解释了官方为什么把约 20B N-gram Embedding 单独列出。
+
+### `make_ngram_vocab_size_divisible_by: 512`
+
+用于将相关 N-gram 表行数向 512 的倍数对齐，便于存储、切分和硬件友好访问。具体按单表还是汇总表执行补齐，待源码确认。
+
+### `split_ngram_parts: 128`
+
+逻辑上仍是同一套 N-gram 表，物理上拆成 128 份，便于：
+
+- 权重存储与加载。
+- 分片内存管理。
+- CPU / SSD Offload。
+- 分布式读取。
+
+它不是 128 个 N-gram 头，也不表示一次查询要读取全部 128 份。
+
+### PLE 的三个配置
+
+PLE 是 Per-Layer Embedding：
+
+```json
+"ple_conv_kernel_size": 4,
+"ple_embed_dim": 2048,
+"ple_layer_ids": [2]
+```
+
+- `ple_embed_dim`：PLE 特征宽度为 2048，与主干 Hidden Size 一致。
+- `ple_conv_kernel_size`：PLE 中膨胀深度卷积的 Kernel Size，用于局部特征混合。
+- `ple_layer_ids: [2]`：在第 2 个 Decoder Layer 注入；HF 配置口径为 1-based，对应代码索引 1。
+
+完整流程可以先记成：
+
+```text
+最近的 Token
+→ 计算 Bigram / Trigram 哈希
+→ 查询 16 张 N-gram 表
+→ 拼成 2048 维 PLE 特征
+→ 门控与局部深度卷积
+→ 在第 2 层注入主干
+```
+
+**N-gram 负责查表，PLE 负责加工并注入。**
+
+## 七、MoE：总容量与每 Token 激活分开
+
+```json
 "moe_intermediate_size": 512,
-**每个 MoE 专家内部 FFN 的中间维度为 512。**
+"num_experts": 256,
+"num_experts_per_tok": 8,
+"shared_expert_intermediate_size": 512
+```
 
+- 每个 MoE 层有 256 个 Routed Experts，不是整个模型总共只有 256 个专家。
+- 每个 Token 在每个 MoE 层选择 8 个 Routed Experts。
+- 另有 Shared Expert 路径。
+- Routed 与 Shared Expert 的中间维度这里都为 512，但参数相互独立。
 
----
+### `output_router_logits: false`
 
+表示默认不把各层 Router Logits 附加到返回结果中，**不是关闭 Router 或 MoE**。
+
+开启它通常用于：
+
+- 训练时配合负载均衡辅助损失。
+- 分析专家选择、负载和专家塌缩。
+
+### `router_aux_loss_coef: 0.001`
+
+MoE 负载均衡辅助损失的权重。训练时可简化理解为：
+
+```text
+total_loss = task_loss + 0.001 × router_aux_loss
+```
+
+它用于约束专家使用分布，避免热门专家长期过载、其他专家得不到训练。是否实际计算，还受 `output_router_logits` 与训练实现控制。
+
+## 八、Attention Head、输出门控与 Cache
+
+```json
+"head_dim": 256,
+"num_attention_heads": 16,
+"num_key_value_heads": 2
+```
+
+- 主 Full / QSA Attention 有 16 个 Q 头，每头 256 维。
+- K/V 各 2 个头，每组 K/V 服务 8 个 Q 头，属于 GQA。
+- Indexer 的 4 Q / 1 KV 头与 GDN 的 16 QK / 32 V 头是各自独立配置。
+
+### `output_gate_type: sigmoid`
+
+表示输出门控使用 Sigmoid，先简化为：
+
+```text
+输出表示 × sigmoid(gate)
+```
+
+Sigmoid 将门控压到 `(0,1)`，控制信息放行多少。RMSNorm 负责数值尺度，Output Gate 负责门控，二者不是一回事。
+
+具体挂载在 GDN / Attention 输出的哪个位置，待源码消费点确认；它也不是 MoE Router Gate。
+
+### `num_hidden_layers: 40`
+
+主语言模型有 40 个 Transformer Block，不包括额外的单层 MTP，也不包括 Vision Encoder。
+
+### `use_cache: true`
+
+默认允许增量生成使用 Cache，调用方仍可覆盖为 `false`。
+
+Qwen4 是混合架构，运行时 Cache 不一定只有标准 KV，还可能包含 GDN 循环状态、卷积状态和 PLE 相关状态。
+
+## 九、Partial RoPE 与 mRoPE 配置
+
+```json
+"partial_rotary_factor": 0.25,
+"rope_parameters": {
+  "mrope_interleaved": true,
+  "mrope_section": [11, 11, 10],
+  "partial_rotary_factor": 0.25,
+  "rope_theta": 10000000,
+  "rope_type": "default"
+}
+```
+
+主注意力 `head_dim = 256`，因此：
+
+```text
+256 × 0.25 = 64 维参与 RoPE
+其余 192 维不施加 RoPE
+```
+
+两处 `partial_rotary_factor` 是同一口径，不是连续乘两次。
+
+### `mrope_section: [11, 11, 10]`
+
+mRoPE 用多个位置轴组织旋转分量，通常对应：
+
+- 时间 / 序列轴 T。
+- 图像高度轴 H。
+- 图像宽度轴 W。
+
+RoPE 每对旋转向量占 2 维，所以：
+
+```text
+T：11 对 → 22 维
+H：11 对 → 22 维
+W：10 对 → 20 维
+合计：32 对 → 64 维
+```
+
+这正好与 Partial RoPE 的 64 维对上。
+
+### `mrope_interleaved: true`
+
+这些位置轴对应的旋转分量采用交错排布，而不是三个完整连续块。它描述旋转维度排列，不是 Token 或 Head 交错。
+
+### `rope_type: default`
+
+不启用 YaRN 等额外上下文缩放策略。由于同时存在 `mrope_section`，仍要考虑多模态位置分段逻辑。
+
+### `rope_theta: 10000000`
+
+RoPE 的 θ 基数，控制旋转频率。
+
+当前只读 Text，因此到这里即可；T/H/W 位置 ID 如何生成，留给多模态部分。
+
+## 十、单层 MTP
+
+```json
 "mtp": {
   "hybrid": true,
-  "layer_types": [
-	"full_attention"
-  ],
+  "layer_types": ["full_attention"],
   "mtp_use_hidden_state_from_layer": null,
   "num_hidden_layers": 1,
   "rope_theta": 10000000
 },
 "mtp_num_hidden_layers": 1,
-"mtp_use_dedicated_embeddings": false,
+"mtp_use_dedicated_embeddings": false
+```
 
+当前理解：主干 40 层之外有一个单层 MTP 模块，复用主模型输入 Embedding，使用默认 Hidden State 来源，生成候选 Token 后交给主模型验证。
 
+- `hybrid`：使用 Qwen4 Hybrid 配置体系，不表示 MTP 内同时有 GDN 与 QSA。
+- `layer_types`：唯一 MTP 层配置为 `full_attention`；是否复用 QSA / Indexer 待源码确认。
+- `mtp_use_hidden_state_from_layer: null`：没有显式指定中间层，`null` 不是第 0 层，默认来源待实现确认。
+- `num_hidden_layers = 1`：一个 Transformer Block，不是只能预测一个 Token。
+- `mtp_num_hidden_layers = 1`：扁平兼容配置，不与上面的 1 相加。
+- `mtp_use_dedicated_embeddings = false`：输入 Embedding 复用主模型；LM Head 是否共享需继续看实现。
+- `rope_theta`：MTP 层的 RoPE 基数，与候选 Token 数无关。
+
+```text
+主模型提供上下文表示
+→ 单层 MTP 多步生成候选
+→ 主模型验证
+→ 接受候选或拒绝错误部分
+```
+
+**MTP 负责猜，主模型负责验。猜错需要回滚，草稿不能直接当最终答案。**
+
+## 十一、其余字段
+
+### `pad_token_id: null`
+
+没有指定 Padding Token ID，不是用 `null` 补齐序列。实际框架可能回退到 EOS 或要求调用方设置；Batch=1 且无需长度对齐时通常用不到。
+
+### `rms_norm_eps: 1e-06`
+
+RMSNorm 的数值稳定项，避免归一化时分母过小。与 DeepSeek 配置的大小对比先保留为阅读印象，具体影响需要结合实现和数值实验，不直接推出“越大越好”。
+
+### `tie_word_embeddings: false`
+
+控制输入 `tok_emb / embed_tokens` 与输出 `out_head / lm_head` 是否共享底层矩阵，与 Attention 的 `out_proj` 无关。
+
+- Qwen3-0.6B：我之前使用过共享形式。
+- Qwen4：这里为 `false`，输入与输出词表矩阵独立。
+
+### `vocab_size: 248320`
+
+输入 Embedding 与输出 LM Head 使用的词表行数，包括特殊 Token、控制 Token 与可能的 Padding 行。
+
+相比 Qwen3 的 15 万级词表显著扩大，但**不能仅凭 config 把增长全部归因于多模态**。文本 BPE、多语言覆盖、特殊控制符分别贡献多少，需要比较 Tokenizer 实际词表。
+
+词表变大也有代价：Embedding / LM Head 参数和输出计算都会增加，不是越大越好。
+
+## 十二、第一遍读完以后，我看到的 Qwen4
+
+刚开始看到“每种 N-gram 各用 8 张哈希表”时，我确实有点挫败：学了快两个月，怎么还是看不懂？
+
+现在第一遍 Text Config 读完，当然不能说这些部件都掌握了，但至少它们已经不再是毫无关系的名词。
+
+我目前看到的是几条共同主线：
+
+1. **MoE**：把总参数容量与每 Token 激活计算分开。
+2. **GDN + QSA**：大多数层使用固定状态处理历史，少量层保留更强的稀疏检索路径。
+3. **N-gram / PLE**：用约 20B 查表参数补充局部组合特征，把部分成本从计算转向存储。
+4. **HyperConnection**：重新组织残差流，让信息不只有一条通道。
+5. **Partial RoPE / mRoPE**：只对部分 Q/K 维度施加位置旋转，并为多模态位置轴预留结构。
+6. **MTP**：把解码调度也变成可优化对象。
+7. **混合精度**：主要权重使用 BF16，循环状态等累积路径保留 FP32。
+
+它们都在回答一个相似的问题：**在算力、HBM、长上下文和推理成本受限时，参数、状态、计算与存储应该怎样重新安排？**
+
+这次第一遍通读最大的收获，不是“我已经会 Qwen4 了”，而是知道了这些名词分别位于哪一层，也知道了下一步该去哪里验证。
+
+近期主线回到最小 MTP 实现；Linear Attention / Gated DeltaNet 与 Mamba 已加入后续 S1-D / S1-E。Qwen4 官方实现、权重 key 与多模态配置，留给后续源码精读继续追加。
