@@ -1,0 +1,62 @@
+{{- /* 覆盖主题 schema_json.html：
+       1. 首页从 Organization 改为 Person + WebSite + Blog（个人博客，不是机构）；
+       2. sameAs 只保留可验证的公开主页（GitHub），去掉 mailto: 与相对 RSS 地址；
+       3. 全部用 dict + jsonify 生成，保证合法 JSON，无模板残留；
+       4. 作者只使用公开事实：站点作者吕炘嵘；单篇 front matter 署名（如 AI 伙伴代笔）如实保留；
+       5. datePublished / dateModified 来自真实 front matter，不添加职称、评分或背书。 */ -}}
+{{- $personID := printf "%s#person" ("about/" | absURL) -}}
+{{- $blogID := printf "%s#blog" site.Home.Permalink -}}
+{{- $lang := site.Params.languageTag | default "zh-CN" -}}
+
+{{- if .IsHome }}
+{{- $person := dict "@type" "Person" "@id" $personID "name" site.Params.author "url" ("about/" | absURL) "sameAs" (slice "https://github.com/lvxinrong") -}}
+{{- $website := dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "url" site.Home.Permalink "name" site.Title "description" site.Params.description "inLanguage" $lang "publisher" (dict "@id" $personID) -}}
+{{- $blog := dict "@type" "Blog" "@id" $blogID "url" site.Home.Permalink "name" site.Title "description" site.Params.description "inLanguage" $lang "author" (dict "@id" $personID) "publisher" (dict "@id" $personID) -}}
+{{- $graph := dict "@context" "https://schema.org" "@graph" (slice $person $website $blog) -}}
+<script type="application/ld+json">{{ $graph | jsonify | safeJS }}</script>
+
+{{- else if and (ne .Layout "search") (ne .Kind "404") }}
+{{- /* BreadcrumbList：沿 .Parent 链回溯到首页 */ -}}
+{{- $chain := slice -}}
+{{- $cur := . -}}
+{{- range seq 8 }}
+  {{- with $cur }}
+    {{- $chain = $chain | append . }}
+    {{- $cur = .Parent }}
+  {{- end }}
+{{- end }}
+{{- $items := slice -}}
+{{- $n := len $chain -}}
+{{- range $i := seq $n }}
+  {{- $p := index $chain (sub $n $i) -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" $i "name" $p.Title "item" $p.Permalink) -}}
+{{- end }}
+{{- $bc := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}
+<script type="application/ld+json">{{ $bc | jsonify | safeJS }}</script>
+
+{{- if and .IsPage (ne .Layout "archives") (ne .Layout "columns") (ne .Params.searchHidden true) }}
+{{- $desc := "" -}}
+{{- with .Description }}{{ $desc = . | plainify }}{{ else }}{{ $desc = .Summary | plainify }}{{ end -}}
+{{- $img := "" -}}
+{{- with .Params.cover.image }}
+  {{- $img = . | absURL -}}
+{{- else }}
+  {{- $imgs := partial "templates/_funcs/get-page-images" . -}}
+  {{- with index $imgs 0 }}{{ $img = .Permalink }}{{ end -}}
+{{- end }}
+{{- $pageAuthor := .Params.author | default site.Params.author -}}
+{{- $author := dict "@id" $personID -}}
+{{- if ne (printf "%v" $pageAuthor) (printf "%v" site.Params.author) }}
+  {{- $author = dict "@type" "Person" "name" (printf "%v" $pageAuthor) -}}
+{{- end }}
+{{- if eq .Layout "about" }}
+{{- $page := dict "@context" "https://schema.org" "@type" "AboutPage" "name" .Title "url" .Permalink "description" $desc "inLanguage" $lang "author" (dict "@id" $personID) "isPartOf" (dict "@id" $blogID) -}}
+<script type="application/ld+json">{{ $page | jsonify | safeJS }}</script>
+{{- else }}
+{{- $posting := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" .Title "description" $desc "url" .Permalink "inLanguage" $lang "wordCount" .WordCount "datePublished" (.PublishDate.Format "2006-01-02T15:04:05-07:00") "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00") "author" $author "publisher" (dict "@id" $personID) "isPartOf" (dict "@id" $blogID) "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink) -}}
+{{- with $img }}{{ $posting = merge $posting (dict "image" .) }}{{ end -}}
+{{- with .Params.tags }}{{ $posting = merge $posting (dict "keywords" .) }}{{ end -}}
+<script type="application/ld+json">{{ $posting | jsonify | safeJS }}</script>
+{{- end }}
+{{- end }}
+{{- end }}
