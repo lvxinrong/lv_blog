@@ -1,0 +1,13 @@
+{{- /* 覆盖 Hugo 内置 sitemap：只输出应被索引的页面。
+       排除草稿（即使本地 --buildDrafts 构建）、robotsNoIndex 页面、
+       站内搜索页与 searchHidden 页面。lastmod 沿用页面真实内容时间。 */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{{- range where (where (where .Data.Pages "Draft" "!=" true) "Params.robotsNoIndex" "!=" true) "Params.searchHidden" "!=" true }}
+{{- if ne .Layout "search" }}
+<url><loc>{{ .Permalink }}</loc>
+{{- if not .Lastmod.IsZero }}<lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" | safeHTML }}</lastmod>{{ end }}
+</url>
+{{- end }}
+{{- end }}
+</urlset>

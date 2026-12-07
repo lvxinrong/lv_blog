@@ -1,0 +1,40 @@
+# 吕炘嵘的博客
+
+> 个人技术博客，作者吕炘嵘：写了十一年后端与架构代码的工程师，正在从零手搓一个大模型与配套推理引擎。每周一篇学习笔记，也写 AI 时代的随想与一线工程实践。站点语言为简体中文。
+
+说明：llms.txt 是新兴的社区约定，用于帮助大语言模型了解站点结构。它不保证被任何 AI 产品收录，不替代 robots.txt 与 sitemap.xml，也不构成内容使用授权声明。本文件只列出已公开发布、可验证的页面。
+
+## 作者与站点
+
+- [关于我](https://blog.lvxinrong.com/about/): 作者吕炘嵘的公开介绍与联系方式
+- [GitHub](https://github.com/lvxinrong): 作者公开代码主页
+
+## 项目
+
+- [squid-llms](https://github.com/lvxinrong/squid-llms): 从零手搓大模型的开源仓库，与博客「手搓 LLM」连载对应
+- [Squid-Serving](https://github.com/lvxinrong/squid-serving): 配套推理引擎项目，仓库目前为空白工程，尚未发布代码
+
+## 建议阅读顺序
+
+- [手搓世界 · 第二次立项书](https://blog.lvxinrong.com/proposal/): 项目宣言，说明为什么从零手搓、验收边界与事实原则
+- [手搓世界 · Squid 实现导图](https://blog.lvxinrong.com/roadmap/): 手搓大模型与推理引擎的分阶段路线与验收进度（持续更新）
+- [手搓 LLM](https://blog.lvxinrong.com/llm/): 主线连载学习笔记，读《从零构建大模型》并逐层亲手实现
+- [手搓实验室](https://blog.lvxinrong.com/experiments/): 独立于主线的对照实验，保留假设、基线、真实结果与失败现场
+- [大模型源码图谱](https://blog.lvxinrong.com/source/): 主流模型源码的模块化拆解与横向比较（当前为规划中的阅读地图）
+- [全部专栏](https://blog.lvxinrong.com/columns/): 连载与专栏的总导航
+
+## 代表文章
+
+- [从 Defects4J 到一条 static 规则：一次 0.6B Java 修复实验的三天复盘](https://blog.lvxinrong.com/llm/llm-06b-java-three-day-repair-retro/): 实验复盘（失败记录），0.6B 模型做 Java 缺陷修复的完整过程与教训
+- [手搓 LLM 笔记 33：V5 Forge——从 Dense FFN 到稀疏 MoE](https://blog.lvxinrong.com/llm/llm-33-v5-forge-mini-moe/): 学习笔记，含亲手实现与验证
+- [手搓 LLM 笔记 34：V5 Forge——从 KV Cache 到 MLA 的 Latent 表示](https://blog.lvxinrong.com/llm/llm-34-v5-forge-mla/): 学习笔记，含亲手实现与验证
+- [Qwen4-35B-A3B 源码研读：config.json 第一遍](https://blog.lvxinrong.com/source/qwen/qwen4-35b-a3b/): 源码研读笔记，基于公开模型配置文件的逐项解读
+- [与其蒸馏自己，不如讲述自己](https://blog.lvxinrong.com/ai/distill-vs-narrate/): 随想，关于 AI 时代个人经验表达的观点文章
+- [我要在家里，造一座异构推理集群](https://blog.lvxinrong.com/ai/home-heterogeneous-inference-cluster/): 随想，家庭异构推理设备的设想与权衡，非实测结论
+
+## 内容类型说明
+
+- 学习笔记：读书与动手实现的过程记录，含代码与验证，观点以文中实测为准
+- 随想：观点与设想类文章，不代表已验证的工程结论
+- 实验复盘 / 手搓实验室：保留真实结果，包括失败；引用时请区分假设与实测
+- 路线图与立项书：规划与进度文档，随项目推进持续修订
