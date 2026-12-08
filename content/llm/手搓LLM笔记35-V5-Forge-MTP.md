@@ -1,0 +1,299 @@
++++
+title = "手搓 LLM 笔记 35：V5 Forge——MTP 从训练目标到投机解码"
+date = 2026-12-08T22:45:00+08:00
+lastmod = 2026-12-08T22:45:00+08:00
+draft = false
+slug = "llm-35-v5-forge-mtp"
+tags = ["LLM", "V5 Forge", "MTP", "投机解码", "KV Cache", "学习笔记"]
+summary = "进入 V5-C MTP：先定三层验收口径，完成训练语义与推理语义（含投机解码的接受/拒绝/回滚），并用真实训练过的权重量出第一次接受率；同时把 v5_forge 与 tests 按概念整理成一级子包。"
++++
+
+今天进入 **V5-C MTP**（Multi-Token Prediction）。
+
+MTP 和 MoE、MLA 都不一样：它不改 Attention，也不改 FFN，而是**在主干之外多接一个预测头，让模型一次多预测一个 token**。它同时牵动训练目标、推理流程和系统收益三件事，所以我把验收拆成三层：
+
+```text
+第一层 训练语义：多步预测目标、标签偏移、因果性、梯度路径
+第二层 推理语义：候选生成、主模型验证、接受/拒绝、Cache 回滚、与贪心基线一致
+第三层 系统收益：接受率、TTFT、Decode TPS、显存、Goodput
+```
+
+今天跑完了前两层，第三层只起了个头。
+
+## 一、MTP 最小形态：只多预测一个 token
+
+当前实现是最小形态：单层、单次应用、只多预测一个 token（`t+2`）。
+
+`V5MTPModule` 的结构：
+
+```text
+enorm：给 token embedding 做 RMSNorm
+hnorm：给主干 hidden 做 RMSNorm
+eh_proj：nn.Linear(2D, D, bias=False)，把 [emb ; hidden] 拼起来投影回 D
+block：一个 V5TransformerBlock（dense FFN + GQA）
+```
+
+三个设计决定值得记下来：
+
+1. **共享模块通过 forward 参数传入**，不注册成子模块。`tok_emb`、`final_norm`、`out_head` 都从参数进来，这样 `state_dict` 里不会出现重复的键。
+2. **hidden 取 `final_norm` 之前**。MTP 要的是主干表示，不是已经归一化过、准备进输出头的那份。
+3. **MTP 层内部固定 dense FFN + GQA**，不产生 router_info，所以 MoE 的 aux loss 不受影响。
+
+训练侧在 `gpt.py` 里加了三个入口：
+
+```python
+def forward_features(self, x, past_kv=None, position_offset=None, return_router_info=False):
+    """跑完主干所有 block，返回 final_norm 之前的 hidden。"""
+
+def mtp_logits(self, input_ids, hidden):
+    # 第 t 行用 hidden[:, t] + emb(ids[t+1]) 预测 ids[t+2]
+    # 切片：hidden[:, :-2] 与 input_ids[:, 1:-1]
+    # T < 3 时没有可用的行，直接抛 ValueError
+
+def forward_train(self, input_ids):
+    # 一次主干 → (logits, mtp_logits, router_infos)
+```
+
+原来的 `forward` 复用 `forward_features`，返回契约一字未改。
+
+第一层的验收项（都已真实跑过）：关闭时零新增参数、无 `mtp.` 键、logits 与原模型一致；启用时新增键全在 `mtp.*`、同 seed 下主干参数逐位相同；`T<3` 抛错、`T=3` 只出一行；改 `ids[k]` 时行 `t ≤ k-2` 不变；`mtp_loss` 单独 backward 能到达 MTP 全部参数、主干第 0 层全部参数和 `tok_emb.weight`；50 步 smoke 中 task 与 mtp 两条损失都下降且全部有限；checkpoint 往返一致且 `config["mtp_enabled"]` 随存。
+
+## 二、位置规则：内容错一位，编号跟 h 对齐
+
+这是今天最容易搞错的地方。
+
+MTP 第 t 行**装的内容**是 `ids[t+1]`（错后一位），但它**用的 RoPE 位置**是 `h` 的主序列位置。
+
+```text
+训练侧：MTP 行 t 用 h_t → 位置 t，天然满足
+推理侧：position_offset = 已提交长度 - 1
+```
+
+为什么不能用"MTP 自己的连续计数"？因为接受草稿之后，MTP 看到的内容之间的相对距离会被压缩，独立计数就对不上了。
+
+三条测试把这条规则钉住：
+
+- 增量调用（带 `past_kv` + `position_offset`）与全序列逐位一致；
+- RoPE 整体平移不改变 MTP 输出（绝对编号无关）；
+- `position_offset=1` 与 `2` 结果不同（跳位必须体现在编号上）。
+
+## 三、推理语义：一轮草稿 + 一次验证
+
+以已提交长度 `L`、最后位置下标 `L-1` 为准，一轮的时间线是：
+
+```text
+1. 主 head 在 h_{L-1} 上出权威 token a
+2. MTP 用 (h_{L-1}, a) 出草稿 b —— 它猜的是 ids[L+1]
+3. 主模型一次前向吃 [a, b]，past_kv 长度 L，在 a 的位置出权威 a'
+4. a' == b → 接受 a、b，h_last = verify_hidden[:, -1:]
+   a' != b → 只接受 a，用 a'，h_last = verify_hidden[:, 0:1]
+5. 拒绝后主 cache 沿 token 轴截回 L+1
+6. 单层 MTP 的自身 cache 不回滚
+7. b' 不必算 —— 下一轮主 head 会在 h_last 上算出同值
+```
+
+两个必须记住的点：
+
+- **必须严格比 token id**（`argmax` + `torch.equal`），不能用交叉熵。交叉熵是训练侧的东西。
+- **接受/拒绝/回滚只针对 MTP 的产物**，主干产物永远算数。
+
+```python
+def truncate_cache(past_kv, length):
+    """沿 token 轴（dim=2）截断 GQA 主 cache。"""
+    return [
+        (keys[:, :, :length], values[:, :, :length])
+        for keys, values in past_kv
+    ]
+```
+
+## 四、一个测试通过，不等于分支被覆盖
+
+第一个投机解码测试通过了：
+
+```text
+uv run pytest -q tests/test_v5_mtp.py::test_mtp_speculative_matches_greedy_baseline -s
+stats: {'rounds': 8, 'accepted': 0, 'rejected': 8}
+1 passed in 0.66s
+```
+
+输出与贪心基线逐 token 一致，看起来没问题。但断言只有两条：`torch.equal(actual, expected)` 和 `stats["rounds"] > 0`。8 轮对应 `max_new_tokens=8`，每轮只出 1 个 token —— **接受分支一次都没走到**。
+
+也就是说，"与贪心基线一致"这句话，在拒绝路径上成立，在接受路径上完全没被验证。随机初始化的 MTP 草稿几乎不可能撞上主模型的权威预测，这是必然结果，不是偶然。
+
+于是加了一个"强制接受"的测试：把草稿换成永远等于主模型权威预测的桩。
+
+```python
+class OracleDraft(torch.nn.Module):
+    """草稿永远等于主模型在 a 位置的权威预测，用来强制走接受分支。"""
+
+    def __init__(self, model, state):
+        super().__init__()
+        # 用 dict 存引用：直接 self.model = model 会把 model 注册成子模块，成环
+        self.ref = {"model": model, "state": state}
+
+    def forward(self, h_last, a, tok_emb, final_norm, out_head,
+                past_kv=None, position_offset=None):
+        model = self.ref["model"]
+        state = self.ref["state"]
+        # mtp_decode 传进来的是 h_last 的主序列位置 = 已提交长度 - 1
+        committed_len = position_offset + 1
+        state["recording"] = False      # 自己这次前向不能覆盖记录
+        hidden, _, _ = model.forward_features(
+            a,
+            past_kv=state["past_kv"],
+            position_offset=committed_len,
+        )
+        state["recording"] = True
+        logits = out_head(final_norm(hidden))
+        return logits, past_kv          # MTP 自身 cache 原样传回
+```
+
+四个设计点：
+
+1. **桩必须是 `nn.Module`**：`self.mtp` 是注册过的子模块，用普通类覆盖会抛 `TypeError: cannot assign ... as child module`。
+2. **`committed_len = position_offset + 1`** 来自 `mtp_decode` 里那句 `position_offset=idx.shape[1] - 1`，不依赖 cache 的 `shape[2]`（MLA 的 cache 布局不同）。
+3. **`recording` 开关**：桩自己也要跑一次主干前向，这次调用不能覆盖"已提交 cache"的记录。
+4. **`max_new_tokens=7` 取奇数**：每轮接受 2 个 token，4 轮产出 8 个，末尾 `idx[:, :prompt_len + max_new_tokens]` 才真的执行。
+
+断言写成 `stats == {"rounds": 4, "accepted": 4, "rejected": 0}`，而不只是"输出一致"。
+
+```text
+uv run pytest -q tests/mtp/test_v5_mtp.py
+15 passed in 8.04s
+```
+
+顺带排掉一个坑：`out_head` 与 `tok_emb.weight` 是绑定的（`gpt.py:81`），所以不能靠"把 `out_head` 权重改成常数头"来制造 100% 接受 —— 那样会把 embedding 一起毁掉，而且常数头下 `h_last` 写错也测不出来。
+
+**今天最重要的收获**：测试通过和分支被覆盖是两件事。断言写什么，测试就只能证明什么。
+
+## 五、目录整理：先让结构看得清
+
+今天还把两个目录按"名词"整理成一级子包。
+
+`v5_forge` 拆成三个子包，文件名一律不改：
+
+```text
+src/squid/model/v5_forge/
+  attention/  attention.py  mla.py  mla_attention.py
+  moe/        moe.py  moe_sparse.py  moe_metrics.py
+  mtp/        mtp.py
+  block.py  rope.py  moe_params.py  gpt.py   ← 留根
+```
+
+`tests` 则是 83 个根目录测试文件移进 17 个概念子包：
+
+```text
+attention  moe  mtp  rope  model  quantization  tokenizer  data
+generate   benchmark  eval  train  checkpoints  weight_edit
+cases      edit  env
+```
+
+原有的 `test_qwen/`、`test_qwen3/` 保留成模型家族目录，只去掉 `test_` 前缀；每个子包都有空 `__init__.py`，一共 20 个。
+
+整理里真正有技术含量的不是移动，而是**路径修正**：
+
+- 33 个从根目录下沉的文件里，`Path(__file__).resolve().parents[1]` 改成 `parents[2]`（共 37 处）。这些测试用 `runpy.run_path` 在模块顶层加载 `scripts/*.py`，下沉一层后仓库根就变了。
+- `test_pretrain_model.py` 的 `Path(__file__).resolve().parent` 改成 `.parents[1]`，`test_content_file/` 留在 `tests/` 不动。
+
+真实结果：
+
+```text
+uv run pytest --collect-only -q tests   →  282 tests collected in 2.77s
+uv run pytest -q tests                  →  282 passed in 529.24s (0:08:49)
+```
+
+收集没有报错，本身就说明路径修正生效了 —— 那些 `runpy.run_path` 是在模块顶层执行的，导入阶段就已经真跑过一次。
+
+两点必须说清楚：
+
+- 这是**第一次全量跑**，没有移动前的全量基线可比；既然全绿，也就不需要。
+- 分组前后的 V5 子集最后一次真实结果是 `57 passed in 8.34s`（历史 44 + MTP 13）。测试数量的变化来自 MTP 测试本身增加，**不是分组带来的**。
+
+## 六、第三层起步：先有真实权重，再谈接受率
+
+第三层要量的是系统收益，但有一个前提：**随机初始化的 MTP 接受率必然接近 0** —— 上面 `accepted: 0 / 8` 已经看到了。拿随机权重去测 TTFT/TPS，只能测出"额外开销"，测不出"收益"。
+
+所以先存一份真实训练过的权重。`scripts/v5_mtp_smoke_checkpoint.py` 沿用 smoke 的训练配方（单条 8 token 序列、50 步），但把配置显式写全：
+
+```text
+n_layers = 2
+context_length = 32
+mtp_enabled = True
+```
+
+真实输出：
+
+```text
+step=10 task=11.624491 mtp=3.098601 aux=1.057558 total=11.944926
+step=20 task=6.856529  mtp=1.150211  aux=1.064605 total=6.982196
+step=30 task=3.269764  mtp=0.372663  aux=1.054977 total=3.317580
+step=40 task=1.309995  mtp=0.093188  aux=1.024109 total=1.329555
+step=50 task=0.163816  mtp=0.043047  aux=1.009169 total=0.178213
+saved: data/model_pth/v5_forge/mtp_smoke.pt
+```
+
+两个坑：
+
+- `save_checkpoint` 不建目录，要先 `path.parent.mkdir(parents=True, exist_ok=True)`；
+- 加载必须用 `load_checkpoint` + `GPTModelV5(checkpoint["config"])`，**不能用 `store.load_model`** —— 它在 `store.py:32` 硬编码了 v1 的 `GPTModel`。
+
+然后是 `scripts/v5_mtp_acceptance_probe.py`：prompt 用训练序列的前缀 `[1, 2, 3]`，生成 5 个 token，和同配置贪心基线对比。
+
+```text
+meta: {'created_at': '2026-12-08T22:34:13', 'steps': 50,
+       'data': 'single sequence [[1, 2, 3, 4, 5, 6, 7, 8]]',
+       'task_loss': 0.16381625831127167, 'mtp_loss': 0.04304652288556099}
+has_optimizer: True
+mtp_enabled: True n_layers: 2
+baseline: [[1, 2, 3, 4, 5, 6, 7, 8]]
+mtp     : [[1, 2, 3, 4, 5, 6, 7, 8]]
+stats   : {'rounds': 3, 'accepted': 2, 'rejected': 1}
+acceptance_rate=0.667 tokens_per_round=1.667
+```
+
+口径先定死：
+
+```text
+acceptance_rate  = accepted / rounds          每轮草稿被接受的概率
+tokens_per_round = max_new_tokens / rounds    一轮平均产出几个 token（上限 2）
+```
+
+这次确认了三件事：
+
+1. 50 步确实把这条序列背住了，贪心基线接着输出 `4,5,6,7,8`；
+2. **在真实训练过的权重上，投机解码仍与贪心基线逐 token 一致**；
+3. `has_optimizer: True` 且加载没报错 —— `load_checkpoint` 的 `weights_only=True` 能吃带 `optimizer_state_dict` 的 checkpoint。
+
+同时也要说清楚这个 0.667 **不能**说明什么：
+
+- 它是 3 轮里 2 轮接受，样本只有 1 条 prompt、5 个 token，统计上几乎没有信息量；
+- 它是**背书序列上的接受率**，prompt 是训练序列的前缀，模型只是在续写它背下来的东西；不能和真实语料上大模型的接受率相比；
+- 拒绝发生在哪一轮、错成什么，现在看不到：`stats` 只计数，没有记录每轮的 `a / b / a'`；
+- **没有计时**，所以今天不谈任何提速。
+
+## 七、当前边界与下一步
+
+当前真实状态：
+
+- MTP 训练语义（第一层）已验收；
+- MTP 推理语义（第二层）已验收：拒绝路径与接受路径都与贪心基线逐 token 一致；
+- `v5_forge` 与 `tests` 已按概念整理成一级子包，全量 `282 passed`；
+- 第三层只有一次 3 轮样本的接受率，还不构成结论；
+- **S1-C 前两层可以验收，S0-E 仍需等 MTP 接入同口径基线，S0 整体仍未收官。**
+
+仍未验证：
+
+- 加了"强制接受"测试之后，全量回归没有重跑（按收集数应为 283）；
+- `generate_with_mtp` 的两个守卫没有测试：`model.mtp is None` 抛 `RuntimeError`、`idx.shape[0] != 1` 抛 `ValueError`；
+- MLA + MTP decode 没跑过。`truncate_cache` 的 `[:, :, :length]` 对 MLA 的 `(B, 1, T, dim)` 布局在结构上对得上，但没有测试；
+- 接受路径用的是桩，真实 MTP 模块的自身 cache 在"接受后继续"的场景下只有间接证据。
+
+下一步优先：
+
+1. 扩大接受率样本：多条前缀 prompt 累加 rounds / accepted，再加一条分布外 prompt，看接受率是否塌掉；
+2. 如果要让接受率不再依赖"背一条序列"，把训练数据换成多条序列后重训重存；
+3. 之后再设计 TTFT / Decode TPS / 显存 / Goodput 的口径（warmup、重复次数、同口径基线），不预设提速。
+
+今天留下的不只是 MTP 的三段代码和两个脚本，还有一条更该记住的：
+
+> **测试通过只是起点。真正要问的是：这条断言到底证明了哪一段代码被跑过、哪一段从没被跑过。**
