@@ -5,7 +5,7 @@ lastmod = 2026-12-09
 draft = false
 slug = "llm-35-v5-forge-mtp"
 tags = ["LLM", "V5 Forge", "MTP", "投机解码", "KV Cache", "学习笔记"]
-summary = "MTP 从训练目标、融合表示到投机解码与 Cache 回滚：完成接受/拒绝/拒绝后一致性、逐轮 trace 和多组 Prompt 验收；用单序列、多起点与扩大覆盖三组实验，沉淀「行为 → Train/Validation → 单变量 → 复测」的训练决策方法。当前接受率仅在合成 +1 任务上成立，尚未计时。"
+summary = "MTP 从训练目标、融合表示到投机解码与 Cache 回滚：完成接受/拒绝/拒绝后一致性、逐轮 trace 和多组 Prompt 验收；用单序列、多起点与扩大覆盖三组实验沉淀训练决策方法。MPS 与 CUDA 均有收益：Decode TPS 提升约 17.6%～37.2%、总耗时下降约 10.2%～21.6%，TTFT 与 Cache 成本增加；真实峰值显存相同，但不等于零开销。当前仅合成 +1 任务，不推广到自然语言。"
 +++
 
 今天进入 **V5-C MTP**（Multi-Token Prediction）。
@@ -522,3 +522,188 @@ tokens_per_round = (2 × accepted + rejected) / rounds
 5. 之后再测量 TTFT、Decode TPS、总耗时、峰值内存和 Goodput。即使 `tokens_per_round = 2`，实际速度也未必是 2 倍。
 
 下一步先做元数据修正和最终独立确认，再进入性能测量，不用一次把生产级投机解码全部铺开。
+
+## 十八、系统收益实测：Decode 加速，但 TTFT 与 Cache 都增加（2026-12-09 追加）
+
+使用 `scripts/v5_mtp_generation_benchmark.py`，在相同 checkpoint、Prompt、FP32、贪心解码、`max_new_tokens = 8` 下，对比普通 Decode 与 MTP Decode。`2` 次 warmup，`5` 次正式测量，报告中位数。
+
+输出报告：`data/reports/v5-mtp-generation-benchmark.json`。
+
+| 指标 | 普通贪心 | MTP | 变化 |
+|---|---:|---:|---|
+| TTFT | 6.66 ms | 15.50 ms | 变慢约 133% |
+| Decode TPS | 183.27 | 255.67 | **提升约 39.5%** |
+| Decode 耗时 | 38.19 ms | 27.38 ms | **减少约 28.3%** |
+| 总耗时 | 51.13 ms | 42.97 ms | **减少约 16.0%** |
+| Cache 估算 | 1408 B | 1664 B | 增加 256 B，约 18.2% |
+| 接受率 | — | 100% | 全部接受 |
+| Tokens / Round | — | 2.0 | 每轮推进 2 个 Token |
+
+这次终于把三层验收串起来了：
+
+```text
+训练语义正确
+→ 推理输出与贪心一致
+→ 接受率足够高
+→ 再测真实系统收益
+```
+
+Decode 的收益是明确的：`183.27 → 255.67 tokens/s`，提升约 `39.5%`。但 TTFT 从 `6.66ms` 增加到 `15.50ms`，说明 MTP 前向、验证与初始化增加了首 Token 成本。最终总耗时只下降约 `16%`，并没有因为每轮推进两个 Token 就获得两倍速度。
+
+Cache 也必须单独记账。当前单层 MTP 的理论 Cache 估算比主干多 `256B`，约 `18.2%`。这是**布局估算，不是峰值显存实测**，不能把 Cache 增加直接写成整卡显存增加。
+
+性能脚本还暴露过一个报告组装错误：`StopIteration` 来自输出一致性断言的索引和位置，不是模型或 MTP 语义错误。修复后，同一轮 baseline 与 MTP 输出仍逐 Token 一致。
+
+因此，当前更准确的结论是：
+
+> **在当前合成 `+1` 任务上，MTP 确实让 Decode TPS 提升约 39.5%，总耗时下降约 16%；但它同时增加 TTFT 和 Cache 开销，不能把接受率 100% 等同于自然语言任务或生产环境一定提速。**
+
+后续只做两个小扩展：
+
+1. `max_new_tokens = 16`，观察首 Token 的额外成本能否被更长生成摊薄。
+2. 用 OOD Prompt `[20,21,22]` 重复同口径测量，检查接受率和 Decode 收益是否稳定。
+
+测量命令：
+
+```bash
+uv run python scripts/v5_mtp_generation_benchmark.py \
+  --max-new-tokens 16 \
+  --output data/reports/v5-mtp-generation-16.json
+
+uv run python scripts/v5_mtp_generation_benchmark.py \
+  --prompt-ids 20,21,22 \
+  --max-new-tokens 16 \
+  --output data/reports/v5-mtp-generation-ood-16.json
+```
+
+真正值得关注的是：接受率是否维持、Decode 收益是否扩大、TTFT 是否逐渐不再是主要成本，而不是只追求一个漂亮的 TPS 数字。
+
+## 十九、20 轮复测：收益仍在，但不能只看首轮最好数字（2026-12-09 追加）
+
+`max_new_tokens = 16` 时，首轮 5 次测量显示 near 总耗时下降约 `11.8%`、OOD 总耗时下降约 `3.6%`，说明小模型毫秒级生成很容易被计时波动影响。因此把正式测量增加到 20 次，warmup 增加到 4 次，继续用中位数，而不是挑选表现最好的单轮。
+
+| 指标 | near：baseline → MTP | OOD：baseline → MTP |
+|---|---:|---:|
+| TTFT | 6.26 → 13.72 ms，约 **+119.2%** | 6.19 → 14.67 ms，约 **+136.8%** |
+| Decode TPS | 205.39 → 241.46，约 **+17.6%** | 192.69 → 232.14，约 **+20.5%** |
+| Decode 耗时 | 73.03 → 62.12 ms，约 **-14.9%** | 77.84 → 64.62 ms，约 **-17.0%** |
+| 总耗时 | 84.88 → 76.26 ms，约 **-10.2%** | 89.97 → 79.91 ms，约 **-11.2%** |
+| Cache 估算 | 2432 → 2944 B，约 **+21.1%** | 2432 → 2944 B，约 **+21.1%** |
+| 接受率 / Tokens per Round | 100% / 2.0 | 100% / 2.0 |
+
+报告：
+
+- `data/reports/v5-mtp-generation-near-16-r20.json`
+- `data/reports/v5-mtp-generation-ood-16-r20.json`
+
+这组 `4 warmup + 20 measure` 的结果，比单次或 5 次测量更适合作为当前主要性能证据。它支持三个结论：
+
+1. **Decode 收益是稳定存在的**：TPS 提升约 `17.6%～20.5%`，Decode 耗时下降约 `14.9%～17.0%`。
+2. **总耗时下降约 `10.2%～11.2%`，不是接近两倍加速**。
+3. **TTFT 与 Cache 成本仍然存在**：首 Token 变慢，Cache 估算增加约 `21.1%`。
+
+同时也修正了 `max_new_tokens = 16` 时的一组波动：OOD 总耗时降幅从 `3.6%` 变为 `11.2%`。这不是模型突然变强，而是测量次数增加后，单次噪声对结论的影响变小。
+
+因此不能把首轮 `39.5%` 当成普遍收益，也不能仅凭某一组 `3.6%` 就否定收益。更准确的写法是：
+
+> **在当前合成 `+1` 任务上，20 轮中位数显示 MTP 的 Decode TPS 提升约 17.6%～20.5%，总耗时下降约 10.2%～11.2%；收益存在但幅度随 Prompt 与负载波动，TTFT 和 Cache 开销同时增加。**
+
+本轮不再继续增加测量次数追求更好看的数字。后续用这组结果做性能验收，并保留首轮结果作为“为什么要 warmup 和多次中位数”的反例。
+
+## 二十一、TTFT 的口径：回调时机也构成首 Token 成本（2026-12-09 红队批注）
+
+当前 TTFT 记录的是**第一次 `on_token` 回调的时间**，而回调发生在 MTP 草稿生成与主模型验证完成之后。这意味着它测到的是“用户第一次看到提交结果”的时间，不是主 head 最早能够产出权威 Token `a` 的时间。
+
+主 head 在验证之前已经确定了 `a`，而且 `a` 无论草稿是否被接受都会保留，因此**可以先交付 `a`，再验证 `b`**。当前实现把 `a` 也推迟到验证之后交付，所以 TTFT 变慢的一部分来自交付顺序，而不只是额外的模型计算。
+
+后续若优化流式输出，可以拆成：
+
+```text
+主 head 产出 a → 先交付 a
+MTP 产出 b → 主模型验证 → 接受时交付 b / 拒绝时不交付
+```
+
+因此，当前 TTFT 的准确口径是：**在本实现的回调顺序下，首个可见 Token 的延迟增加；不能把它全部解释成 MTP 必然增加的纯计算延迟。**
+
+这个修正不改变本轮结果的方向：MPS 与 CUDA 的总耗时中位数都下降，Decode 收益仍然成立，但 TTFT 还需要按交付语义单独优化。
+
+## 二十、CUDA 复测：Decode 收益更明显，真实峰值却没有差异（2026-12-09 追加）
+
+为了确认 MTP 的收益是否只存在于 MPS 的环境噪声中，把相同代码、配置和 checkpoint 复制到 WSL / CUDA，继续使用 FP32、`max_new_tokens = 16`、`4 warmup + 20 measure`。
+
+CUDA 前置验收：
+
+```text
+uv run pytest -q tests/mtp/test_v5_mtp.py → 17 passed
+uv run python scripts/v5_mtp_acceptance_probe.py
+→ near / OOD 全部接受，baseline == mtp_output
+```
+
+### CUDA 与 MPS 的性能对照
+
+| 指标 | MPS near | MPS OOD | CUDA near | CUDA OOD |
+|---|---:|---:|---:|---:|
+| Baseline TTFT | 6.26 ms | 6.19 ms | 3.38 ms | 3.33 ms |
+| MTP TTFT | 13.72 ms | 14.67 ms | 7.92 ms | 8.16 ms |
+| Baseline Decode TPS | 205.39 | 192.69 | 338.91 | 335.84 |
+| MTP Decode TPS | 241.46 | 232.14 | 464.97 | 458.66 |
+| TPS 提升 | +17.6% | +20.5% | **+37.2%** | **+36.6%** |
+| Decode 耗时变化 | -14.9% | -17.0% | **-27.1%** | **-26.8%** |
+| 总耗时变化 | -10.2% | -11.2% | **-21.6%** | **-20.6%** |
+| Cache 估算变化 | +21.1% | +21.1% | +21.1% | +21.1% |
+
+报告：
+
+- `data/reports/v5-mtp-generation-cuda-near-16-r20.json`
+- `data/reports/v5-mtp-generation-cuda-ood-16-r20.json`
+
+这组结果说明：**MTP 的收益不是只在 MPS 上成立，CUDA 上同样成立，而且 Decode 与总耗时收益更明显。**但不同后端的收益比例不同，不能把任何一组数字直接推广成普遍加速比例。
+
+### 真实显存：峰值相同，不等于零开销
+
+CUDA 的真实显存记录为：
+
+```text
+load_memory:
+  allocated = 96,768 B
+  reserved  = 2,097,152 B
+
+第一次生成后的记录:
+  current_allocated = 8,616,960 B
+  peak_allocated    = 8,635,392 B
+  peak_reserved     = 23,068,672 B
+
+baseline / MTP 两组各自最大峰值:
+  peak_allocated = 8.641024 MB
+  peak_reserved  = 23.068672 MB
+```
+
+baseline 与 MTP 的 `peak_allocated / peak_reserved` 完全一致，但这**不能证明 MTP 没有显存开销**：
+
+1. 本轮 MTP Cache 理论增量只有 `512B`，在 `8.64MB` 峰值中不可见。
+2. 主干 prefill、权重加载、隐藏状态和分配器行为占据主导，MTP 的小额 Cache 无法决定峰值。
+3. baseline 也使用 `mtp_enabled=True` 的模型，MTP 模块权重在两条 arm 中都已加载。这里比较的是“是否使用投机解码”，不是“有无 MTP 模块”的显存差异。
+
+所以这里要同时保留三本账：
+
+```text
+理论 Cache 布局估算增加
+真实峰值 allocated / reserved 相同
+是否真正零额外开销：当前无法判定
+```
+
+如果以后要专门研究 Decode 显存，需要在 Decode 前重置峰值统计，分离 prefill 与 decode，而不是只看整段生成的峰值。
+
+**国产化之路 任重而道远。mps和cuda的差距上已经可以看出来，在限定了所有变量的情况下，cuda真的很强。越对照验证，越感觉到国产化之路这五个词所带来的分享，诸君共勉**
+
+### 当前 S1-C 的证据边界
+
+到这里，MTP 已经具备：
+
+- 训练语义：标签偏移、因果性、梯度路径与 checkpoint。
+- 推理语义：候选、验证、接受/拒绝、Cache 截断、贪心输出一致。
+- 接受率：合成任务上 near / OOD 均可达到 100%。
+- 系统收益：MPS 与 CUDA 的 Decode 与总耗时均改善，但 TTFT 和 Cache 成本需要单独承担。
+- 真实显存：当前小模型下没有可区分差异，不能据此宣称零开销，也不能直接拿理论 Cache 值替代实测。
+
+这些结论都只覆盖当前合成 `+1` 任务，不外推为自然语言、真实大模型或生产环境的普遍结论。后续再进入 Linear Attention / Gated DeltaNet 时，继续沿用这套“正确性、接受率、时间、显存分开验收”的方式。
