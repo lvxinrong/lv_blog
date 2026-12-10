@@ -3,6 +3,7 @@ title = "手搓 LLM 笔记 35：V5 Forge——MTP 从训练目标到投机解码
 date = 2026-12-08T22:45:00+08:00
 lastmod = 2026-12-09
 draft = false
+math = true
 slug = "llm-35-v5-forge-mtp"
 tags = ["LLM", "V5 Forge", "MTP", "投机解码", "KV Cache", "学习笔记"]
 summary = "MTP 从训练目标、融合表示到投机解码与 Cache 回滚：完成接受/拒绝/拒绝后一致性、逐轮 trace 和多组 Prompt 验收；用单序列、多起点与扩大覆盖三组实验沉淀训练决策方法。MPS 与 CUDA 均有收益：Decode TPS 提升约 17.6%～37.2%、总耗时下降约 10.2%～21.6%，TTFT 与 Cache 成本增加；真实峰值显存相同，但不等于零开销。当前仅合成 +1 任务，不推广到自然语言。"
