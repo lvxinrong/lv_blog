@@ -3,6 +3,7 @@ title = "手搓 LLM 笔记 36：V5 Forge——Linear Attention 从 KV Cache 到�
 date = 2026-12-10T09:50:54+08:00
 lastmod = 2026-12-10
 draft = false
+math = true
 slug = "llm-36-v5-forge-linear-attention"
 tags = ["LLM", "V5 Forge", "Linear Attention", "KV Cache", "学习笔记"]
 summary = "从标量递推、线性核与状态混叠入手，完成 Linear Attention 核心、V5 接入、增量 Decode、因果性、训练 smoke 与 checkpoint 验收；在 MPS / FP32 下对照 GQA、MLA，验证固定 Cache、约 3 倍 Decode TPS 与顺序 Prefill 成本。最新全量 297 passed；S1-D 的 Gated DeltaNet 尚未开始。"
@@ -244,17 +245,17 @@ z = 2
 
 下面把 `q、k` 看作行向量。若 `v` 也是行向量，则：
 
-\[
+$$
 S_t=S_{t-1}+\phi(k_t)^Tv_t
-\]
+$$
 
-\[
+$$
 z_t=z_{t-1}+\phi(k_t)^T
-\]
+$$
 
-\[
+$$
 y_t=\frac{\phi(q_t)S_t}{\phi(q_t)z_t+\varepsilon}
-\]
+$$
 
 单个 Token 的代码对应为：
 
