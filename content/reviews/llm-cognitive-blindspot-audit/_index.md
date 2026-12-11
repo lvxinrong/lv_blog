@@ -2,7 +2,8 @@
 title = "LLM 认知盲区审计"
 description = "多个模型基于 squid-llms 源码与学习笔记，独立审查能力地图、候选认知盲区与待验证问题；按审查日期组织，结论未经本人验证。"
 columnKind = "column"
-curatedNote = "1 个审查日期 · 4 份独立报告 + 1 份交叉汇总（AI 生成 · 未经本人验证）"
+recursivePages = true
+curatedNote = "1 个审查日期（AI 生成 · 未经本人验证）"
 +++
 
 **这是什么审查**：多个模型各自独立阅读 squid-llms 源码与个人学习笔记，输出能力地图、候选认知盲区与待验证问题；再做一份交叉汇总，比对共识、分歧与意外盲区。

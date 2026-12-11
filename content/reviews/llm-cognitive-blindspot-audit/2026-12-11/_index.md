@@ -2,6 +2,7 @@
 title = "LLM 认知盲区审计 · 2026-12-11"
 description = "审查日期 2026-12-11：四份独立模型报告与一份交叉汇总。AI 生成、未经本人验证，不构成已确认的学习路线。"
 columnKind = "column"
+recursivePages = true
 ai_generated = true
 verification_status = "unverified"
 +++
