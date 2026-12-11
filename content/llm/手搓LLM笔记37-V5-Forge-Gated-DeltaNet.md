@@ -1,18 +1,18 @@
 +++
 title = "手搓 LLM 笔记 37：V5 Forge——Gated DeltaNet 从 State 读取到 Delta 纠错"
 date = 2026-12-10T17:13:09+08:00
-lastmod = 2026-12-10
+lastmod = 2026-12-11
 draft = false
 slug = "llm-37-v5-forge-gated-deltanet"
 tags = ["LLM", "V5 Forge", "Gated DeltaNet", "Delta Rule", "State", "学习笔记"]
-summary = "从 State、外积与 predicted_v 入门 Delta Rule，再引入 alpha 衰减与 beta 纠错；保留原话、错误推导和逐次修正。另附 Attention 直觉回看：从一个 Token 的 Q 查询其他 Token 的 K，到按权重混合 V，再由 out_head 把最终 hidden 映射为词表 logits。当前 Gated DeltaNet 仅完成概念推导，代码实现与测试尚未开始。"
+summary = "从 State、外积与 predicted_v 入门 Delta Rule，再完成 Gated DeltaNet 最小核心、V5 接入、门控投影、训练与 checkpoint。保留原话、错误推导和修正轨迹，并附 Attention 直觉回看。MPS / CUDA 对照均完成：Gated Delta 固定 32,768 B Cache、Decode 最快但 Prefill 最慢，CUDA 总耗时未领先；全量 308 passed，S1-D-2 最小子阶段完成。"
 +++
 
 今天从 Linear Attention 进入 **Gated DeltaNet**。
 
 Linear Attention 子阶段已经完成实现、V5 接入、训练与 checkpoint 验收，以及 GQA / MLA 对照。现在开始研究：如果 State 不只能累加历史，还可以读取旧内容、计算误差并修正旧关联，它会怎样工作。
 
-这篇笔记记录 **Delta Rule 与 Gated Delta Rule 的概念起步**，并特别保留原话、错误推导和逐次修正。alpha 门控已经引入，但 Gated DeltaNet 的代码实现与测试尚未开始。
+这篇笔记先记录 **Delta Rule 与 Gated Delta Rule 的概念起步**，保留原话、错误推导和逐次修正；后文再追加 2026-12-11 的最小实现、V5 接入、测试与性能验收。
 
 ## 一、从直接累加转向按误差修正
 
@@ -601,9 +601,9 @@ k 决定地址，v 决定内容
 
 这条轨迹真正有价值的地方，是每次修正都没有只替换一个答案，而是把适用范围说得更清楚：标量还是多维、组成直觉还是精确更新、旧预测还是天然干扰、正向关联还是反向关联。
 
-## 十一、当前状态与下一步
+## 十一、概念阶段停点：当时尚未开始实现
 
-当前已经完成的是 Delta Rule 与 Gated Delta Rule 的概念推导：
+到这里，已经完成的是 Delta Rule 与 Gated Delta Rule 的概念推导：
 
 - `S_old` 是可以用 key 读取 value 的关联状态；
 - `p` 是旧状态对当前 key 的预测；
@@ -1022,3 +1022,268 @@ tok_emb[1]：词表中 ID=1 的 Token 所对应的可学习向量
 我想额外记下今天的具体触发点。你卡在 `k @ S_old`，因为虽然能算出结果的形状，却还说不清「当前的 key 为什么要先查旧状态」。等这个动作想明白了，你顺手问了一句「反过来用 `v` 查 `k` 行不行」，再拿熟悉的 Q、K、V 走一遍。走到 hidden 对不上词表时，你就有了下一个确切的卡点。以后可以从手边那行**能算、能写，却说不清它在回答什么问题**的代码开始追。顺着输入从哪来、输出给谁用，一次追清一个接口。
 
 我会再加一个复盘问题。**改变一个条件，我能不能先说出哪里会变、哪里会保持原样？** 比如把标量例子换成二维，令 `alpha = beta = 1`、`k = [1, 0]`。按本文的行向量约定，先预测当前 key 读出的内容会被纠正到哪儿，再预测用 `q = [0, 1]` 读取时会不会变。答案是第一行被改成当前的 `v`，第二行保留，后一种读取结果也就保持原样。用这种能区分两种理解的例子来检查，再把第一次猜错的地方留下来，下次才知道当时究竟想通了什么。
+
+## 十六、最小实现与 Mac 侧验收（2026-12-11 追加）
+
+### 16.1 把 Gated Delta Rule 落成核心递推
+
+新增文件：
+
+```text
+src/squid/model/v5_forge/attention/gated_delta.py
+tests/attention/test_v5_gated_delta.py
+```
+
+核心函数为 `gated_delta_recurrent(q, k, v, alpha, beta, past_state=None)`，输入契约：
+
+```text
+q / k：[B, H, T, Dk]
+v：   [B, H, T, Dv]
+alpha / beta：[B, H, T]
+State：[B, H, Dk, Dv]
+```
+
+每个 Token 的计算顺序：
+
+```text
+q、k 在最后一维做 L2 归一化
+→ alpha 衰减整份旧 State
+→ 当前 k 从衰减后的 State 中读取 predicted_v
+→ error = v - predicted_v
+→ beta 将 k.T 与 error 的外积写回 State
+→ 当前 q 读取更新后的 State
+```
+
+这里没有 Linear Attention 的 `z` 分母，因为 Delta Rule 把 State 当作 `k → v` 的关联映射，输出直接是 `q @ S`。
+
+阅读代码时又补齐了几处形状理解：
+
+- `q[:, :, index]` 是整数索引，取出一个 Token 后删除 T 维，得到 `[B,H,Dk]`；
+- `index:index+1` 才会保留长度为 1 的 T 维；
+- `view` 不改变底层数据，只返回具有新形状的视图；
+- `[1,Dk] @ [Dk,Dv] → [1,Dv]`，Dk 是矩阵乘法内维，不是被广播或被 squeeze 删除；
+- `outputs` 是长度为 T 的 Python 列表，`torch.stack(outputs, dim=2)` 新增时间维，得到 `[B,H,T,Dv]`；
+- 外部模块再通过 `transpose(1,2).contiguous().view(B,T,H*Dv)` 合并多个 head。
+
+L2 归一化与标准 Attention 的 `sqrt(dk)` 缩放不同：前者除以 q、k 各自的实际范数，得到余弦相似度并保留方向；后者只按维度常数缩放最终点积，不去除向量长度。
+
+### 16.2 包装成 V5 模块
+
+`V5GatedDeltaAttention` 加入：
+
+- `W_query / W_key / W_value` 投影；
+- `alpha_proj / beta_proj`，用 Sigmoid 产生每个 Token、每个 head 的门控；
+- 与 Linear 相同的最小 KV 展开方式，兼容 `n_heads / n_kv_heads`；
+- head 合并与 `out_proj`；
+- `past_state` 作为唯一的固定 Cache。
+
+这一版不使用 RoPE，因此不需要 Linear 的 `position` 元数据。它也不包含论文完整 Block 的 short convolution、输出门控等结构，不声称是生产级或官方完整复现。
+
+随后在 `gpt.py` 注册：
+
+```python
+if attention_type == "gated_delta":
+    return V5GatedDeltaAttention(cfg)
+```
+
+### 16.3 测试与训练、checkpoint
+
+真实推进记录：
+
+```text
+2 passed：定向修正、先衰减再纠错
+4 passed：加入全量与增量一致、alpha / beta 边界
+7 passed：加入模块输出形状、因果性、全量与增量一致
+8 passed：加入 GPTModelV5 全量与增量一致
+40 passed：tests/attention 与 tests/model 相关回归
+13 passed：训练 smoke、门控投影梯度、checkpoint 与相关训练回归
+```
+
+训练 smoke 使用 dense FFN，确认 Loss 有限且下降，并检查以下参数均有有限、非零梯度：
+
+```text
+W_query / W_key / W_value
+alpha_proj / beta_proj
+out_proj
+```
+
+checkpoint 往返验证 config 能重建 Gated Delta 模型，权重恢复后 logits 与各层 State 一致。
+
+最终 Mac 全量回归：
+
+```text
+MPLBACKEND=Agg uv run pytest -q tests
+308 passed, 2 warnings in 770.13s (0:12:50)
+```
+
+`MPLBACKEND=Agg` 避免了 `plt.show()` 等待人工关窗；两条 warning 来自 Agg 不支持交互显示，不影响测试通过。`12:50` 与此前 `21:23` 的差异包含图窗等待与环境变化，不作为性能对照。
+
+### 16.4 MPS 四方性能对照
+
+测量协议与 Linear 子阶段保持一致：
+
+```text
+MPS、FP32、dense、4 层小模型
+Prompt：64 / 512
+新 Token：16
+warmup：2 次
+正式测量：5 次，报告中位数
+单请求、KV Cache、贪心
+```
+
+Gated Delta 比 GQA / Linear 多了门控投影，同时不使用 GQA / Linear 的 QK RMSNorm，因此这是相同输入、外部模型尺寸与测量协议下的架构对照，不声称全部参数逐位一致。参数量分别为：
+
+```text
+GQA / Linear：1,115,392
+MLA：955,264
+Gated Delta：1,123,456
+```
+
+| 指标 | GQA | MLA | Linear | Gated Delta |
+|---|---:|---:|---:|---:|
+| TTFT，64 | 4.93 ms | 4.66 ms | 15.05 ms | 18.61 ms |
+| TTFT，512 | 8.36 ms | 8.13 ms | 105.40 ms | 131.56 ms |
+| Decode TPS，64 | 241.25 | 251.95 | 743.25 | **896.35** |
+| Decode TPS，512 | 245.23 | 249.69 | 734.90 | **890.43** |
+| 总耗时，64 | 72.06 ms | 69.32 ms | 37.17 ms | **37.08 ms** |
+| 总耗时，512 | **74.68 ms** | **72.59 ms** | 127.61 ms | 149.81 ms |
+
+Gated Delta 报告：
+
+```text
+data/reports/v5-linear/gated-delta-p64-n16-fp32.json
+data/reports/v5-linear/gated-delta-p512-n16-fp32.json
+```
+
+### 16.5 Cache 与结果解释
+
+| Attention | 64 Token | 512 Token | 是否随长度增长 |
+|---|---:|---:|---|
+| GQA | 131,072 B | 1,048,576 B | 是 |
+| MLA | 6,144 B | 49,152 B | 是 |
+| Linear | 34,816 B | 34,816 B | 否 |
+| Gated Delta | 32,768 B | 32,768 B | 否 |
+
+Gated Delta 只保存 `S`，没有 Linear 的 `z`，因此固定状态更小；但短 Prompt 下，MLA 仍然最小。
+
+当前结果体现出非常明确的取舍：
+
+- Gated Delta 的 Decode TPS 比 Linear 再高约 `20%～21%`，在四组中最快；
+- 它的 Prefill 也最慢，因为每轮都要衰减、读取旧预测、计算误差并写回；
+- 64 Token 时，Gated Delta 与 Linear 总耗时几乎相同；
+- 512 Token、16 新 Token 时，Gated Delta 总耗时最高。
+
+所以，更复杂的状态更新机制不等于全面更快。它在这里体现的是固定 Cache 与 Decode 收益，同时承担更高的顺序 Prefill 成本。随机小模型的计时也没有回答模型质量、检索能力或训练效果是否更好。
+
+### 16.6 当前边界
+
+Mac 侧已经完成 Gated DeltaNet 最小实现与验收：核心语义、V5 接入、全量与增量一致、训练、checkpoint、全量回归和 MPS 对照。CUDA 复测见下一节。
+
+仍未完成：
+
+- 论文完整 Block 的 short convolution、输出门控等结构；
+- 分块或并行 Prefill；
+- 模型质量、检索能力与长序列泛化评估；
+- Gated Delta + MTP 组合验收；
+- 生产级 kernel、分布式与真实大模型验证。
+
+## 十七、CUDA 复测：Decode 收益保持，总耗时未领先（2026-12-11 追加）
+
+WSL / CUDA 前置测试：
+
+```text
+uv run pytest -q tests/attention/test_v5_gated_delta.py tests/benchmark/test_v5_generation_benchmark.py
+16 passed in 1.72s
+```
+
+随后在 CUDA 上对 GQA / MLA / Linear / Gated Delta 做相同协议测量：FP32、dense、64 / 512 Prompt、16 新 Token、2 次 warmup、5 次正式测量并取中位数。
+
+| 指标 | GQA | MLA | Linear | Gated Delta |
+|---|---:|---:|---:|---:|
+| TTFT，64 | 3.09 ms | 3.37 ms | 25.55 ms | 30.29 ms |
+| TTFT，512 | 3.80 ms | 3.43 ms | 184.96 ms | 205.03 ms |
+| Decode TPS，64 | 334.18 | 305.13 | 310.99 | **412.46** |
+| Decode TPS，512 | 306.22 | 319.92 | 307.17 | **401.93** |
+| 总耗时，64 | **52.35 ms** | 55.49 ms | 76.79 ms | 69.21 ms |
+| 总耗时，512 | 56.50 ms | **54.41 ms** | 236.91 ms | 249.28 ms |
+
+CUDA 报告保留在 Windows / WSL 的 `data/reports/v5-linear/`，文件名分别为：
+
+```text
+gqa-cuda-p64-n16-fp32.json
+gqa-cuda-p512-n16-fp32.json
+mla-cuda-p64-n16-fp32.json
+mla-cuda-p512-n16-fp32.json
+linear-cuda-p64-n16-fp32.json
+linear-cuda-p512-n16-fp32.json
+gated_delta-cuda-p64-n16-fp32.json
+gated_delta-cuda-p512-n16-fp32.json
+```
+
+### 17.1 CUDA Cache 复核
+
+通过 WSL 读取报告中的 `kv_cache_after_prefill_bytes`，确认与 MPS 完全一致：
+
+| Attention | 64 Token | 512 Token |
+|---|---:|---:|
+| GQA | 131,072 B | 1,048,576 B |
+| MLA | 6,144 B | 49,152 B |
+| Linear | 34,816 B | 34,816 B |
+| Gated Delta | 32,768 B | 32,768 B |
+
+固定状态的字节数不随设备改变；GQA / MLA 仍随 Prompt 增长。
+
+### 17.2 与 MPS 对照后的三个结论
+
+第一，**Gated Delta 的 Decode 收益在 CUDA 上仍然存在，但总耗时没有领先。**它的 Decode TPS 比 Linear 高：
+
+```text
+64 Token：+32.6%
+512 Token：+30.8%
+```
+
+但 Gated Delta 的 Prefill 同样是四组最慢，因此 64 Token 总耗时高于 GQA / MLA，512 Token 总耗时四组最高。
+
+第二，**Linear 在 CUDA 上没有保持 MPS 的 Decode 优势。**
+
+```text
+64 Token：
+GQA 334.18，Linear 310.99，Linear 反而略慢
+
+512 Token：
+GQA 306.22，Linear 307.17，基本相同
+```
+
+MPS 上约 3 倍的 Linear Decode 收益没有延续到 CUDA。CUDA 上 64 Token 总耗时由 GQA 最短，512 Token 由 MLA 最短；MPS 上 64 Token 由 Linear / Gated Delta 领先的现象没有跨设备保持。
+
+第三，**当前 Python 顺序递推的 Prefill 在 CUDA 上代价更突出。**
+
+```text
+Linear TTFT，512：
+MPS 105.40 ms → CUDA 184.96 ms
+
+Gated Delta TTFT，512：
+MPS 131.56 ms → CUDA 205.03 ms
+```
+
+GQA / MLA 的并行 Attention Prefill 在 CUDA 上约为 `3～4 ms`。这说明当前总耗时不能只用 Big-O 或 Cache 大小解释，还强烈依赖设备上的矩阵算子、循环与调度开销。
+
+因此，跨设备结论应写成：
+
+> **Gated Delta 的固定状态与 Decode 收益在两种设备上都成立，但当前 Python 递推的 Prefill 成本使 CUDA 总耗时无法领先；Linear 的 Decode 收益具有明显设备差异。不能拿 MPS 的加速比例推断 CUDA，也不能据此评价模型质量。**
+
+### 17.3 S1-D-2 最小子阶段收官
+
+至此，Gated DeltaNet 最小子阶段完成：
+
+- Delta Rule、Gated Delta Rule 概念与原始修正轨迹；
+- 最小核心、Q/K/V 与 alpha / beta 投影；
+- V5 接入、固定 State Cache；
+- 定向修正、门控边界、因果性、全量与增量一致；
+- 训练 Loss、门控投影梯度与 checkpoint；
+- Mac 全量 `308 passed`，WSL / CUDA 专项 `16 passed`；
+- MPS / CUDA 的 Cache、Prefill、Decode 和总耗时对照。
+
+S1-D 的 Linear Attention / Gated DeltaNet 两个最小子阶段均已完成，下一步为 **S1-E：Mamba / Selective SSM**。
+
+这一收官不等于生产级完成：完整 Block、并行 Prefill、模型质量、长序列检索、MTP 组合、生产 kernel 与真实大模型仍未覆盖。
