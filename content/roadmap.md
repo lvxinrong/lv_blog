@@ -5,14 +5,14 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-11T13:10:36+08:00
+lastmod = 2026-12-11T19:35:28+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
 ShowBreadCrumbs = false
 ShowPostNavLinks = false
 tags = ["LLM", "nanochat", "lvchat", "diy-llm", "AI-Infra", "学习笔记"]
-summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LLM，M0～M6）已 7/7 完整交付；第二阶段（已收官，施工 7/7）完成 I0～I6 主线与 CUDA、ModelV4 / Qwen3 两个番外，I6 领域后训练收官但真实 Defects4J 未见缺陷稳定最小修复目标尚未完成、暂缓待复入（后续带着新机制与明确假设在云端或其他合适算力重新打开 4B 微调）；第三阶段（当前阶段，证明系统真的有效，S0～S9（含 S1 架构进阶 Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba 主线必修、S4/S8 版本主线）+ Squid-Serving 手搓单一主干推理引擎实践 + S3.5 长上下文选修，共 10 个主里程碑，S0 施工中、主里程碑验收 0/10）覆盖性能基线、架构进阶（MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba）、源码地图、手搓推理引擎、算子优化、稀疏架构与低秩表示、分布式训练与稳定性、专家并行、生产 Serving、长上下文记忆与推理协同与综合验收；第四阶段（规划中、未启动）为 CUDA → Ascend 国产异构推理适配与 27B 单卡验收，以 0.6B 探雷与逐层对照渐进放大到约 27B 单卡驻留验收；第五阶段（规划中、未启动）为异构设备池调度与容量规划，以请求级路由对照固定与负载感知策略，用 Goodput 与成本证据指导扩容；第六阶段（证明模型能力真的变强了）聚焦 Agentic 后训练与能力形成，并含 V4 Pro vs Flash 架构选型研究；第七阶段沉淀 Skill 工程与工具生态；第八阶段构建多角色协作与 Agent Team 软件交付沙盘。"
+summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LLM，M0～M6）已 7/7 完整交付；第二阶段（已收官，施工 7/7）完成 I0～I6 主线与 CUDA、ModelV4 / Qwen3 两个番外，I6 领域后训练收官但真实 Defects4J 未见缺陷稳定最小修复目标尚未完成、暂缓待复入（后续带着新机制与明确假设在云端或其他合适算力重新打开 4B 微调）；第三阶段（当前阶段，证明系统真的有效，S0～S9（含 S1 架构进阶 Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba 主线必修、S4/S8 版本主线）+ Squid-Serving 手搓单一主干推理引擎实践 + S3.5 长上下文选修，共 10 个主里程碑，S0 施工中、S1 已验收、主里程碑验收 1/10）覆盖性能基线、架构进阶（MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba）、源码地图、手搓推理引擎、算子优化、稀疏架构与低秩表示、分布式训练与稳定性、专家并行、生产 Serving、长上下文记忆与推理协同与综合验收；第四阶段（规划中、未启动）为 CUDA → Ascend 国产异构推理适配与 27B 单卡验收，以 0.6B 探雷与逐层对照渐进放大到约 27B 单卡驻留验收；第五阶段（规划中、未启动）为异构设备池调度与容量规划，以请求级路由对照固定与负载感知策略，用 Goodput 与成本证据指导扩容；第六阶段（证明模型能力真的变强了）聚焦 Agentic 后训练与能力形成，并含 V4 Pro vs Flash 架构选型研究；第七阶段沉淀 Skill 工程与工具生态；第八阶段构建多角色协作与 Agent Team 软件交付沙盘。"
 [cover]
     image = "covers/lvchat-roadmap.jpg"
     alt = "手搓世界 · Squid 实现导图"
@@ -23,7 +23,7 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 {{< roadmap_overview
     north_star="以手搓方式持续演进可对话的小模型与推理引擎，贯通数据、训练、后训练、推理、评估与服务，并逐步拓展至国产异构算力；用可复现、可对照、可解释的证据，说明每一代系统的能力、成本、兼容性与边界。"
     north_star_evolution="第一阶段｜手搓可对话模型::done::以纯 PyTorch 手搓模型、训练与推理链路，交付一个可对话的 355M 模型，并打通从数据到 WebUI 的完整闭环。::https://github.com/lvxinrong/lv_llms | 第二阶段｜手搓现代架构与白盒实验体系::closed::在手搓主干上实现 RoPE、RMSNorm、SwiGLU、GQA 等现代结构，承接 Qwen2.5 / Qwen3 权重，并补齐数据、训练、推理、后训练与评估链路，形成可复现、可对照、可解释的白盒实验体系。I6 真实 Defects4J 稳定最小修复目标留待后续复入，不影响第二阶段施工收官。::https://github.com/lvxinrong/squid-llms | 第三阶段｜手搓推理系统与性能证据::active::继续手搓关键架构与推理系统，建立可信的性能与资源账本，完成 Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba、Squid-Serving 以及分布式与稳定性实践，使每一代系统可测量、可对照、可解释。::https://github.com/lvxinrong/squid-serving | 第四阶段｜手搓国产异构适配与 27B 单卡验收::planning::以手搓的 0.6B squid-llm 与 squid-serving 为探雷载体，完成 CUDA 到 Ascend / CANN 的单卡适配与 Golden Trace 分层对照；逐步放大至约 27B 模型，目标在 96GB 级昇腾推理卡上完成单卡运行与 Serving 接入，沉淀可复现的兼容矩阵、适配报告与实战教程。 | 第五阶段｜异构设备池调度与容量规划::planning::基于可移植的 Squid-Serving，按请求特征、延迟目标和设备实时状态进行请求级路由；用同一混合流量比较固定路由与负载感知路由，以 Goodput 和成本证据指导扩容与采购。"
-    phases="phase-01::STAGE 01 · 第一阶段::从零手搓 LLM::done::2026.10.13 → 2026.11.04 (M0～M6 已完成) | phase-02::STAGE 02 · 第二阶段::现代架构与模型承接::done::2026.11.04 → 2026.11.27 · I0～I6 施工收官 (I6 真实修复未验收、暂缓待复入) | phase-03::STAGE 03 · 第三阶段::工业级训练、推理与分布式系统::active::当前阶段 · S0～S9（含 S1 架构进阶、S4/S8 版本主线）+ Squid-Serving + S3.5 · S0 施工中 · 主里程碑验收 0/10 | phase-04::STAGE 04 · 第四阶段::CUDA → Ascend 国产异构推理适配与 27B 单卡验收::planning::规划中 · 0.6B 探雷 → 27B 单卡驻留验收 · 未启动 | phase-05::STAGE 05 · 第五阶段::异构设备池调度与容量规划::planning::规划中 · 请求级路由 / Goodput 与成本证据 / 扩容分析 · 未启动 | phase-06::STAGE 06 · 第六阶段::后训练与领域能力形成::planning::规划中 · Agentic 后训练/能力形成/V4 Pro–Flash 选型/M7 个人语料 | phase-07::STAGE 07 · 第七阶段::Skill 工程与工具生态::planning::远期 · 扫描/排查/MCP/开源规范 | phase-08::STAGE 08 · 第八阶段::Agent 与多模型协作::planning::远期 · 多角色分工与编排闭环 · Agent Team 交付沙盘"
+    phases="phase-01::STAGE 01 · 第一阶段::从零手搓 LLM::done::2026.10.13 → 2026.11.04 (M0～M6 已完成) | phase-02::STAGE 02 · 第二阶段::现代架构与模型承接::done::2026.11.04 → 2026.11.27 · I0～I6 施工收官 (I6 真实修复未验收、暂缓待复入) | phase-03::STAGE 03 · 第三阶段::工业级训练、推理与分布式系统::active::当前阶段 · S0～S9（含 S1 架构进阶、S4/S8 版本主线）+ Squid-Serving + S3.5 · S0 施工中 · S1 已验收 · 主里程碑验收 1/10 | phase-04::STAGE 04 · 第四阶段::CUDA → Ascend 国产异构推理适配与 27B 单卡验收::planning::规划中 · 0.6B 探雷 → 27B 单卡驻留验收 · 未启动 | phase-05::STAGE 05 · 第五阶段::异构设备池调度与容量规划::planning::规划中 · 请求级路由 / Goodput 与成本证据 / 扩容分析 · 未启动 | phase-06::STAGE 06 · 第六阶段::后训练与领域能力形成::planning::规划中 · Agentic 后训练/能力形成/V4 Pro–Flash 选型/M7 个人语料 | phase-07::STAGE 07 · 第七阶段::Skill 工程与工具生态::planning::远期 · 扫描/排查/MCP/开源规范 | phase-08::STAGE 08 · 第八阶段::Agent 与多模型协作::planning::远期 · 多角色分工与编排闭环 · Agent Team 交付沙盘"
 >}}
 
 {{< roadmap_progress
@@ -312,9 +312,9 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 
 ## 第三阶段施工流水线：工业级训练、推理与分布式系统（S0 → S9 · 10 个主里程碑）
 
-> **阶段定位**：从会写模型，进阶到理解工业级训练与推理系统；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 MoE / MLA / MTP 接入同口径基线后回填、主里程碑暂不验收；S1 施工中——S1-A Mini MoE、S1-B MLA 与 S1-C MTP 已验收（均为教学级最小实现，S1-C 最新完整回归未运行），S1-D Linear Attention / Gated DeltaNet 为下一项（尚未开始），S1-E Mamba / Selective SSM 待开始，S2～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
+> **阶段定位**：从会写模型，进阶到理解工业级训练与推理系统；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 MoE / MLA / MTP 接入同口径基线后回填、主里程碑暂不验收；S1 已验收——S1-A～S1-E 五个必修子任务均为教学级最小实现并逐一验收（2026-12-11 S1-E 收官，含 Mac 最新全量回归 319 passed），S1-F N-gram / PLE 为候选后续、尚未开始；S2 为下一阶段（DeepInfer 请求链路与源码地图，尚未开始实质实现），S3～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
 >
-> **推进顺序**：`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP → Linear Attention / Gated DeltaNet → Mamba / Selective SSM，主线必修）→ S2 → Squid-Serving 主干实践 → S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 分布式训练与稳定性 → S6 专家并行 → S7 生产 Serving → S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 CUDA → Ascend 国产异构推理适配与 27B 单卡验收 → 第五阶段异构设备池调度与容量规划 → 第六阶段 Agentic 后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP 与 Linear Attention / Gated DeltaNet / Mamba（S1），避免把结构正确、缓存收益和实际性能混为一谈；MTP 改变解码调度与 Token 接受方式，Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算，两类优化相互独立、未来可以组合，S1-C MTP 已验收，下一项进入 S1-D，再到 S1-E；Squid-Serving 主干实践与 S3.5 均为选修或实践子项目，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
+> **推进顺序**：`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP → Linear Attention / Gated DeltaNet → Mamba / Selective SSM，主线必修）→ S2 → Squid-Serving 主干实践 → S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 分布式训练与稳定性 → S6 专家并行 → S7 生产 Serving → S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 CUDA → Ascend 国产异构推理适配与 27B 单卡验收 → 第五阶段异构设备池调度与容量规划 → 第六阶段 Agentic 后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP 与 Linear Attention / Gated DeltaNet / Mamba（S1），避免把结构正确、缓存收益和实际性能混为一谈；MTP 改变解码调度与 Token 接受方式，Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算，两类优化相互独立、未来可以组合，S1-A～S1-E 均已验收，下一阶段进入 S2；Squid-Serving 主干实践与 S3.5 均为选修或实践子项目，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
 
 {{< roadmap_progress
     id="phase-03"
@@ -325,17 +325,17 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
     theory_title="DeepSeek DeepInfer"
     theory_url="https://github.com/deepseek-ai/DeepInfer"
     rules="阶段定位::证明系统真的有效——性能基线、S1 架构进阶（Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba 主线必修，计一个主里程碑，置于 S0 之后）、手搓推理引擎主干实践（Squid-Serving）、分布式训练与稳定性、专家并行与生产 Serving，并以 S4 稀疏架构与低秩表示、S8 长上下文记忆与推理协同完成正式版本演进；在自己的工程中完成最小机制实现，再对照 DeepInfer / vLLM / SGLang 理解生产级系统设计 | 前置依赖::第二阶段 I0～I5 相关基础已完成，具备 Python / PyTorch / Transformer 与训练推理链路知识，Linux GPU 实验环境按阶段需要继续扩展；S1-A Mini MoE 为 S4 与 S6 专家并行的必要前置；S4 承接 S1 与 S0～S3，S8 承接 S7 / Squid-Serving / I3 | 硬件与验收边界::Mac + MPS 不作为 DeepInfer 部署验收环境；DeepInfer 要求 NVIDIA SM100 或 Ascend 950，源码研读不依赖本机部署，官方部署验证仅作匹配硬件后的选修"
-    done="0"
+    done="1"
     total="10"
     unit="主里程碑已验收"
-    current="S0 主干 A～D 已闭环，S1-A Mini MoE、S1-B MLA 与 S1-C MTP 已验收，S1-D 为下一项（S0 主里程碑暂不验收）"
-    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 MoE / MLA / MTP 接入同口径基线后回填，S0 主里程碑暂不验收；S1-A Mini MoE 已验收（2026-12-03，笔记 33）：Top-2 路由 + Shared Expert + 负载均衡辅助损失、Dense 同数据对照与同 ffn_dim 参数 / 延迟 / 显存账本，MoE 当前更慢如实记录；S1-B MLA 已验收（2026-12-04，笔记 34）：Latent KV + RoPE 兼容 + 显式上投影、GQA / MLA Cache 与显存对照、V5 相关 44 passed；S1-C MTP 已验收（2026-12-09，笔记 35）：h_t 与下一 Token Embedding 融合（enorm / hnorm / eh_proj + 单层 V5TransformerBlock）、主 head 权威 Token + MTP 草稿 + 主模型验证、接受 / 拒绝 / Cache 截断与贪心输出一致，合成 +1 任务 MPS / CUDA 实测 Decode TPS +17.6%～+37.2%、总耗时 -10.2%～-21.6%，TTFT 与 Cache 成本增加；单层单草稿教学级，不外推自然语言或生产，最新完整回归未运行；S1-D / S1-E 与 S2～S9 尚未启动。"
-    next="启动 S1-D Linear Attention / Gated DeltaNet（固定大小循环状态、历史压缩、全序列 / 增量一致性）；把 MoE / MLA / MTP 接入 S0 同口径基线回填 S0-E；S1-C 保留边界（最新完整回归、MLA + MTP decode、两个 decode 守卫、真实 MTP 自身 Cache 接受后续路径等）后续专项验收"
-    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 MoE / MLA / MTP 接入同口径基线回填，主里程碑暂不验收）；S1 施工中（S1-A/B/C 已验收、S1-D 为下一项尚未开始，S1-E 待开始），S2～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
-    steps="s0:S0:性能基线:next, s1:S1:架构进阶:next, s2:S2:源码地图:planning, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
+    current="S0 主干 A～D 已闭环，S1-A～S1-E 已验收（S1 主里程碑已验收），S2 为下一阶段（S0 主里程碑暂不验收）"
+    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 MoE / MLA / MTP 接入同口径基线后回填，S0 主里程碑暂不验收；S1-A Mini MoE 已验收（2026-12-03，笔记 33）：Top-2 路由 + Shared Expert + 负载均衡辅助损失、Dense 同数据对照与同 ffn_dim 参数 / 延迟 / 显存账本，MoE 当前更慢如实记录；S1-B MLA 已验收（2026-12-04，笔记 34）：Latent KV + RoPE 兼容 + 显式上投影、GQA / MLA Cache 与显存对照、V5 相关 44 passed；S1-C MTP 已验收（2026-12-09，笔记 35）：h_t 与下一 Token Embedding 融合（enorm / hnorm / eh_proj + 单层 V5TransformerBlock）、主 head 权威 Token + MTP 草稿 + 主模型验证、接受 / 拒绝 / Cache 截断与贪心输出一致，合成 +1 任务 MPS / CUDA 实测 Decode TPS +17.6%～+37.2%、总耗时 -10.2%～-21.6%，TTFT 与 Cache 成本增加；单层单草稿教学级，不外推自然语言或生产，最新完整回归未运行；S1-D Linear Attention / Gated DeltaNet 已验收（2026-12-11，笔记 36 / 37）：最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule、V5 接入与固定 State Cache、全量 / 增量一致、训练与 checkpoint，Mac 全量 308 passed、WSL / CUDA 专项 16 passed，MPS / CUDA 对照保留 Decode 收益与顺序 Prefill 成本边界；S1-E Mamba / Selective SSM 已验收（2026-12-11，笔记 38）：标量递推与历史权重展开、离散化、输入相关 Δ / B / C、最小 Selective SSM 核心与 V5 接入、全量 / 增量 Decode 一致、训练梯度与 checkpoint，WSL / CUDA 专项 15 passed、Mac 最新全量回归 319 passed（2 warnings 为 Agg 后端 plt.show() 提示），MPS / CUDA 同协议性能与 Cache 对照；S1 主里程碑据此验收（1/10）。S1-F 候选后续尚未开始；S2 为下一阶段（尚未开始实质实现），S3～S9 尚未启动。"
+    next="进入 S2 DeepInfer 请求链路与源码地图（固定 tag / commit 研读，尚未开始实质实现）；把 MoE / MLA / MTP 接入 S0 同口径基线回填 S0-E；S1-C / S1-D / S1-E 保留边界（MLA + MTP decode、两个 decode 守卫、Gated Delta + MTP 与 Selective SSM + MTP 组合验收、完整 Block / 并行 Scan、模型质量与长序列泛化等）后续专项验收"
+    planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 MoE / MLA / MTP 接入同口径基线回填，主里程碑暂不验收）；S1 已验收（S1-A～E 必修子任务逐一验收，S1-F 候选后续尚未开始）；S2 为下一阶段（尚未开始实质实现），S3～S9 尚未启动；按 S0 → S1 → S2 → Squid-Serving → S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
+    steps="s0:S0:性能基线:next, s1:S1:架构进阶:done, s2:S2:源码地图:next, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
 >}}
 
-{{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 / S1 施工中） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、Squid-Serving 主干实践、S3.5 长上下文选修与总交付目标（点击上方节点可直接跳转）" >}}
+{{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 施工中、S1 已验收、S2 下一阶段） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、Squid-Serving 主干实践、S3.5 长上下文选修与总交付目标（点击上方节点可直接跳转）" >}}
 
 {{< milestone id="s-pre" code="前置条件" title="第三阶段前置依赖与硬件环境边界" status="planning" question="进入工业级训练、推理与分布式系统之前，必须先满足哪些基础与硬件边界？" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="明确 `I0～I5` 前置基础、Linux GPU 实验环境、Mac/MPS 非部署环境边界，以及 DeepInfer 对 SM100 / Ascend 950 的硬件约束。" >}}
 1. **第二阶段 `I0～I5` 的相关基础（均已完成）**：
@@ -367,21 +367,21 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **记录与决策**：实录见[笔记 32《S0 性能基线与显存账本》](/llm/llm-32-s0-performance-baseline/)（已发布）；GPT-2 旧实验不为凑完整性重跑。
 {{< /milestone >}}
 
-{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP + Linear Attention / Gated DeltaNet + Mamba / Selective SSM + N-gram / PLE（候选后续）" status="next" status_label="进行中 · S1-A/B/C 已验收，S1-D 下一项、S1-E 待开始，S1-F 候选后续" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" note2_title="笔记 34：V5 Forge MLA" note2_url="/llm/llm-34-v5-forge-mla/" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A～E 五个子任务均必修、不分别计数；S1-F N-gram / PLE 为候选后续，非必修、尚未开始，不改变主里程碑计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP → S1-D Linear Attention / Gated DeltaNet → S1-E Mamba / Selective SSM 顺序逐一验证现代结构写对了；S1-D / S1-E 为理解 Qwen4 混合架构所必需的基础，不是追逐新名词；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
+{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP + Linear Attention / Gated DeltaNet + Mamba / Selective SSM + N-gram / PLE（候选后续）" status="done" status_label="✓ 已验收 · S1-A～E 必修闭环，S1-F 候选后续尚未开始" date="2026-12-11" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" note2_title="笔记 34：V5 Forge MLA" note2_url="/llm/llm-34-v5-forge-mla/" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A～E 五个子任务均必修、不分别计数；S1-F N-gram / PLE 为候选后续，非必修、尚未开始，不改变主里程碑计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP → S1-D Linear Attention / Gated DeltaNet → S1-E Mamba / Selective SSM 顺序逐一验证现代结构写对了；S1-D / S1-E 为理解 Qwen4 混合架构所必需的基础，不是追逐新名词；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。S1-A～S1-E 于 2026-12-03～2026-12-11 逐一验收，S1 主里程碑 2026-12-11 验收（1/10）；各子卡保留教学级最小实现与未完成边界。" >}}
 - **定位说明**：第三阶段主线必修（不再作为第二阶段遗留选修）：计一个主里程碑，置于 S0 之后、S2 / S4 之前；先建立可信的显存、吞吐与性能测量口径，再验证 MoE / MLA / MTP 与 Linear Attention / Gated DeltaNet / Mamba，避免把结构正确、缓存收益和实际性能混为一谈。
 - **五个必修子任务（依次推进）+ 一个候选后续**：
   1. **S1-A Mini MoE（已验收 2026-12-03，[笔记 33](/llm/llm-33-v5-forge-mini-moe/)）**：Top-K 路由、Shared Expert 与负载均衡，验证路由正确、负载可观察；
   2. **S1-B MLA（已验收 2026-12-04，[笔记 34](/llm/llm-34-v5-forge-mla/)）**：KV 低秩压缩进 Cache、上投影与 RoPE 兼容，对照 MHA / GQA；
   3. **S1-C MTP（已验收 2026-12-09，[笔记 35](/llm/llm-35-v5-forge-mtp/)）**：h_t 与下一 Token Embedding 融合预测下一位置 Token（enorm / hnorm / eh_proj + 单层 V5TransformerBlock），主 head 出权威 Token、MTP 出草稿、主模型验证，接受 / 拒绝 / Cache 截断与贪心输出一致；单层单草稿教学级，合成 +1 任务实测收益不外推自然语言或生产；
-  4. **S1-D Linear Attention / Gated DeltaNet（下一项，尚未开始）**：从注意力历史到固定状态递推，最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule；
-  5. **S1-E Mamba / Selective SSM（待开始）**：选择性状态空间模型与 Scan，固定状态、历史压缩与精确检索能力的取舍。
-  6. **S1-F N-gram / PLE（候选后续，尚未开始）**：查表式记忆与逐层表示注入——确定性 2-gram / 3-gram 哈希查表与嵌入投影、逐层嵌入表残差注入；非必修，与 Linear Attention / Delta Rule / SSM 形成对照而非前置依赖，S1-E 未完成前不进入实质实现。
+  4. **S1-D Linear Attention / Gated DeltaNet（已验收 2026-12-11，[笔记 36](/llm/llm-36-v5-forge-linear-attention/) / [笔记 37](/llm/llm-37-v5-forge-gated-deltanet/)）**：最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule、V5 接入与固定 State Cache、全量 / 增量一致；
+  5. **S1-E Mamba / Selective SSM（已验收 2026-12-11，[笔记 38](/llm/llm-38-v5-forge-mamba-selective-ssm/)）**：最小 Selective SSM 核心递推与 V5 接入，固定状态、历史压缩与精确检索能力的取舍；
+  6. **S1-F N-gram / PLE（候选后续，尚未开始）**：查表式记忆与逐层表示注入——确定性 2-gram / 3-gram 哈希查表与嵌入投影、逐层嵌入表残差注入；非必修，与 Linear Attention / Delta Rule / SSM 形成对照而非前置依赖；S1-E 已验收，本阶段仍为候选后续、尚未开始。
 - **为什么新增 S1-D / S1-E（不是追逐新名词）**：这是理解 Qwen4 混合架构所必需的基础。[Qwen4 官方模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B)给出的 40 层结构为 **10 × [3 × Gated DeltaNet + 1 × Qwen Sparse Attention]**，即 30 层 Gated DeltaNet 线性注意力 + 10 层 Qwen Sparse Attention（本地 config 核对记录见[《Qwen4-35B-A3B 源码研读》](/source/qwen/qwen4-35b-a3b/)，`full_attention_interval: 4`）。必须准确区分：
   - Qwen4 直接使用的是 **Gated DeltaNet**，不是标准 Mamba 层；
   - Linear Attention / Gated DeltaNet 与 Mamba 都使用递推状态组织历史，但更新规则、训练方式和工程实现不同，不写成同一架构；
   - 固定大小状态是对历史的有损压缩，**不是无损保存全部历史**；
   - 不预设线性注意力或 Mamba 一定比 GQA / MLA 更快、更强。
-- **施工顺序与 MTP 的关系**：MTP 改变解码调度与 Token 接受方式；Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算。两类优化相互独立，未来可以组合。S1-C MTP 已验收，下一项进入 S1-D，再到 S1-E；新增两项不改变 S0-E 的既有验收范围，也不影响 Loop Transformer 等支线候选。S1-F N-gram / PLE 为候选后续，不改变必修顺序，S1-E 未完成前不进入实质实现。
+- **施工顺序与 MTP 的关系**：MTP 改变解码调度与 Token 接受方式；Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算。两类优化相互独立，未来可以组合。S1-A～S1-E 均已验收，下一阶段进入 S2；S1-D / S1-E 不改变 S0-E 的既有验收范围，也不影响 Loop Transformer 等支线候选。S1-F N-gram / PLE 为候选后续，不改变必修顺序，尚未开始。
 - **前置关系**：S1-A Mini MoE 是 S4 稀疏架构与 S6 专家并行的必要前置；S1-B～E 同样不得默认为可跳过。必修化不意味着先做分布式、生产部署或性能优化。S1-F 为候选后续、非必修，不构成 S1-D / S1-E 的前置依赖，也不被它们依赖。
 - **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 5 章（MoE 混合专家模型）；MLA / MTP 结合官方论文与源码按需调用；Linear Attention / Gated DeltaNet / Mamba 以官方论文、Qwen4 模型卡与参考实现为学习入口。
 - **边界**：本节点只做结构最小验证，不要求小模型提速，不在此引入分布式；第一版只要求最小、正确、可对照，不要求生产级 CUDA / 并行 Kernel；DDP / ZeRO / FSDP 与 Expert Parallel 的详细内容见 `S5` / `S6`，生产部署见 `S7`。
@@ -439,38 +439,39 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **与 I3 的区别**：I3 是独立 Draft / Target 双模型投机解码；S1-C 是同一模型内的 MTP 辅助头出草稿、主模型验证，权重与主干共享，不引入第二个独立模型。
 {{< /milestone >}}
 
-{{< milestone id="s1-linear-attn" code="↳ S1-D" title="Linear Attention / Gated DeltaNet：从注意力历史到固定状态递推" status="planning" status_label="下一项 · 尚未开始 · 主线必修子任务" sub="true" question="历史能否从逐 Token KV Cache 改为固定大小的递推状态？门控与 Delta Rule 怎样保留、修正与遗忘？" summary="S1 架构进阶第四步（主线必修，下一项，尚未开始）：从 QK^T 与逐 Token KV Cache 出发理解线性注意力的状态表示，实现全序列前向与逐 Token 状态递推；再理解 Gated DeltaNet 的门控、Delta Rule 与保留 / 修正 / 遗忘，对应 Qwen4 中 30 层 Gated DeltaNet 的实际位置。验收要求全序列前向与逐 Token 递推一致、无未来信息泄漏、状态不随序列长度线性增长，并与 GQA / MLA 同口径对照；第一版只要求最小、正确、可对照，不要求生产级 CUDA Kernel，也不要求先完成 Qwen4 全量源码复现。" >}}
+{{< milestone id="s1-linear-attn" code="↳ S1-D" title="Linear Attention / Gated DeltaNet：从注意力历史到固定状态递推" status="done" status_label="✓ 已验收 · Linear Attention / Gated DeltaNet 两个最小子阶段闭环" sub="true" date="2026-12-11" note1_title="笔记 36：V5 Forge Linear Attention" note1_url="/llm/llm-36-v5-forge-linear-attention/" note2_title="笔记 37：V5 Forge Gated DeltaNet" note2_url="/llm/llm-37-v5-forge-gated-deltanet/" question="历史能否从逐 Token KV Cache 改为固定大小的递推状态？门控与 Delta Rule 怎样保留、修正与遗忘？" summary="S1 架构进阶第四步（主线必修，已验收 2026-12-11）：最小 Linear Attention 全序列前向与逐 Token 状态递推、Gated DeltaNet 门控 / Delta Rule 与保留 / 修正 / 遗忘，V5 接入与固定 State Cache；定向修正、门控边界、因果性、全量 / 增量一致、训练 Loss 与门控投影梯度、checkpoint 闭环；Mac 全量 308 passed、WSL / CUDA 专项 16 passed；MPS / CUDA 同协议对照：Gated Delta 固定 Cache 与 Decode 收益两设备成立，但顺序 Prefill 使 CUDA 总耗时未领先，Linear Decode 收益具明显设备差异。完整 Block、并行 Prefill、质量与长序列检索、MTP 组合与生产级实现仍未覆盖。" >}}
 - **定位说明**：新增主线必修子任务，计入 S1 的一个主里程碑、不分别计数；置于 S1-C MTP 之后。动机来自理解 Qwen4 混合架构所必需的基础（40 层 = 10 × [3 × Gated DeltaNet + 1 × Qwen Sparse Attention]，见 S1 主卡与[官方模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B)），不是追逐新名词。
-- **两个最小学习步骤**：
-  1. **最小 Linear Attention**：从 QK^T 与逐 Token KV Cache 出发，理解线性注意力的状态表示；实现全序列前向与逐 Token 状态递推；
-  2. **Gated DeltaNet**：理解门控、Delta Rule、保留、修正与遗忘；对应 Qwen4 中 30 层 Gated DeltaNet 的实际位置。
-- **验收口径**：
-  - 全序列前向与逐 Token 状态递推一致；
-  - 无未来信息泄漏；
-  - 状态大小不随序列长度线性增长，同时报告状态随 head / dim 等配置的真实规模；
-  - 训练 smoke、有限 loss 与基础反向传播验证；
-  - 与 GQA / MLA 使用同口径比较状态字节、TTFT、Decode TPS、总耗时与质量边界；
-  - 第一版只要求最小、正确、可对照，不要求生产级 CUDA Kernel。
-- **边界**：固定大小状态是对历史的有损压缩，不是无损保存全部历史；不预设线性注意力一定比 GQA / MLA 更快、更强；Gated DeltaNet 与 Mamba 更新规则、训练方式和工程实现不同，不写成同一架构（Mamba / Selective SSM 见 `S1-E`）。
+- **施工与验收（已闭环）**：
+  1. **最小 Linear Attention（[笔记 36](/llm/llm-36-v5-forge-linear-attention/)）**：从 QK^T 与逐 Token KV Cache 出发理解线性注意力的状态表示；全序列前向与逐 Token 状态递推一致；
+  2. **Gated DeltaNet（[笔记 37](/llm/llm-37-v5-forge-gated-deltanet/)）**：门控、Delta Rule、保留 / 修正 / 遗忘；V5 接入与固定 State Cache；定向修正、alpha / beta 门控边界、因果性、全量 / 增量一致；训练 Loss、门控投影梯度与 checkpoint。
+- **验收实绩（2026-12-11，笔记 37 十六 / 十七节）**：Mac 全量 `308 passed, 2 warnings`；WSL / CUDA 专项 `16 passed`；MPS / CUDA 同协议（FP32、64 / 512 Prompt、16 新 Token、2 warmup + 5 测量取中位数）完成 Cache / Prefill / Decode / 总耗时对照。
+- **性能结论（简短，详见笔记 37）**：Linear / Gated Delta 的固定 State Cache 不随 Prompt 增长（34,816 B / 32,768 B，CUDA 复核与 MPS 一致）；Gated Delta 的 Decode 收益在 MPS / CUDA 都成立（CUDA 64 / 512 较 Linear +32.6% / +30.8%），但 Prefill 为四组最慢、CUDA 总耗时未领先；Linear 在 MPS 的 Decode 优势未延续到 CUDA；总耗时不能只用 Big-O 或 Cache 大小解释。
+- **保留边界（笔记 37 §16.6 / §17.3）**：论文完整 Block 的 short convolution、输出门控等结构；分块或并行 Prefill；模型质量、检索能力与长序列泛化评估；Gated Delta + MTP 组合验收；生产级 kernel、分布式与真实大模型验证。固定大小状态是对历史的有损压缩，不是无损保存全部历史；不预设线性注意力一定比 GQA / MLA 更快、更强；Gated DeltaNet 与 Mamba 更新规则、训练方式和工程实现不同，不写成同一架构（Mamba / Selective SSM 见 `S1-E`）。
 {{< /milestone >}}
 
-{{< milestone id="s1-mamba" code="↳ S1-E" title="Mamba / Selective SSM：选择性状态空间模型与 Scan" status="planning" status_label="待开始 · 主线必修子任务" sub="true" question="连续状态空间模型怎样离散化进入序列计算？Selective SSM 如何让参数依赖输入，顺序 Scan 又怎样对应高效并行训练？" summary="S1 架构进阶第五步（主线必修，待开始）：连续状态空间模型与离散化的基本直觉、Selective SSM 中输入相关参数的作用、顺序 Scan 与高效并行训练的对应关系、固定状态 / 历史压缩与精确检索能力的取舍。验收要求最小顺序 Scan 前向与逐步状态递推一致，因果性 / shape / dtype 与训练 smoke 通过，并与 Linear Attention / Gated DeltaNet 做概念和最小实验对照；不以一次跑分宣称质量或速度优势，不要求生产级并行 Kernel。" >}}
+{{< milestone id="s1-mamba" code="↳ S1-E" title="Mamba / Selective SSM：选择性状态空间模型与 Scan" status="done" status_label="✓ 已验收 · 最小实现与学习验收（非完整 Mamba）" sub="true" date="2026-12-11" note1_title="笔记 38：V5 Forge Mamba / Selective SSM" note1_url="/llm/llm-38-v5-forge-mamba-selective-ssm/" question="连续状态空间模型怎样离散化进入序列计算？Selective SSM 如何让参数依赖输入，顺序 Scan 又怎样对应高效并行训练？" summary="S1 架构进阶第五步（主线必修，已验收 2026-12-11）：标量状态递推与历史权重展开、连续 SSM 与离散化、输入相关 Δ / B / C 参数化、最小 Selective SSM 核心递推、V5SelectiveSSM 模块与 GPTModelV5 接入；全序列与逐 Token 增量 Decode 一致，训练 Loss 与 delta_proj / B_proj / C_proj / out_proj / A_log 梯度、checkpoint 往返闭环；WSL / CUDA 专项 15 passed，Mac 最新全量回归 319 passed（2 warnings 为 Agg 后端 plt.show() 提示）；MPS / CUDA 同协议性能与 Cache 对照。完成仅指最小实现与学习验收：完整 Mamba Block、Chunkwise / Parallel Scan、模型质量与长序列泛化、SSM + MTP 组合与生产级实现仍未覆盖。" >}}
 - **定位说明**：新增主线必修子任务，计入 S1 的一个主里程碑、不分别计数；置于 S1-D 之后。Qwen4 直接使用的是 Gated DeltaNet，不是标准 Mamba 层；本节点用于理解 SSM 路线并与 S1-D 形成对照，不宣称 Qwen4 使用 Mamba。
-- **学习范围**：
-  - 连续状态空间模型与离散化的基本直觉；
-  - Selective SSM 中输入相关参数的作用；
-  - 顺序 Scan 与高效并行训练之间的对应关系；
-  - 固定状态、历史压缩与精确检索能力之间的取舍。
-- **验收口径**：
-  - 最小顺序 Scan 前向与逐步状态递推一致；
-  - 因果性、shape、dtype 与训练 smoke；
-  - 明确其状态与 Transformer KV Cache 的差异；
-  - 与 Linear Attention / Gated DeltaNet 做概念和最小实验对照，不把二者写成同一架构；
-  - 不以一次跑分宣称质量或速度优势，不要求生产级并行 Kernel。
-- **边界**：固定状态不是无损保存全部历史；不预设 Mamba 一定比 GQA / MLA 或线性注意力更快、更强；长上下文混合架构实验仍属 `S3.5` 选修，不在本节点提前展开。
+- **施工与验收（已闭环，2026-12-11，详见[笔记 38](/llm/llm-38-v5-forge-mamba-selective-ssm/)）**：
+  1. 标量状态递推与历史权重展开；
+  2. 连续 SSM 与离散化的基本理解；
+  3. 输入相关的 Δ、B、C 参数化；
+  4. 最小 Selective SSM 核心递推；
+  5. V5SelectiveSSM 模块与 GPTModelV5 接入；
+  6. 全序列与逐 Token 增量 Decode 一致；
+  7. 训练 Loss、delta_proj / B_proj / C_proj / out_proj 与 A_log 梯度；
+  8. checkpoint 往返；
+  9. MPS / CUDA 同协议性能与 Cache 对照。
+- **真实测试结果**：WSL / CUDA 专项 `15 passed`；Mac 最新全量回归 `319 passed, 2 warnings in 466.05s`；两条 warning 来自 `plt.show()` 在 Agg 非交互后端中的提示，不影响测试通过。
+- **性能结论（简短，详见笔记 38 §13）**：
+  - Selective SSM Cache 在 MPS / CUDA 的 64 / 512 Token 下均固定为 2,048 B；
+  - MPS 上，当前最小 Selective SSM 在两种 Prompt 下取得最快 Decode TPS 和总耗时；
+  - CUDA 上，Selective SSM 在 512 Token 时取得五组最高 Decode TPS，但总耗时仍未超过 GQA / MLA；
+  - Selective SSM 的向量递推具有 Decode 收益，但当前顺序 Prefill 仍是主要成本，收益具有明显设备差异；
+  - 当前结果只适用于教学随机小模型、FP32、单请求和当前 Python 递推实现，不能推广为生产环境普遍加速结论。
+- **未完成边界（完成 ≠ 完整 Mamba / 生产级）**：完整 Mamba Block 与内部状态扩展；short convolution、输出门控等结构；Chunkwise / Parallel Scan；模型质量、检索能力与长序列泛化；Selective SSM + MTP 组合验收；生产级 Kernel、分布式与真实大模型验证。当前 Selective SSM 的状态为 `[B,state_dim]`，不要将其与 Gated Delta 的 `[B,H,Dk,Dv]` 直接等同，也不要把 Cache 差异全部解释为 SSM 天然更省（笔记 38 §13.6）。固定状态不是无损保存全部历史；长上下文混合架构实验仍属 `S3.5` 选修，不在本节点提前展开。
 {{< /milestone >}}
 
-{{< milestone id="s1-ngram-ple" code="↳ S1-F" title="N-gram / PLE：查表式记忆与逐层表示注入" status="planning" status_label="候选后续 · 尚未开始（pending）" sub="true" question="Token Embedding 之外，怎样用确定性 N-gram 哈希查表与逐层嵌入表（PLE）为模型额外注入局部短语或逐层表示？" summary="S1 架构进阶候选后续阶段（pending，尚未开始，非必修、不分别计数）：S1-A～E 主要研究历史如何进入 State、如何更新和读取；S1-F 研究如何通过查表为模型额外注入局部短语或逐层表示。理解 Token Embedding 之外的 N-gram 表示学习，实现确定性 2-gram / 3-gram 哈希查表与嵌入投影、简单逐层嵌入表及残差注入；与 Linear Attention / Delta Rule / SSM 形成对照，但不是它们的前置依赖。N-gram 与 PLE 合并为一个阶段，不拆成两个新阶段；只做教学最小实现，S1-E 未完成前不进入实质实现。" >}}
+{{< milestone id="s1-ngram-ple" code="↳ S1-F" title="N-gram / PLE：查表式记忆与逐层表示注入" status="planning" status_label="候选后续 · 尚未开始（pending）" sub="true" question="Token Embedding 之外，怎样用确定性 N-gram 哈希查表与逐层嵌入表（PLE）为模型额外注入局部短语或逐层表示？" summary="S1 架构进阶候选后续阶段（pending，尚未开始，非必修、不分别计数）：S1-A～E 主要研究历史如何进入 State、如何更新和读取；S1-F 研究如何通过查表为模型额外注入局部短语或逐层表示。理解 Token Embedding 之外的 N-gram 表示学习，实现确定性 2-gram / 3-gram 哈希查表与嵌入投影、简单逐层嵌入表及残差注入；与 Linear Attention / Delta Rule / SSM 形成对照，但不是它们的前置依赖。N-gram 与 PLE 合并为一个阶段，不拆成两个新阶段；只做教学最小实现；S1-E 已验收，本阶段仍为候选后续、尚未开始。" >}}
 - **定位说明**：候选后续阶段（pending），置于 S1-E Mamba / Selective SSM 之后；不新增顶层主里程碑，不改变第三阶段 S0～S9 共 10 个主里程碑的口径，S1 仍计一个主里程碑。S1-A～E 主要研究历史如何进入 State、如何更新和读取；S1-F 研究如何通过查表，为模型额外注入局部短语或逐层表示。N-gram / PLE 与 Linear Attention、Delta Rule、SSM 可以形成对照，但不是它们的前置依赖。
 - **学习目标**：
   1. 理解 Token Embedding 之外的 N-gram 表示学习；
@@ -485,10 +486,10 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
   - 不实现 CPU / SSD Offload、生产级查表 kernel 或分布式存储；
   - 不把查表式记忆写成 Linear Attention / Delta Rule / SSM 的替代品；
   - 不提前宣称模型质量、参数效率或生产性能收益；
-  - S1-E 未完成前，S1-F 不进入实质实现。
+  - S1-E 已验收；S1-F 仍为候选后续，尚未开始，不提前进入实质实现。
 {{< /milestone >}}
 
-{{< milestone id="s2" code="S2" title="DeepInfer 请求链路与源码地图" status="planning" question="一条请求从输入到输出，究竟穿过了哪些工业级推理组件？" note1_title="DeepInfer 源码仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="按 `offline_inference.py` → `llm_engine.py` → `worker` → `model_executor` → `tests` 顺序研读 DeepInfer 源码，对照 vLLM / SGLang 观察 MoE / MLA / MTP 如何接入推理引擎，理清 Scheduler、KV Cache 与 Kernel 的职责；补充 vLLM V1 主读链路与 SGLang Radix 前缀复用对照，固定研读 tag / commit，供 Squid-Serving 主干实践验证理解。" >}}
+{{< milestone id="s2" code="S2" title="DeepInfer 请求链路与源码地图" status="next" status_label="◎ 下一阶段 · 尚未开始实质实现" question="一条请求从输入到输出，究竟穿过了哪些工业级推理组件？" note1_title="DeepInfer 源码仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="第三阶段下一阶段（S1 验收后切入，尚未开始实质实现）：按 `offline_inference.py` → `llm_engine.py` → `worker` → `model_executor` → `tests` 顺序研读 DeepInfer 源码，对照 vLLM / SGLang 观察 MoE / MLA / MTP 如何接入推理引擎，理清 Scheduler、KV Cache 与 Kernel 的职责；补充 vLLM V1 主读链路与 SGLang Radix 前缀复用对照，固定研读 tag / commit，供 Squid-Serving 主干实践验证理解。" >}}
 - **阅读顺序**：
   1. `examples/offline_inference.py`
   2. `engine/llm_engine.py`
