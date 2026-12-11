@@ -5,7 +5,7 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-09T16:39:45+08:00
+lastmod = 2026-12-11T13:10:36+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
@@ -367,21 +367,22 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
 - **记录与决策**：实录见[笔记 32《S0 性能基线与显存账本》](/llm/llm-32-s0-performance-baseline/)（已发布）；GPT-2 旧实验不为凑完整性重跑。
 {{< /milestone >}}
 
-{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP + Linear Attention / Gated DeltaNet + Mamba / Selective SSM" status="next" status_label="进行中 · S1-A/B/C 已验收，S1-D 下一项、S1-E 待开始" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" note2_title="笔记 34：V5 Forge MLA" note2_url="/llm/llm-34-v5-forge-mla/" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A～E 五个子任务均必修、不分别计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP → S1-D Linear Attention / Gated DeltaNet → S1-E Mamba / Selective SSM 顺序逐一验证现代结构写对了；S1-D / S1-E 为理解 Qwen4 混合架构所必需的基础，不是追逐新名词；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
+{{< milestone id="s1" code="S1" title="架构进阶：Mini MoE + MLA + MTP + Linear Attention / Gated DeltaNet + Mamba / Selective SSM + N-gram / PLE（候选后续）" status="next" status_label="进行中 · S1-A/B/C 已验收，S1-D 下一项、S1-E 待开始，S1-F 候选后续" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" note2_title="笔记 34：V5 Forge MLA" note2_url="/llm/llm-34-v5-forge-mla/" summary="第三阶段主线必修节点（计一个主里程碑，内部 S1-A～E 五个子任务均必修、不分别计数；S1-F N-gram / PLE 为候选后续，非必修、尚未开始，不改变主里程碑计数）：在 S0 建立可信测量口径后，按 S1-A Mini MoE → S1-B MLA → S1-C MTP → S1-D Linear Attention / Gated DeltaNet → S1-E Mamba / Selective SSM 顺序逐一验证现代结构写对了；S1-D / S1-E 为理解 Qwen4 混合架构所必需的基础，不是追逐新名词；S1-A 为 S4 与 S6 的必要前置；不预设小模型提速，不在 S1 内提前引入分布式或生产 Serving。" >}}
 - **定位说明**：第三阶段主线必修（不再作为第二阶段遗留选修）：计一个主里程碑，置于 S0 之后、S2 / S4 之前；先建立可信的显存、吞吐与性能测量口径，再验证 MoE / MLA / MTP 与 Linear Attention / Gated DeltaNet / Mamba，避免把结构正确、缓存收益和实际性能混为一谈。
-- **五个子任务（依次推进，均必修）**：
+- **五个必修子任务（依次推进）+ 一个候选后续**：
   1. **S1-A Mini MoE（已验收 2026-12-03，[笔记 33](/llm/llm-33-v5-forge-mini-moe/)）**：Top-K 路由、Shared Expert 与负载均衡，验证路由正确、负载可观察；
   2. **S1-B MLA（已验收 2026-12-04，[笔记 34](/llm/llm-34-v5-forge-mla/)）**：KV 低秩压缩进 Cache、上投影与 RoPE 兼容，对照 MHA / GQA；
   3. **S1-C MTP（已验收 2026-12-09，[笔记 35](/llm/llm-35-v5-forge-mtp/)）**：h_t 与下一 Token Embedding 融合预测下一位置 Token（enorm / hnorm / eh_proj + 单层 V5TransformerBlock），主 head 出权威 Token、MTP 出草稿、主模型验证，接受 / 拒绝 / Cache 截断与贪心输出一致；单层单草稿教学级，合成 +1 任务实测收益不外推自然语言或生产；
   4. **S1-D Linear Attention / Gated DeltaNet（下一项，尚未开始）**：从注意力历史到固定状态递推，最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule；
   5. **S1-E Mamba / Selective SSM（待开始）**：选择性状态空间模型与 Scan，固定状态、历史压缩与精确检索能力的取舍。
+  6. **S1-F N-gram / PLE（候选后续，尚未开始）**：查表式记忆与逐层表示注入——确定性 2-gram / 3-gram 哈希查表与嵌入投影、逐层嵌入表残差注入；非必修，与 Linear Attention / Delta Rule / SSM 形成对照而非前置依赖，S1-E 未完成前不进入实质实现。
 - **为什么新增 S1-D / S1-E（不是追逐新名词）**：这是理解 Qwen4 混合架构所必需的基础。[Qwen4 官方模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B)给出的 40 层结构为 **10 × [3 × Gated DeltaNet + 1 × Qwen Sparse Attention]**，即 30 层 Gated DeltaNet 线性注意力 + 10 层 Qwen Sparse Attention（本地 config 核对记录见[《Qwen4-35B-A3B 源码研读》](/source/qwen/qwen4-35b-a3b/)，`full_attention_interval: 4`）。必须准确区分：
   - Qwen4 直接使用的是 **Gated DeltaNet**，不是标准 Mamba 层；
   - Linear Attention / Gated DeltaNet 与 Mamba 都使用递推状态组织历史，但更新规则、训练方式和工程实现不同，不写成同一架构；
   - 固定大小状态是对历史的有损压缩，**不是无损保存全部历史**；
   - 不预设线性注意力或 Mamba 一定比 GQA / MLA 更快、更强。
-- **施工顺序与 MTP 的关系**：MTP 改变解码调度与 Token 接受方式；Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算。两类优化相互独立，未来可以组合。S1-C MTP 已验收，下一项进入 S1-D，再到 S1-E；新增两项不改变 S0-E 的既有验收范围，也不影响 Loop Transformer 等支线候选。
-- **前置关系**：S1-A Mini MoE 是 S4 稀疏架构与 S6 专家并行的必要前置；S1-B～E 同样不得默认为可跳过。必修化不意味着先做分布式、生产部署或性能优化。
+- **施工顺序与 MTP 的关系**：MTP 改变解码调度与 Token 接受方式；Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算。两类优化相互独立，未来可以组合。S1-C MTP 已验收，下一项进入 S1-D，再到 S1-E；新增两项不改变 S0-E 的既有验收范围，也不影响 Loop Transformer 等支线候选。S1-F N-gram / PLE 为候选后续，不改变必修顺序，S1-E 未完成前不进入实质实现。
+- **前置关系**：S1-A Mini MoE 是 S4 稀疏架构与 S6 专家并行的必要前置；S1-B～E 同样不得默认为可跳过。必修化不意味着先做分布式、生产部署或性能优化。S1-F 为候选后续、非必修，不构成 S1-D / S1-E 的前置依赖，也不被它们依赖。
 - **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 5 章（MoE 混合专家模型）；MLA / MTP 结合官方论文与源码按需调用；Linear Attention / Gated DeltaNet / Mamba 以官方论文、Qwen4 模型卡与参考实现为学习入口。
 - **边界**：本节点只做结构最小验证，不要求小模型提速，不在此引入分布式；第一版只要求最小、正确、可对照，不要求生产级 CUDA / 并行 Kernel；DDP / ZeRO / FSDP 与 Expert Parallel 的详细内容见 `S5` / `S6`，生产部署见 `S7`。
 {{< /milestone >}}
@@ -467,6 +468,24 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
   - 与 Linear Attention / Gated DeltaNet 做概念和最小实验对照，不把二者写成同一架构；
   - 不以一次跑分宣称质量或速度优势，不要求生产级并行 Kernel。
 - **边界**：固定状态不是无损保存全部历史；不预设 Mamba 一定比 GQA / MLA 或线性注意力更快、更强；长上下文混合架构实验仍属 `S3.5` 选修，不在本节点提前展开。
+{{< /milestone >}}
+
+{{< milestone id="s1-ngram-ple" code="↳ S1-F" title="N-gram / PLE：查表式记忆与逐层表示注入" status="planning" status_label="候选后续 · 尚未开始（pending）" sub="true" question="Token Embedding 之外，怎样用确定性 N-gram 哈希查表与逐层嵌入表（PLE）为模型额外注入局部短语或逐层表示？" summary="S1 架构进阶候选后续阶段（pending，尚未开始，非必修、不分别计数）：S1-A～E 主要研究历史如何进入 State、如何更新和读取；S1-F 研究如何通过查表为模型额外注入局部短语或逐层表示。理解 Token Embedding 之外的 N-gram 表示学习，实现确定性 2-gram / 3-gram 哈希查表与嵌入投影、简单逐层嵌入表及残差注入；与 Linear Attention / Delta Rule / SSM 形成对照，但不是它们的前置依赖。N-gram 与 PLE 合并为一个阶段，不拆成两个新阶段；只做教学最小实现，S1-E 未完成前不进入实质实现。" >}}
+- **定位说明**：候选后续阶段（pending），置于 S1-E Mamba / Selective SSM 之后；不新增顶层主里程碑，不改变第三阶段 S0～S9 共 10 个主里程碑的口径，S1 仍计一个主里程碑。S1-A～E 主要研究历史如何进入 State、如何更新和读取；S1-F 研究如何通过查表，为模型额外注入局部短语或逐层表示。N-gram / PLE 与 Linear Attention、Delta Rule、SSM 可以形成对照，但不是它们的前置依赖。
+- **学习目标**：
+  1. 理解 Token Embedding 之外的 N-gram 表示学习；
+  2. 实现确定性的 2-gram / 3-gram 哈希查表与嵌入投影；
+  3. 实现一个简单的逐层嵌入表及残差注入；
+  4. 验证 N-gram 构造不使用未来 Token，保持因果性；
+  5. 完成形状、确定性、因果性、训练 smoke 与 checkpoint 验收；
+  6. 对比总参数、实际查表参数、内存成本，以及与 SSM 递推状态记忆的差异；
+  7. 理解 PLE 如何为不同层提供额外嵌入信号，以及它与 tok_emb / out_head 可学习表示的关系。
+- **边界**：
+  - 只做教学最小实现，不涉及巨大 N-gram 词表；
+  - 不实现 CPU / SSD Offload、生产级查表 kernel 或分布式存储；
+  - 不把查表式记忆写成 Linear Attention / Delta Rule / SSM 的替代品；
+  - 不提前宣称模型质量、参数效率或生产性能收益；
+  - S1-E 未完成前，S1-F 不进入实质实现。
 {{< /milestone >}}
 
 {{< milestone id="s2" code="S2" title="DeepInfer 请求链路与源码地图" status="planning" question="一条请求从输入到输出，究竟穿过了哪些工业级推理组件？" note1_title="DeepInfer 源码仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="按 `offline_inference.py` → `llm_engine.py` → `worker` → `model_executor` → `tests` 顺序研读 DeepInfer 源码，对照 vLLM / SGLang 观察 MoE / MLA / MTP 如何接入推理引擎，理清 Scheduler、KV Cache 与 Kernel 的职责；补充 vLLM V1 主读链路与 SGLang Radix 前缀复用对照，固定研读 tag / commit，供 Squid-Serving 主干实践验证理解。" >}}
