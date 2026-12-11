@@ -27,6 +27,7 @@
 
 {{- $recent := where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- $recent = where $recent "Params.placeholder" "ne" true }}
+{{- $recent = where $recent "Params.hiddenInHomeList" "!=" "true" }}
 {{- /* 按更新时间排序：旧文修订后重新浮上来，日期也显示最后更新 */ -}}
 {{- $recent = $recent.ByLastmod.Reverse }}
 <div class="home-grid">

@@ -7,6 +7,12 @@ tags = ["LLM", "AI审查", "认知盲区", "学习记录"]
 summary = "gpt 基于 squid-llms 源码与个人学习笔记，对现有能力地图、候选认知盲区及待验证问题所做的独立审查。结论未经本人验证，不代表最终学习路线。"
 ai_generated = true
 verification_status = "unverified"
+hiddenInHomeList = true
+[cover]
+    image = "og-default.jpg"
+    alt = "LLM 认知盲区审计｜gpt"
+    hiddenInList = true
+    hiddenInSingle = true
 +++
 
 # LLM 认知盲区审计｜gpt 6.2 sol high
