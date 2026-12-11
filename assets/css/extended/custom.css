@@ -3195,17 +3195,19 @@ details.toc a.is-active {
     gap: 8px;
 }
 
+/* 徽章文案可能是整段长句：999px 圆角在多行盒上会裁成椭圆、文字露出背景外，故用固定小圆角 */
 .roadmap-badge-done {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 12px;
     background: rgba(16, 185, 129, 0.13);
     border: 1px solid rgba(16, 185, 129, 0.32);
     color: #059669;
     font-size: 12px;
     font-weight: 650;
-    line-height: 1.3;
+    line-height: 1.5;
 }
 
 [data-theme="dark"] .roadmap-badge-done {
@@ -3217,14 +3219,15 @@ details.toc a.is-active {
 .roadmap-badge-next {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 12px;
     background: var(--series-soft, var(--accent-soft));
     border: 1px solid color-mix(in srgb, var(--series, var(--accent)) 32%, transparent);
     color: var(--series, var(--accent));
     font-size: 12px;
     font-weight: 650;
-    line-height: 1.3;
+    line-height: 1.5;
 }
 
 .roadmap-console-stat {
@@ -3504,12 +3507,15 @@ details.toc a.is-active {
 }
 
 .ms-status {
+    display: inline-block;
+    max-width: 100%;
     font-size: 11px;
     font-weight: 650;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--code-bg);
     color: var(--secondary);
+    line-height: 1.5;
 }
 
 .ms-card.is-done .ms-status {
@@ -3545,13 +3551,15 @@ details.toc a.is-active {
 .md-content a.ms-note-link {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: 12px;
     background: var(--series-soft, var(--accent-soft));
     border: 1px solid color-mix(in srgb, var(--series, var(--accent)) 28%, transparent);
     color: var(--series, var(--accent));
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.5;
     text-decoration: none;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
@@ -3720,14 +3728,15 @@ details.ms-details > .ms-card-body {
 .roadmap-badge-planning {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 12px;
     background: var(--page-bg);
     border: 1px dashed var(--border);
     color: var(--secondary);
     font-size: 12px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.5;
 }
 
 .ms-card-body ul,
@@ -4148,7 +4157,7 @@ details.ms-details > .ms-card-body {
     align-items: center;
     gap: 5px;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--page-bg);
     border: 1px solid var(--border);
     font-family: var(--font-mono);
