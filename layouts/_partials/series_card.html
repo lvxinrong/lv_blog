@@ -3,6 +3,7 @@
 {{- $p := .page -}}
 {{- $kind := $p.Param "columnKind" | default "column" -}}
 {{- $pages := $p.RegularPages -}}
+{{- if $p.Param "recursivePages" -}}{{- $pages = $p.RegularPagesRecursive -}}{{- end -}}
 {{- $published := where (where $pages "Params.placeholder" "ne" true) "Draft" false -}}
 {{- $planned := where $pages "Params.placeholder" true -}}
 {{- $latest := "" -}}

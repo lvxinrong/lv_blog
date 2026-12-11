@@ -40,6 +40,10 @@
 {{- end }}
 
 {{- $pages := union .RegularPages .Sections }}
+{{- /* 嵌套目录型栏目（如审查记录）：递归取真实文章，时间线才有可读条目。 */ -}}
+{{- if .Param "recursivePages" }}
+{{- $pages = .RegularPagesRecursive }}
+{{- end }}
 {{- if .IsHome }}
 {{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}

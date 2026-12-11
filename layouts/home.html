@@ -49,7 +49,9 @@
     <h2 class="home-block-title">栏目</h2>
     {{- range $sections }}
       {{- $kind := .Param "columnKind" | default "column" }}
-      {{- $published := where (where .RegularPages "Params.placeholder" "ne" true) "Draft" false }}
+      {{- $regular := .RegularPages }}
+      {{- if .Param "recursivePages" }}{{ $regular = .RegularPagesRecursive }}{{ end }}
+      {{- $published := where (where $regular "Params.placeholder" "ne" true) "Draft" false }}
       {{- $labels := dict "ongoing" "连载中" "complete" "已完结" "paused" "暂缓" "planning" "筹备中" }}
       <a class="home-side-card" data-series="{{ .Section }}" href="{{ .RelPermalink }}">
         <span class="home-side-top"><span class="home-series-dot" aria-hidden="true"></span><strong>{{ .Title }}</strong><em>{{ len $published }} 篇</em></span>

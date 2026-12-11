@@ -9,8 +9,10 @@
 {{- $p := .page -}}
 {{- $variant := .variant | default "page" -}}
 {{- $kind := $p.Param "columnKind" | default "column" -}}
-{{- $notes := where (where $p.RegularPages "Params.placeholder" "ne" true) "Draft" false -}}
-{{- $planned := where $p.RegularPages "Params.placeholder" true -}}
+{{- $regular := $p.RegularPages -}}
+{{- if $p.Param "recursivePages" -}}{{- $regular = $p.RegularPagesRecursive -}}{{- end -}}
+{{- $notes := where (where $regular "Params.placeholder" "ne" true) "Draft" false -}}
+{{- $planned := where $regular "Params.placeholder" true -}}
 {{- $labels := dict "ongoing" "连载中" "complete" "已完结" "paused" "暂缓" "planning" "筹备中" -}}
 {{- $status := "" -}}
 {{- if eq $kind "serial" -}}
