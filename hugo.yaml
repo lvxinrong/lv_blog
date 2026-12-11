@@ -265,26 +265,34 @@ menu:
       params:
         kind: 专栏
         description: 工程中的判断、取舍与踩坑
-    - name: 生产排查 Skill 诞生记
-      parent: columns
-      pageRef: /incident-skill
-      weight: 5
-      params:
-        kind: 连载
-        description: 从排查困境到一个 Skill 的打磨过程
-    - name: 系统扫描 Skill 诞生记
-      parent: columns
-      pageRef: /scan-skill
-      weight: 6
-      params:
-        kind: 连载
-        description: 把看懂一个系统变成可复核的流程
+    # 两个 Skill 诞生记暂时移出导航（非主线）；恢复时取消注释即可
+    # - name: 生产排查 Skill 诞生记
+    #   parent: columns
+    #   pageRef: /incident-skill
+    #   weight: 5
+    #   params:
+    #     kind: 连载
+    #     description: 从排查困境到一个 Skill 的打磨过程
+    # - name: 系统扫描 Skill 诞生记
+    #   parent: columns
+    #   pageRef: /scan-skill
+    #   weight: 6
+    #   params:
+    #     kind: 连载
+    #     description: 把看懂一个系统变成可复核的流程
     - name: 读书笔记
       parent: columns
       pageRef: /reading
       weight: 7
       params:
         kind: 专栏
+    - name: 审查记录
+      parent: columns
+      pageRef: /reviews
+      weight: 8
+      params:
+        kind: 专栏
+        description: AI 独立审查与交叉体检归档（AI 生成 · 未经本人验证）
     - name: 归档
       url: /archives/
       weight: 4
