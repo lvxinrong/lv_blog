@@ -130,6 +130,7 @@ params:
     - scan-skill
     - reading
     - proposals
+    - reviews
 
   # 阅读体验相关
   ShowReadingTime: true
