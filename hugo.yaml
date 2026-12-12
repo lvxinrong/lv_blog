@@ -66,8 +66,8 @@ languages:
 
 params:
   env: production
-  # 未手动选择时跟随系统；顶栏按钮允许覆盖并记住选择。
-  defaultTheme: auto
+  # 默认深色；顶栏按钮允许覆盖并记住选择。
+  defaultTheme: dark
   disableThemeToggle: false
   author: 吕炘嵘
   # 和上面 languages.zh-CN.params.description 保持一致（两处都会被模板读到）
@@ -97,10 +97,10 @@ params:
     # 本站改过一次 URL，且还计划改栏目名 —— pathname 一变，已有评论就断了。
     # og:title 是文章标题（不含站名后缀），比 URL 稳定。
     mapping: og:title
-    # 首次加载跟随系统；随后由 extend_footer.html 与站点主题同步。
+    # 首次加载使用深色；随后由 extend_footer.html 与站点主题同步。
     # 注意：preferred_dark 不是 giscus 合法主题名（会被当自定义 CSS URL 加载导致 MIME 错误），
     # 跟随系统请用 preferred_color_scheme。
-    theme: preferred_color_scheme
+    theme: dark
     lang: zh-CN
     title: 评论
 

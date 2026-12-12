@@ -8,47 +8,89 @@
   {{- end }}
 {{- end }}
 
+{{- /* 手机上直接翻笔记，按各栏目发布日期取最近几篇，原文和目录都使用静态链接。 */ -}}
+<div class="reading-list">
+  <nav aria-label="浏览笔记">
+    <h1>常读笔记</h1>
+    <a href="{{ "columns/" | relLangURL }}">全部栏目</a>
+    <a href="{{ "archives/" | relLangURL }}">归档</a>
+  </nav>
+  {{- range slice "llm" "ai" "inference-systems" }}
+    {{- with site.GetPage (printf "/%s" .) }}
+      {{- $entries := where (where (where .RegularPages "Draft" false) "Params.placeholder" "ne" true) "Params.hiddenInHomeList" "!=" "true" }}
+      {{- if $entries }}
+      <section data-series="{{ .Section }}">
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}<span>全部 {{ len $entries }} 篇 →</span></a></h2>
+        {{- range first 3 $entries.ByDate.Reverse }}
+          {{- $note := partial "note_title.html" . }}
+          <a class="reading-item" href="{{ .RelPermalink }}">
+            <span>{{ with $note.number }}<span class="note-no">{{ . }}</span>{{ end }}{{ replaceRE "^手搓推理系统 [0-9]+[：:] *" "" $note.title }}</span>
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+          </a>
+        {{- end }}
+      </section>
+      {{- end }}
+    {{- end }}
+  {{- end }}
+</div>
+
+{{- $lab := partialCached "lab_index.html" . }}
 {{- with site.Params.homeInfoParams }}
 <header class="home-intro">
   <div class="home-profile">
-  {{- with .Title }}<h1>{{ . | markdownify }}</h1>{{ end }}
-  {{- with .Slogan }}
-  <div class="home-slogan">
-    <div class="home-slogan-line">{{ . | markdownify }}</div>
+    <h1>{{ .Title }} <span>个人实验室</span></h1>
+    <p class="lab-declaration">写了十一年代码，<br>重新做个<span>学徒。</span></p>
+    {{ with .Slogan }}<div class="home-slogan"><div class="home-slogan-line">{{ . | markdownify }}</div></div>{{ end }}
+    <div class="home-creed">{{ .Creed | markdownify }}</div>
+    <div class="home-connect">
+      {{ partial "social_icons.html" (dict "variant" "home") }}
+      <a class="home-about-link" href="{{ "about/" | relLangURL }}">关于我 →</a>
+    </div>
+    {{ with .Content }}
+    <details class="lab-intro">
+      <summary>为什么写这个博客</summary>
+      <div class="home-intro-copy">{{ . | markdownify }}</div>
+    </details>
+    {{ end }}
   </div>
-  {{- end }}
-  {{- with .Content }}<div id="intro-copy" class="home-intro-copy">{{ . | markdownify }}</div>{{ end }}
-  {{- with .Creed }}<div class="home-creed">{{ . | markdownify }}</div>{{ end }}
-  <div class="home-connect">
-  <a class="home-about-link" href="{{ "about/" | relLangURL }}">更多关于我 <span aria-hidden="true">→</span></a>
-  {{ partial "social_icons.html" (dict "variant" "home") }}
-  <button class="intro-more" type="button" aria-expanded="false" aria-controls="intro-copy" hidden>写作初衷</button>
-  </div>
-  </div>
-  {{- with site.GetPage "/llm" }}
-    {{- $notes := where (where .RegularPages.ByDate "Draft" false) "Params.placeholder" "ne" true }}
-    {{- with $notes }}
-    <aside class="home-feature" aria-label="主线连载">
-      {{- with index (last 1 .) 0 }}
-        {{- $note := partial "note_title.html" . }}
-        <svg class="feature-traces" aria-hidden="true" viewBox="0 0 180 90" fill="none" stroke="currentColor">
-          {{- range seq 0 12 }}
-          <path d="M 0 {{ add 12 (mul . 6) }} C 76 {{ add 12 (mul . 6) }}, 92 {{ sub 85 (mul . 8) }}, 180 {{ sub 85 (mul . 8) }}"/>
-          {{- end }}
-        </svg>
-        <div class="feature-label"><span>手搓 LLM</span>最新一篇</div>
-        <h2><a href="{{ .RelPermalink }}">{{ $note.title }}</a></h2>
-        <p>{{ with $note.number }}笔记 {{ . }} · {{ end }}{{ .Date.Format "2006.01.02" }} · {{ .ReadingTime }} 分钟</p>
-      {{- end }}
-      <div class="feature-links">
-        <a href="{{ (index . 0).RelPermalink }}">从头读起 →</a>
-        <a href="{{ "roadmap/" | relLangURL }}">实现导图 →</a>
-      </div>
-    </aside>
-    {{- end }}
-  {{- end }}
+  {{ partial "lab_figure.html" $lab }}
 </header>
 {{- end }}
+
+{{- /* 自动推进的两条连载和手工挑选的问题分开，未执行的设计不算进度。 */ -}}
+<nav class="lab-now" aria-label="主线最新文章">
+  {{ range slice "llm" "inference-systems" }}
+    {{ with site.GetPage (printf "/%s" .) }}
+      {{ $section := . }}
+      {{ $pages := where (where .RegularPages "Draft" false) "Params.placeholder" "ne" true }}
+      {{ range first 1 $pages.ByDate.Reverse }}
+        {{ $note := partial "note_title.html" . }}
+        <div>
+          <a class="lab-ink" href="{{ $section.RelPermalink }}">{{ $section.Title }}</a>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+          <a class="lab-recent" href="{{ .RelPermalink }}">{{ replaceRE "^手搓推理系统 [0-9]+[：:] *" "" $note.title }} ↗</a>
+        </div>
+      {{ end }}
+    {{ end }}
+  {{ end }}
+  <a href="{{ "roadmap/" | relLangURL }}">实现导图 →</a>
+</nav>
+
+{{ partial "lab_questions.html" $lab }}
+<aside class="lab-letter" aria-label="沿途手记">
+  {{- with index $lab.pages "llm-00-proposal" }}
+  <a href="{{ .RelPermalink }}">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time> 手搓 LLM · 从立项读起 ↗
+    <blockquote>“我每天都在调用一个我完全不理解的东西。”</blockquote>
+  </a>
+  {{- end }}
+  {{- with index $lab.pages "ai-llm-in-my-eyes" }}
+  <a href="{{ .RelPermalink }}">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time> {{ .Title }} ↗
+    <blockquote>“我不再只问‘它还能帮我做什么’，也开始问‘它为什么这样做’‘还有没有别的办法’。”</blockquote>
+  </a>
+  {{- end }}
+</aside>
 
 {{- $recent := where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- $recent = where $recent "Params.placeholder" "ne" true }}

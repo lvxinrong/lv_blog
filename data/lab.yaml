@@ -1,0 +1,164 @@
+# 按问题策展，顺序即首页顺序。仅引用已发布文章的 slug。
+# status 是这一次观察的边界。添加新问题时给它一个稳定的英文 id，旧链接依赖它。
+# experiment 指向手搓实验室中的独立记录，在文章时间线显示同一状态。
+questions:
+  - id: state
+    title: 历史压进固定状态，还能记住多少？
+    status: 部分验证
+    tone: partial
+    subject: 从 KV Cache 到固定状态
+    steps:
+      - slug: llm-36-v5-forge-linear-attention
+        label: 先把历史加起来
+        anchor: 五固定状态付出了什么代价
+        text: Linear Attention 把历史累加到固定大小的矩阵里。两个相近的 Key 写进去，再读时，信息可能混在一起。
+      - slug: llm-37-v5-forge-gated-deltanet
+        label: 读出旧值，再纠错
+        anchor: 一从直接累加转向按误差修正
+        text: Gated DeltaNet 先查状态里已经记了什么，再把预测和目标之间的差写回去。
+      - slug: llm-38-v5-forge-mamba-selective-ssm
+        label: 让输入决定保留什么
+        anchor: 136-cache-与跨设备解释
+        text: 在这版最小 Selective SSM 里，输入从 64 增到 512 个 Token，缓存都占 2,048 字节。
+    boundary: 测到了缓存大小和速度。还想追问，隔了几千个 Token，能准确找回开头那个名字吗？
+  - id: tokens
+    title: 交换「猫」和「狗」的编号，模型会察觉吗？
+    status: 未执行
+    tone: open
+    experiment: token-id-swap
+    subject: 一个关于 Token 身份的思想实验
+    steps:
+      - slug: llm-37-v5-forge-gated-deltanet
+        anchor: 128-我为什么会卡在-context_vec-到-token把-out_head-误当成了查表
+        label: 从一次误解说起
+        text: “我一开始误以为 out_head 是查表。” 输入端按编号取出向量，输出端用学到的权重给词表打分。那编号本身起什么作用？
+      - slug: token-id-swap
+        label: 同步交换
+        anchor: 待验证的假设
+        text: 把两个编号连同分词、Embedding、输出头和解码映射一起调换。先把输出分数映射回原顺序，再逐项对照。
+      - slug: token-id-swap
+        label: 故意漏掉一步
+        anchor: 对照设计
+        text: 对照组只换分词和解码映射，保留模型内部参数。两种操作对最终文字的影响会一样吗？
+    boundary: 目前只有设计。模型与 Token 对还没选定，「猫」和「狗」只是举例。
+  - id: weights
+    title: 直接改权重，能教会模型算术吗？
+    status: 目标未达
+    tone: negative
+    experiment: llm-15-weight-space-arithmetic
+    subject: 算对了题，却丢了语言能力
+    steps:
+      - slug: llm-15-weight-space-arithmetic
+        label: 第一轮 · 有限范围内全对
+        anchor: 第一轮开放式重写020-内做到-100
+        text: 重写权重后，在指定模板下，操作数 0 到 20 的四则运算全部答对。代价是原有的通用语言能力被覆盖了。
+      - slug: llm-15-weight-space-arithmetic
+        label: 第二、三轮 · 加回约束
+        anchor: 三轮实验放在一起看
+        text: 把范围扩大到 100，同时要求保留原有能力。两轮分别尝试 10 个和 8 个候选方案，均未达到联合目标。
+    boundary: 如果只能改动局部权重，有没有办法让新能力和原来的语言能力共存？
+  - id: java
+    title: Loss 降了，模型就会修 Java 吗？
+    status: 阶段暂停
+    tone: partial
+    subject: 从真实缺陷退回一道语法题
+    steps:
+      - slug: llm-29-i6-capability-layers-loss-boundary
+        label: 先怀疑题目
+        text: “我到底是在验证修复能力，还是在验证模型能否遵守一种新的输出协议？”
+      - slug: llm-30-i6-3-java-basics
+        label: 缩小到 static
+        anchor: 二十七成对规则决策实验单题-50整对却是-0
+        text: 只把 minutes 换成 m.minutes。0.6B 基座和旧适配器各答对 4/8 道题，正反成对全对的却都是 0/4。
+      - slug: llm-31-i6-4b-capability-boundary
+        label: 换回未经微调的基座
+        anchor: 十三i6-阶段收官暂停本地加码保留长期修复评估线
+        text: 原始 4B 已能通过 Thermostat 微型修复的编译与行为断言，但在其他 Java 语义题上仍然会犯错。
+    boundary: 从微型例子到真实 Defects4J 补丁还有多远？这一轮先停在这里。
+  - id: qwen
+    title: 手写的 Qwen3，能对上官方实现吗？
+    status: 样例通过
+    tone: verified
+    experiment: llm-22-qwen3-compatibility
+    subject: 用同一份权重，逐个 Token 对照
+    steps:
+      - slug: llm-22-qwen3-compatibility
+        label: 先比输出分数
+        anchor: 1-真实权重前向对照
+        text: Qwen3-0.6B，CPU、FP32、eager，固定英文输入。手写 V4 与官方实现的最大 logit 差异为 4.1008e-05，首选 Token 相同。
+      - slug: llm-22-qwen3-compatibility
+        label: 再比连续生成
+        anchor: 2-连续-cache-decode
+        text: 带缓存连续解码三步，依次得到 264、8544、429。固定贪心生成的 8 个 Token 也逐个对上了。
+    boundary: 这次对齐限于给定输入、权重与运行环境。换设备或精度，还需要重新对照。
+  - id: loop
+    title: 让同一组层多算几遍，会有用吗？
+    status: 未执行
+    tone: open
+    experiment: looped-transformer-recurrent-depth
+    subject: 给中间层再一次计算机会
+    steps:
+      - slug: looped-transformer-recurrent-depth
+        label: 先固定权重
+        anchor: 最小起点零训练静态探针
+        text: 计划用 0.6B 做零训练探针。开头和结尾各走一次，中间同一组层重复执行，先不开 Cache。
+      - slug: looped-transformer-recurrent-depth
+        label: 把计算代价算进去
+        anchor: 想回答的问题
+        text: 对照只执行一次的基线。即使质量提高，也要单独记录每多走一轮花了多少时间。
+    boundary: 已做代码勘察，还没有运行结果。外部项目的分数不能当作本地复现。
+  - id: cuda
+    title: 编译加速了训练，也省显存吗？
+    status: 实测对照
+    tone: verified
+    experiment: llm-20-i2-windows-cuda
+    subject: 分开看吞吐与显存
+    steps:
+      - slug: llm-20-i2-windows-cuda
+        label: 先看吞吐
+        anchor: 十正式-cuda-对照结果
+        text: 在 RTX 4070 Ti 上，以 eager FP32 为基线，compile FP32 三轮吞吐中位数提高约 17.27%。
+      - slug: llm-20-i2-windows-cuda
+        label: 再看峰值分配
+        anchor: 3-compile当前最明显的吞吐收益
+        text: 峰值分配从 691.67 MiB 变为约 690.85 MiB。两者接近，这次没有观察到明显的显存收益。
+    boundary: 这是小模型、短序列下的观察。换成长上下文时，瓶颈会落在哪里？
+
+# 图表是笔记 38 §13.4–13.5 的固定快照，与自动更新的最新进展分开。
+# 每行依次为模型、MPS 中位数、CUDA 中位数。上限仅供从零起绘制刻度。
+figure:
+  slug: llm-38-v5-forge-mamba-selective-ssm
+  anchor: 134-mps-性能对照
+  title: Decode 更快，整次生成也更快吗？
+  setup: 4 层 FP32 · 参数量不同 · 输入 512 / 生成 16 Token · 5 次中位数
+  metrics:
+    - label: 总耗时
+      unit: ms ↓
+      ceiling: 250
+      caption: MPS 上 Selective SSM 用时最短。换到 CUDA，领先的是 MLA。
+      rows:
+        - [GQA, 74.68, 56.50]
+        - [MLA, 72.59, 54.41]
+        - [Linear, 127.61, 236.91]
+        - [Gated Delta, 149.81, 249.28]
+        - [Selective SSM, 51.79, 145.05]
+    - label: Decode
+      unit: Token/s ↑
+      ceiling: 1300
+      caption: 在两个平台上，Selective SSM 的 Decode 吞吐都是五组中最高的。
+      rows:
+        - [GQA, 245.23, 306.22]
+        - [MLA, 249.69, 319.92]
+        - [Linear, 734.90, 307.17]
+        - [Gated Delta, 890.43, 401.93]
+        - [Selective SSM, 1299.82, 593.37]
+    - label: 首 Token 延迟
+      unit: ms ↓
+      ceiling: 210
+      caption: CUDA 上，SSM 等首个 Token 用了 117.41 ms，已超过 MLA 的总耗时。
+      rows:
+        - [GQA, 8.36, 3.80]
+        - [MLA, 8.13, 3.43]
+        - [Linear, 105.40, 184.96]
+        - [Gated Delta, 131.56, 205.03]
+        - [Selective SSM, 39.11, 117.41]

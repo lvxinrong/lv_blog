@@ -1,0 +1,53 @@
+{{- /* 固定实验快照独立于自动更新的连载。保留数值，图形只作对照。 */ -}}
+{{- $fig := hugo.Data.lab.figure }}
+{{- with index .pages $fig.slug }}
+<figure class="lab-figure" aria-labelledby="figure-title">
+  <figcaption>
+    <a class="lab-ink" href="{{ .RelPermalink }}#{{ $fig.anchor }}">V5 实测 · {{ .Date.Format "2006.01.02" }} ↗</a>
+    <h2 id="figure-title">{{ $fig.title }}</h2>
+  </figcaption>
+  <div class="lab-switch" role="group" aria-label="选择对照指标">
+    {{ range $i, $m := $fig.metrics }}
+    <button type="button" aria-controls="metric-{{ $i }}" aria-pressed="{{ eq $i 0 }}">{{ $m.label }}</button>
+    {{ end }}
+  </div>
+  {{ range $i, $m := $fig.metrics }}
+  <div class="lab-metric" id="metric-{{ $i }}">
+    <strong class="metric-name">{{ $m.label }}</strong>
+    <table aria-label="{{ $m.label }}，{{ $m.unit }}">
+      <thead><tr><th>{{ $m.unit }}</th><th aria-hidden="true"></th><th>MPS</th><th>CUDA</th></tr></thead>
+      <tbody>
+      {{ range $m.rows }}
+      <tr>
+        <th scope="row">{{ index . 0 }}</th>
+        <td aria-hidden="true"><div class="lab-bars">
+          {{ range after 1 . }}<i style="width:{{ printf "%.3f" (mul 100.0 (div (float .) $m.ceiling)) }}%"></i>{{ end }}
+        </div></td>
+        <td>{{ printf "%.2f" (float (index . 1)) }}</td><td>{{ printf "%.2f" (float (index . 2)) }}</td>
+      </tr>
+      {{ end }}
+      </tbody>
+    </table>
+    <p>{{ $m.caption }}</p>
+  </div>
+  {{ end }}
+  <div class="lab-method">{{ $fig.setup }} · <a href="{{ .RelPermalink }}#{{ $fig.anchor }}">原始记录 ↗</a></div>
+</figure>
+<script>
+(function () {
+    var fig = document.querySelector('.lab-figure');
+    var keys = fig.querySelectorAll('button');
+    function show(button) {
+        keys.forEach(function (key) {
+            key.setAttribute('aria-pressed', String(key === button));
+            document.getElementById(key.getAttribute('aria-controls')).hidden = key !== button;
+        });
+    }
+    keys.forEach(function (key) {
+        key.addEventListener('click', function () { show(key); });
+    });
+    show(keys[0]);
+    fig.classList.add('ready');
+})();
+</script>
+{{- end }}

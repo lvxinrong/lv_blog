@@ -1,0 +1,67 @@
+{{- $lab := . }}
+{{- with .questions }}
+<section class="lab-questions" id="questions" aria-labelledby="questions-title">
+  <div class="lab-heading">
+    <h2 id="questions-title">我在追的问题</h2>
+    <a href="{{ "experiments/" | relLangURL }}">手搓实验室 →</a>
+  </div>
+  <div class="lab-split">
+    <nav aria-label="按问题阅读">
+      {{- range . }}
+      <a class="lab-choice" href="{{ site.Home.RelPermalink }}#q-{{ .id }}">
+        <span class="lab-status" data-tone="{{ .tone }}">{{ .status }}</span>
+        <span>{{ .title }}</span>
+      </a>
+      {{- end }}
+    </nav>
+    <div class="lab-panels" aria-live="polite">
+      {{- range . }}
+      <article class="lab-panel" id="q-{{ .id }}" aria-labelledby="subject-{{ .id }}">
+        <h3 id="subject-{{ .id }}">{{ .subject }}</h3>
+        <ol>
+          {{- range .steps }}
+          {{- $page := index $lab.pages .slug }}
+          <li>
+            <a href="{{ $page.RelPermalink }}{{ with .anchor }}#{{ . }}{{ end }}" title="{{ $page.Title }}">
+              <time title="原文发布日期" datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "01.02" }}</time>
+              {{ .label }} <span aria-hidden="true">↗</span>
+            </a>
+            <p>{{ .text }}</p>
+          </li>
+          {{- end }}
+        </ol>
+        <p class="lab-limit">{{ .boundary }}</p>
+      </article>
+      {{- end }}
+    </div>
+  </div>
+</section>
+<script>
+/* 原文链接可直接带回指定问题。无脚本时所有条目按顺序可读。 */
+(function () {
+    var box = document.getElementById('questions');
+    var links = box.querySelectorAll('.lab-choice');
+    var panels = box.querySelectorAll('.lab-panel');
+    function select() {
+        var current = Array.from(links).find(function (link) { return link.hash === location.hash; }) || links[0];
+        links.forEach(function (link) {
+            if (link === current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        });
+        panels.forEach(function (panel) { panel.hidden = '#' + panel.id !== current.hash; });
+    }
+    links.forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+            select();
+            var target = document.getElementById(link.hash.slice(1));
+            if (window.innerWidth < 1024 || target.getBoundingClientRect().top < 75 || target.getBoundingClientRect().bottom > window.innerHeight) target.scrollIntoView();
+        });
+    });
+    select();
+    window.addEventListener('hashchange', select);
+})();
+</script>
+{{- end }}

@@ -115,6 +115,7 @@
         </button>
         {{- $currentPage := . }}
         <ul id="menu" class="menu">
+            <li><a href="{{ site.Home.RelPermalink }}#questions"><span>研究问题</span></a></li>
             {{- range site.Menus.main }}
             {{- if .HasChildren }}
             {{- $groupName := .Name }}

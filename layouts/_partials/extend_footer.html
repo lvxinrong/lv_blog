@@ -45,8 +45,8 @@
             header.classList.toggle('is-menu-open', open);
             menuButton.setAttribute('aria-expanded', String(open));
             menuButton.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
-            /* 展开一级菜单时直接展示栏目，避免手机上再点一次分组。 */
-            menu.querySelectorAll('.nav-dropdown').forEach(function (item) { item.open = open; });
+            /* 先显示一级入口，避免长菜单把归档和关于挤出首屏。 */
+            menu.querySelectorAll('.nav-dropdown').forEach(function (item) { item.open = false; });
         });
         menu.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function () { if (mobile.matches) closeMenu(false); });
@@ -59,6 +59,11 @@
                 tocButton.setAttribute('aria-expanded', 'true');
                 tocButton.setAttribute('aria-label', '关闭文章目录');
                 tocPanel.querySelector('summary').focus({ preventScroll: true });
+                /* 长文展开目录时只滚动面板，让当前章节和相邻标题一起可见。 */
+                var current = tocPanel.querySelector('a.is-active');
+                if (current) {
+                    tocPanel.scrollTop += current.getBoundingClientRect().top - tocPanel.getBoundingClientRect().top - tocPanel.clientHeight / 3;
+                }
             });
             tocPanel.querySelectorAll('a').forEach(function (link) {
                 link.addEventListener('click', function () { closeToc(false); });
@@ -120,19 +125,6 @@
         };
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
-    })();
-
-    /* 无脚本时直接展示全部自述。 */
-    (function () {
-        var button = document.querySelector('.intro-more');
-        var copy = document.getElementById('intro-copy');
-        if (!button || !copy || copy.querySelectorAll('p').length < 2) return;
-        button.hidden = false;
-        button.addEventListener('click', function () {
-            var open = button.getAttribute('aria-expanded') !== 'true';
-            button.setAttribute('aria-expanded', String(open));
-            button.textContent = open ? '收起自述' : '写作初衷';
-        });
     })();
 
     /* 定位当前笔记，仅滚动左栏，不改变正文和锚点的位置。 */
@@ -275,7 +267,7 @@
         else systemTheme.addListener(follow);
     })();
 
-    /* giscus 首次加载跟随系统，之后与站点的手动切换保持同步。 */
+    /* giscus 初始配色由配置指定，加载后同步站点偏好。 */
     (function () {
         var root = document.documentElement;
         var sync = function () {

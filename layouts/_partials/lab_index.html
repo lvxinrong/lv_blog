@@ -1,0 +1,26 @@
+{{- /* 统一从已发布的原文取链接与日期。撤稿后同时撤下相应问题，避免孤立结论。 */ -}}
+{{- $pages := dict -}}
+{{- range where site.RegularPages "Section" "in" (slice "llm" "experiments" "ai" "inference-systems") -}}
+  {{- if and .Slug (not .Draft) (not .Params.placeholder) -}}
+    {{- $pages = merge $pages (dict .Slug .) -}}
+  {{- end -}}
+{{- end -}}
+{{- $questions := slice -}}
+{{- $bySlug := dict -}}
+{{- $experiments := dict -}}
+{{- range hugo.Data.lab.questions -}}
+  {{- $question := . -}}
+  {{- $ready := true -}}
+  {{- range .steps -}}
+    {{- if not (index $pages .slug) -}}{{- $ready = false -}}{{- end -}}
+  {{- end -}}
+  {{- if $ready -}}
+    {{- $questions = $questions | append . -}}
+    {{- with .experiment -}}{{- $experiments = merge $experiments (dict . $question) -}}{{- end -}}
+    {{- range uniq (collections.Apply .steps "index" "." "slug") -}}
+      {{- $links := index $bySlug . | default slice -}}
+      {{- $bySlug = merge $bySlug (dict . ($links | append $question)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "pages" $pages "questions" $questions "bySlug" $bySlug "experiments" $experiments) -}}

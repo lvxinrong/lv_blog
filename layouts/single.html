@@ -5,7 +5,7 @@
     {{ partial "breadcrumbs.html" . }}
     {{- $note := partial "note_title.html" . }}
     {{- with $note.number }}
-    <div class="note-kicker">手搓 LLM 笔记 {{ . }}{{ with $note.version }}<span>{{ . }}</span>{{ end }}</div>
+    <div class="note-kicker"><a href="{{ $.CurrentSection.RelPermalink }}">手搓 LLM 笔记 {{ . }}</a>{{ with $note.version }}<span>{{ . }}</span>{{ end }}</div>
     {{- end }}
     <h1 class="post-title entry-hint-parent">
       {{ $note.title }}
@@ -52,6 +52,17 @@
   </div>
   {{- end }}
 
+  {{- if and .Slug (in (slice "experiments" "llm") .Section) }}
+    {{- $lab := partialCached "lab_index.html" site.Home }}
+    {{- with index $lab.bySlug .Slug }}
+    <aside class="lab-return">
+      <span class="lab-ink">这篇笔记里延伸出的问题</span>
+      {{- range . }}
+      <a href="{{ site.Home.RelPermalink }}#q-{{ .id }}">{{ .title }} ↗</a>
+      {{- end }}
+    </aside>
+    {{- end }}
+  {{- end }}
   {{- partial "extend_post_content.html" . }}
 
   <footer class="post-footer">
