@@ -1,10 +1,14 @@
 {{- define "main" }}
 
-<article class="post-single">
+<article class="post-single{{ if eq .Slug "roadmap" }} roadmap-page{{ end }}">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
+    {{- $note := partial "note_title.html" . }}
+    {{- with $note.number }}
+    <div class="note-kicker">手搓 LLM 笔记 {{ . }}{{ with $note.version }}<span>{{ . }}</span>{{ end }}</div>
+    {{- end }}
     <h1 class="post-title entry-hint-parent">
-      {{ .Title }}
+      {{ $note.title }}
       {{- if .Draft }}
       <span class="entry-hint" title="Draft">
         <svg xmlns="http://www.w3.org/2000/svg" height="35" viewBox="0 -960 960 960" fill="currentColor">

@@ -16,6 +16,8 @@
   <div class="roadmap-north-star-body">
     <p class="roadmap-north-star-text">{{ . }}</p>
     {{- with $evolutionRaw }}
+    <details class="roadmap-evolution">
+    <summary>各阶段目标与交付仓库</summary>
     <ol class="roadmap-north-star-evolution" aria-label="北极星阶段演进">
       {{- range (split . "|") }}
         {{- $e := split (trim . " ") "::" }}
@@ -30,6 +32,7 @@
         {{- end }}
       {{- end }}
     </ol>
+    </details>
     {{- end }}
   </div>
 </div>

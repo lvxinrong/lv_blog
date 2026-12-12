@@ -1,7 +1,5 @@
 {{- define "main" }}
-{{- /* 首页是专栏门面：栏目本身先于全站时间线。
-     栏目顺序由 mainSections 维护；篇数充沛的栏目展开为左右分栏，
-     新开或筹备中的轻量连载自动组成双列矩阵，兼顾全局视野与首屏密度。 */ -}}
+{{- /* 栏目与主线都取已发布页面，按发布时间选主线，按修订时间排动态。 */ -}}
 {{- $sectionKeys := site.Params.mainSections }}
 {{- $sections := slice }}
 {{- range $sectionKeys }}
@@ -12,16 +10,43 @@
 
 {{- with site.Params.homeInfoParams }}
 <header class="home-intro">
+  <div class="home-profile">
   {{- with .Title }}<h1>{{ . | markdownify }}</h1>{{ end }}
   {{- with .Slogan }}
   <div class="home-slogan">
     <div class="home-slogan-line">{{ . | markdownify }}</div>
   </div>
   {{- end }}
-  {{- with .Content }}<div class="home-intro-copy">{{ . | markdownify }}</div>{{ end }}
+  {{- with .Content }}<div id="intro-copy" class="home-intro-copy">{{ . | markdownify }}</div>{{ end }}
   {{- with .Creed }}<div class="home-creed">{{ . | markdownify }}</div>{{ end }}
+  <div class="home-connect">
   <a class="home-about-link" href="{{ "about/" | relLangURL }}">更多关于我 <span aria-hidden="true">→</span></a>
   {{ partial "social_icons.html" (dict "variant" "home") }}
+  <button class="intro-more" type="button" aria-expanded="false" aria-controls="intro-copy" hidden>写作初衷</button>
+  </div>
+  </div>
+  {{- with site.GetPage "/llm" }}
+    {{- $notes := where (where .RegularPages.ByDate "Draft" false) "Params.placeholder" "ne" true }}
+    {{- with $notes }}
+    <aside class="home-feature" aria-label="主线连载">
+      {{- with index (last 1 .) 0 }}
+        {{- $note := partial "note_title.html" . }}
+        <svg class="feature-traces" aria-hidden="true" viewBox="0 0 180 90" fill="none" stroke="currentColor">
+          {{- range seq 0 12 }}
+          <path d="M 0 {{ add 12 (mul . 6) }} C 76 {{ add 12 (mul . 6) }}, 92 {{ sub 85 (mul . 8) }}, 180 {{ sub 85 (mul . 8) }}"/>
+          {{- end }}
+        </svg>
+        <div class="feature-label"><span>手搓 LLM</span>最新一篇</div>
+        <h2><a href="{{ .RelPermalink }}">{{ $note.title }}</a></h2>
+        <p>{{ with $note.number }}笔记 {{ . }} · {{ end }}{{ .Date.Format "2006.01.02" }} · {{ .ReadingTime }} 分钟</p>
+      {{- end }}
+      <div class="feature-links">
+        <a href="{{ (index . 0).RelPermalink }}">从头读起 →</a>
+        <a href="{{ "roadmap/" | relLangURL }}">实现导图 →</a>
+      </div>
+    </aside>
+    {{- end }}
+  {{- end }}
 </header>
 {{- end }}
 
@@ -37,13 +62,13 @@
       {{- range first 7 $recent }}
       <li class="home-feed-item" data-series="{{ .Section }}">
         <time class="home-feed-date" datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "01.02" }}</time>
-        <a class="home-feed-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
-        <span class="home-feed-series">{{ with site.GetPage (printf "/%s" .Section) }}{{ .Title }}{{ end }}</span>
+        {{- $note := partial "note_title.html" . }}
+        <a class="home-feed-title" href="{{ .RelPermalink }}" title="{{ .Title }}">{{ with $note.number }}<span class="note-no">{{ . }}</span>{{ end }}{{ $note.title }}</a>
+        {{ with site.GetPage (printf "/%s" .Section) }}<a class="home-feed-series" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
         <span class="home-feed-summary">{{ .Summary | plainify | chomp }}</span>
       </li>
       {{- end }}
     </ol>
-    <a class="home-feed-more" href="{{ "archives/" | relLangURL }}">全部时间线 →</a>
   </section>
   <aside class="home-side" aria-label="栏目与学习计划">
     <h2 class="home-block-title">栏目</h2>
@@ -54,11 +79,11 @@
       {{- $published := where (where $regular "Params.placeholder" "ne" true) "Draft" false }}
       {{- $labels := dict "ongoing" "连载中" "complete" "已完结" "paused" "暂缓" "planning" "筹备中" }}
       <a class="home-side-card" data-series="{{ .Section }}" href="{{ .RelPermalink }}">
-        <span class="home-side-top"><span class="home-series-dot" aria-hidden="true"></span><strong>{{ .Title }}</strong><em>{{ len $published }} 篇</em></span>
+        <span class="home-side-top"><span class="home-series-dot" aria-hidden="true"></span><strong>{{ .Title }}</strong><em>{{ if $published }}{{ len $published }} 篇{{ else if .Param "curatedNote" }}精选收录{{ else }}筹备中{{ end }}</em></span>
         <span class="home-side-meta">{{ if eq $kind "serial" }}连载{{ else }}专栏{{ end }}{{ with .Param "status" }} · {{ index $labels . | default . }}{{ end }}</span>
       </a>
     {{- end }}
-    <a class="home-side-card" data-series="llm" href="{{ "roadmap/" | relLangURL }}">
+    <a class="home-side-card home-side-roadmap" data-series="llm" href="{{ "roadmap/" | relLangURL }}">
       <span class="home-side-top"><span class="home-series-dot" aria-hidden="true"></span><strong>实现导图</strong><em>学习计划</em></span>
       <span class="home-side-meta">八阶段路线 · 进度与验收</span>
     </a>

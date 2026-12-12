@@ -990,13 +990,6 @@ details.toc a.is-active {
     font-weight: 600;
 }
 
-/* ≥1280px：不再显示右侧目录（跨笔记导航由左栏承担；移动端保留内联目录）。 */
-@media (min-width: 1280px) {
-    details.toc {
-        display: none;
-    }
-}
-
 /* --------------------------------------------------------------------------
    7. 文章尾部：系列归属 / 标签 / 上下篇 / 评论
    -------------------------------------------------------------------------- */
@@ -5217,9 +5210,7 @@ body.roadmap-matrix-mode .phase-toggle {
 }
 
 /* --------------------------------------------------------------------------
-   O. 统一阅读壳宽度：所有页型共享 --main-width（704 → ≥1280:820 → ≥1800:1020），
-      home 仪表盘保留独立 980。右目录已移除，正文单独居中。
-      ≥1800 左栏 left = 50% - 510(半宽) - 40 - 220 = 50% - 770；改宽度须同步。
+   O. 阅读版心与系列侧栏。正文在大屏保持行宽，章节导航见 desktop.css。
    -------------------------------------------------------------------------- */
 @media (min-width: 1280px) {
     :root {
@@ -5227,27 +5218,20 @@ body.roadmap-matrix-mode .phase-toggle {
     }
 }
 
-@media (min-width: 1800px) {
-    :root {
-        --main-width: 1020px;
-    }
-}
-
 .series-rail {
     display: none;
 }
 
-@media (min-width: 1800px) {
+@media (min-width: 1540px) {
     .series-rail {
-        display: block;
+        display: flex;
+        flex-direction: column;
         position: fixed;
         top: calc(var(--header-height) + 28px);
-        left: calc(50% - 770px);
-        width: 220px;
+        right: calc(50% + var(--main-width) / 2 + 48px);
+        width: 242px;
         max-height: calc(100vh - var(--header-height) - 56px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
+        overflow: hidden;
         padding: 2px 0;
         z-index: 10;
     }
@@ -5262,6 +5246,7 @@ body.roadmap-matrix-mode .phase-toggle {
     }
 
     .series-rail-badge {
+        align-self: flex-start;
         display: inline-block;
         margin-bottom: 8px;
         padding: 1px 8px;
@@ -5274,6 +5259,10 @@ body.roadmap-matrix-mode .phase-toggle {
     }
 
     .series-rail-list {
+        position: relative;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -5281,9 +5270,9 @@ body.roadmap-matrix-mode .phase-toggle {
 
     .series-rail-list a {
         display: block;
-        padding: 3px 8px;
+        padding: 6px 9px;
         border-radius: 6px;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 1.45;
         color: var(--secondary);
         text-decoration: none;

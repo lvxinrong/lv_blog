@@ -1,0 +1,14 @@
+{{- /* 仅分离标准连载编号。保留页面原始 Title 供元数据、搜索和 RSS 使用。 */ -}}
+{{- $title := .Title -}}
+{{- $number := "" -}}
+{{- $version := "" -}}
+{{- $prefix := "^手搓 LLM 笔记 ([0-9]+(-[0-9]+)?)[：:] *" -}}
+{{- if and (eq .Section "llm") (findRE $prefix $title) -}}
+  {{- $number = replaceRE (printf "%s.*" $prefix) "${1}" $title -}}
+  {{- $title = replaceRE $prefix "" $title -}}
+  {{- if hasPrefix $title "V5 Forge——" -}}
+    {{- $version = "V5 Forge" -}}
+    {{- $title = strings.TrimPrefix "V5 Forge——" $title -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "title" $title "number" $number "version" $version) -}}

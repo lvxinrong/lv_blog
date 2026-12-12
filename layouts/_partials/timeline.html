@@ -51,7 +51,7 @@
                     <span class="stage-badge" style="--stage-color: {{ $s.color }}">{{ $s.word }}{{ with .code }} · {{ . }}{{ end }}{{ if .extra }} · 番外{{ end }}</span>
                   {{- end -}}
                   <h4 class="timeline-title">
-                    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                    <a href="{{ .RelPermalink }}">{{ $note := partial "note_title.html" . }}{{ with $note.number }}<span class="note-no">{{ . }}</span>{{ end }}{{ $note.title }}</a>
                     {{- if .Draft }}<span class="timeline-draft">草稿</span>{{ end }}
                   </h4>
                 </div>

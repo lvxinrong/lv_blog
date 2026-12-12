@@ -24,7 +24,7 @@
     {{- if eq $kind "serial" }}{{- with $p.Param "status" }}
     <span class="series-status">{{ index $labels . | default . }}</span>
     {{- end }}{{- end }}
-    <span class="series-count">{{ len $published }} 篇</span>
+    <span class="series-count">{{ if and (not $published) ($p.Param "curatedNote") }}精选收录{{ else }}{{ len $published }} 篇{{ end }}</span>
   </div>
   {{- with $p.Description }}<p class="series-desc">{{ . }}</p>{{ end }}
   {{- if $latest }}{{- with $latest }}

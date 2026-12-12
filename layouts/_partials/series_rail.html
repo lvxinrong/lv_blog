@@ -1,5 +1,5 @@
-{{- /* 超宽屏（≥1800px）左侧系列栏：系列首页 + 阶段徽章 + 章节/家族跳转。
-       仅单页且属于 mainSections 时由 baseof 注入；CSS 控制仅 ≥1800 显示。
+{{- /* 宽屏左侧系列栏：系列首页 + 阶段徽章 + 章节/家族跳转。
+       仅单页且属于 mainSections 时由 baseof 注入；CSS 控制断点。
        llm 用 data/llm_stages.yaml 推阶段徽章；source 列家族子系列。 */ -}}
 {{- $sec := site.GetPage (printf "/%s" .Section) }}
 {{- with $sec }}
@@ -21,7 +21,7 @@
       {{- end }}
     {{- else }}
       {{- range .RegularPages.ByDate }}
-      <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} class="is-current" aria-current="page"{{ end }}>{{ .Title }}</a></li>
+      <li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} class="is-current" aria-current="page"{{ end }}>{{ $note := partial "note_title.html" . }}{{ with $note.number }}<span class="note-no">{{ . }}</span>{{ end }}{{ $note.title }}</a></li>
       {{- end }}
     {{- end }}
   </ol>

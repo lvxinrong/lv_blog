@@ -122,6 +122,32 @@
         window.addEventListener('scroll', onScroll, { passive: true });
     })();
 
+    /* 无脚本时直接展示全部自述。 */
+    (function () {
+        var button = document.querySelector('.intro-more');
+        var copy = document.getElementById('intro-copy');
+        if (!button || !copy || copy.querySelectorAll('p').length < 2) return;
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            var open = button.getAttribute('aria-expanded') !== 'true';
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? '收起自述' : '写作初衷';
+        });
+    })();
+
+    /* 定位当前笔记，仅滚动左栏，不改变正文和锚点的位置。 */
+    (function () {
+        var rail = document.querySelector('.series-rail-list');
+        var current = rail && rail.querySelector('[aria-current="page"]');
+        if (!current) return;
+        var wide = window.matchMedia('(min-width: 1540px)');
+        function locate() {
+            if (wide.matches) rail.scrollTop = current.offsetTop - rail.clientHeight * .4;
+        }
+        locate();
+        wide.addEventListener('change', locate);
+    })();
+
     /* 目录：≥1280px 时它被 CSS 挪到右侧栏，这时默认展开才有意义；
        窄屏回落到内联折叠块，保持原来的行为。
        只在断点切换时同步，所以用户手动折叠的状态不会被反复覆盖。
@@ -129,7 +155,12 @@
     (function () {
         var toc = document.querySelector('details.toc');
         if (!toc || !window.matchMedia) return;
-        /* 右目录已移除（≥1280 隐藏）；移动端内联目录默认收起，无需断点同步。 */
+        var desktop = window.matchMedia('(min-width: 1280px)');
+        var sidebar = !toc.closest('.roadmap-page');
+        var originalOpen = toc.open;
+        function syncLayout() {
+            if (sidebar) toc.open = desktop.matches || originalOpen;
+        }
 
         var links = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
         var items = [];
@@ -141,7 +172,12 @@
             var target = document.getElementById(id);
             if (target) items.push({ link: link, target: target, href: link.getAttribute('href') });
         });
-        if (!items.length) return;
+        if (!items.length) {
+            toc.hidden = true;
+            return;
+        }
+        syncLayout();
+        desktop.addEventListener('change', syncLayout);
 
         var mobilePanel = document.getElementById('article-toc');
         var mobileLinks = mobilePanel ? Array.prototype.slice.call(mobilePanel.querySelectorAll('a[href^="#"]')) : [];
@@ -163,8 +199,19 @@
             if (nextHref === activeHref) return;
             activeHref = nextHref;
             items.forEach(function (item) {
-                item.link.classList.toggle('is-active', item.href === activeHref);
+                var active = item.href === activeHref;
+                item.link.classList.toggle('is-active', active);
+                if (active) item.link.setAttribute('aria-current', 'location');
+                else item.link.removeAttribute('aria-current');
             });
+            if (desktop.matches && sidebar && toc.open && !toc.matches(':hover, :focus-within')) {
+                var inner = toc.querySelector('.inner');
+                var linkBox = current.link.getBoundingClientRect();
+                var bounds = inner.getBoundingClientRect();
+                if (linkBox.bottom > bounds.bottom || linkBox.top < bounds.top) {
+                    inner.scrollTop += linkBox.top - bounds.top - inner.clientHeight / 3;
+                }
+            }
             mobileLinks.forEach(function (link) {
                 link.classList.toggle('is-active', link.getAttribute('href') === activeHref);
             });
@@ -176,6 +223,10 @@
                 window.requestAnimationFrame(updateActive);
             }
         }, { passive: true });
+        window.addEventListener('resize', function () {
+            activeHref = '';
+            updateActive();
+        });
         updateActive();
     })();
 
@@ -293,6 +344,8 @@
             a.className = 'phase-rail-item' + (st === 'active' ? ' is-active' : '');
             a.href = '#' + c.id;
             a.style.setProperty('--st', 'var(' + stVar[st] + ')');
+            a.title = titleOf(c);
+            a.setAttribute('aria-label', a.title + ' ' + statOf(c));
             a.innerHTML = '<i></i><span>' + titleOf(c) + '</span><strong>' + statOf(c) + '</strong>';
             rail.appendChild(a);
         });
@@ -392,6 +445,7 @@
             a.classList.add('is-active');
         });
         root.addEventListener('click', function (e) {
+            if (e.target.closest('.phase-rail-item, .roadmap-macro-item, .roadmap-step')) setView('card');
             var step = e.target.closest('a.roadmap-step[href^="#"]');
             if (step) {
                 var t = document.getElementById(step.getAttribute('href').slice(1));

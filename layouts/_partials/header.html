@@ -29,6 +29,13 @@
                 {{- else if hasPrefix site.Params.label.iconSVG "<svg" }}
                     {{ site.Params.label.iconSVG | safeHTML }}
                 {{- end -}}
+                {{- if not (or site.Params.label.icon site.Params.label.iconSVG) }}
+                <svg class="site-mark" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+                    <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+                        <path d="m3 12 13-8 13 8-13 8z"/><path d="m3 18 13 8 13-8" opacity=".65"/>
+                    </g>
+                </svg>
+                {{- end -}}
                 {{- $label_text -}}
             </a>
             {{- end }}
