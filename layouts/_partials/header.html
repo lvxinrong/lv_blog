@@ -51,7 +51,7 @@
             </a>
             {{- end }}
 
-            {{- if and .IsPage (.Param "ShowToc") (findRE "<h[1-6]" .Content 1) }}
+            {{- if and .IsPage (ne .Slug "roadmap") (.Param "ShowToc") (findRE "<h[1-6]" .Content 1) }}
             <button class="mobile-toc-toggle" type="button" aria-label="打开文章目录" aria-expanded="false" aria-controls="article-toc">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" /></svg>
             </button>

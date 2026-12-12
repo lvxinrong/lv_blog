@@ -1,0 +1,115 @@
+{{- /* 导图的导读和导航。原始 Markdown 在下方完整输出，脚本不可用时直接阅读原文。 */ -}}
+{{- $map := hugo.Data.route -}}
+{{- $lab := partialCached "lab_index.html" site.Home -}}
+<div class="route" hidden data-cards="{{ $map.cards | jsonify }}">
+  <header class="route-hero">
+    <div>
+      <div class="route-dates"><span data-start></span><span>更新于 {{ .Lastmod.Format "2006.01.02" }}</span></div>
+      <h1>手搓<span>世界</span></h1>
+      <p>{{ .Params.subtitle }}</p>
+      <a class="route-origin" href="#purpose">起点与阶段目标 <span aria-hidden="true">↘</span></a>
+    </div>
+    {{- /* 等高线只作插图。节点横轴为阶段顺序，高度不表示完成率。 */ -}}
+    <svg viewBox="0 0 660 190" class="route-terrain" role="group" aria-label="八阶段探索路径">
+      <defs>
+        <linearGradient id="ink" x1="0" x2="1" y1="0" y2="0">
+          <stop stop-color="white" stop-opacity="0"/><stop offset=".08" stop-color="white"/>
+          <stop offset=".91" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="mountains"><rect width="660" height="190" fill="url(#ink)"/></mask>
+      </defs>
+      <g mask="url(#mountains)" fill="none" stroke="currentColor" stroke-width=".85">
+        {{- range seq 0 24 }}
+        <path opacity="{{ sub 0.48 (mul . 0.017) }}" d="M0 {{ add 120 (mul . 3) }} C95 {{ add 148 . }} 125 {{ add 48 (mul . 6) }} 215 {{ add 87 (mul . 4) }} S340 {{ add 39 (mul . 6) }} 410 {{ add 70 (mul . 4) }} S545 {{ add 0 (mul . 8) }} 660 {{ add 48 (mul . 5) }}"/>
+        <path opacity=".15" d="M0 {{ add 150 (mul . 2) }} Q80 {{ add 72 (mul . 6) }} 162 {{ add 115 (mul . 3) }} T345 {{ add 104 (mul . 4) }} T530 {{ add 92 (mul . 4) }} T690 {{ add 94 (mul . 5) }}"/>
+        {{- end }}
+      </g>
+      {{- $ys := slice 128 106 62 88 44 61 37 24 }}
+      {{- range $i, $phase := $map.phases }}
+        {{- $x := add 35 (mul 84 $i) }}
+        {{- $y := index $ys $i }}
+        {{- if $i }}
+          <line class="route-segment" data-to="{{ .id }}" x1="{{ sub $x 84 }}" y1="{{ index $ys (sub $i 1) }}" x2="{{ $x }}" y2="{{ $y }}"/>
+        {{- end }}
+      {{- end }}
+      {{- range $i, $phase := $map.phases }}
+        <a href="#{{ .id }}" aria-label="阶段 {{ add $i 1 }} · {{ .name }}" class="route-node">
+          <title>{{ .name }}</title>
+          <g transform="translate({{ add 35 (mul 84 $i) }} {{ index $ys $i }})">
+            <circle r="22" fill="transparent"/>
+            <circle class="route-ring" r="12"/>
+            <circle class="route-point" r="5"/>
+            <text text-anchor="middle" y="-17">{{ printf "%02d" (add $i 1) }}</text>
+          </g>
+        </a>
+      {{- end }}
+    </svg>
+  </header>
+  <div class="route-tools" id="route">
+    <div class="route-views">
+      <a href="#route" data-view="card">阶段卡片</a>
+      <a href="#matrix" data-view="matrix">工程矩阵</a>
+    </div>
+    <a href="#open-questions">未解问题 ↓</a>
+    <a href="#branches">支线探索 ↓</a>
+  </div>
+  <div class="route-grid">
+    <nav class="route-path" aria-label="选择探索阶段">
+      {{- range $i, $phase := $map.phases }}
+      <a href="#{{ .id }}">
+        <span class="route-no">{{ printf "%02d" (add $i 1) }}</span>
+        <span class="route-name">{{ .name }}</span>
+        <span class="route-state"></span>
+      </a>
+      {{- end }}
+    </nav>
+    <div class="route-content">
+      {{- range $i, $phase := $map.phases }}
+      <section class="route-stage" data-phase="{{ .id }}" aria-label="{{ .name }}" hidden>
+        <div class="route-stage-meta"><strong></strong><span></span></div>
+        <h2>{{ .ask }}</h2>
+        <p class="route-lead">{{ .lead }}</p>
+        {{- with .links }}
+        <div class="route-focus">
+          {{- range . }}
+          <a href="#{{ index . 0 }}"{{ if gt (len .) 3 }} data-when="{{ index . 3 }}"{{ end }}>
+            <span>{{ index . 1 }}</span><b>{{ index . 2 }}</b><i aria-hidden="true">→</i>
+          </a>
+          {{- end }}
+        </div>
+        {{- end }}
+        <div class="route-links"></div>
+        <div class="route-steps"></div>
+        <details class="route-record">
+          <summary>阶段目标、依赖与完整进度记录</summary>
+          <div class="post-content md-content"></div>
+        </details>
+      </section>
+      {{- end }}
+    </div>
+  </div>
+  <section id="matrix" aria-label="工程矩阵" hidden>
+    <header><h2>工程矩阵</h2><p>按主里程碑计数。选择编号，查看对应的验收记录与边界。</p></header>
+    <div class="route-key"><span data-state="done">已验收 / 收官</span><span data-state="next">进行中 / 下一站</span><span>规划中</span></div>
+  </section>
+  <section id="open-questions" class="route-questions">
+    <header><h2>仍然悬而未决</h2><a href="{{ site.Home.RelPermalink }}#questions">研究问题 →</a></header>
+    {{- range $rel := $map.questions }}
+      {{- range where $lab.questions "id" (index $rel 0) }}
+      <div class="route-question">
+        <span class="lab-status" data-tone="{{ .tone }}">{{ .status }}</span>
+        <a href="{{ site.Home.RelPermalink }}#q-{{ .id }}">{{ .title }} ↗</a>
+        {{- if gt (len $rel) 2 }}
+        <a href="#{{ index $rel 2 }}">{{ index $rel 1 }}</a>
+        {{- else }}
+        {{- with index $lab.pages .experiment }}<a href="{{ .RelPermalink }}">{{ index $rel 1 }} ↗</a>{{ end }}
+        {{- end }}
+      </div>
+      {{- end }}
+    {{- end }}
+  </section>
+  <details id="branches" class="route-appendix"><summary>支线探索与日常节奏</summary><div class="post-content md-content"></div></details>
+  <details id="purpose" class="route-appendix"><summary>最初的目标与历次演进</summary><div class="post-content md-content">{{ with .Params.motto }}<p>{{ . }}</p>{{ end }}</div></details>
+</div>
+{{- $js := resources.Get "js/roadmap.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>
