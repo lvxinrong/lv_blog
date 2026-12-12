@@ -1,34 +1,117 @@
-{{- define "main" }}
-
-<header class="page-header">
-  <h1>
-    {{ .Title }}
-    {{- if (.Param "ShowRssButtonInSectionTermList") }}
-    {{- $rss := (.OutputFormats.Get "rss") }}
-    {{- if (eq .Kind `page`) }}
-    {{- $rss = (.Parent.OutputFormats.Get "rss") }}
-    {{- end }}
-    {{- with $rss }}
-    <a href="{{ .RelPermalink }}" title="RSS" aria-label="RSS">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" height="23">
-        <path d="M4 11a9 9 0 0 1 9 9" />
-        <path d="M4 4a16 16 0 0 1 16 16" />
-        <circle cx="5" cy="19" r="1" />
-      </svg>
-    </a>
-    {{- end }}
-    {{- end }}
-  </h1>
-  {{- if .Description }}
-  <div class="post-description">{{ .Description }}</div>
-  {{- end }}
-</header>
-
+{{ define "main" }}
 {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- if site.Params.ShowAllPagesInArchive }}
-{{- $pages = site.RegularPages }}
+{{- if site.Params.ShowAllPagesInArchive }}{{ $pages = site.RegularPages }}{{ end }}
+{{- $pages = where (where $pages "Params.placeholder" "ne" true) "Draft" false }}
+{{- $pages = $pages.ByPublishDate.Reverse }}
+{{- $lab := partialCached "lab_index.html" site.Home }}
+{{- $stages := hugo.Data.llm_stages }}
+{{- $sections := slice }}
+{{- range site.Params.mainSections }}
+  {{- $n := len (where $pages "Section" .) }}
+  {{- if $n }}{{ with site.GetPage (printf "/%s" .) }}
+    {{- $sections = $sections | append (dict "id" .Section "name" .Title "n" $n) }}
+  {{- end }}{{ end }}
 {{- end }}
-{{- partial "timeline.html" (dict "pages" $pages "showSection" true) }}
-
-{{- end }}
+{{- $sections = sort $sections "n" "desc" }}
+<div class="shelf">
+  <header class="shelf-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ if $pages }}
+      <p>从 {{ (index (last 1 $pages) 0).PublishDate.Format "2006 年 1 月" }}起，写下了 {{ len $pages }} 篇记录。</p>
+      {{ end }}
+      {{ with .Description }}<p>{{ . }}</p>{{ end }}
+    </div>
+    <nav aria-label="其他阅读入口"><a href="{{ "columns/" | relLangURL }}">栏目总览</a><a href="{{ "tags/" | relLangURL }}">标签</a>{{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS ↗</a>{{ end }}</nav>
+  </header>
+  <div class="shelf-body">
+    <aside class="shelf-rail">
+      <div class="shelf-tools" hidden>
+        <label class="shelf-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <input type="search" placeholder="搜标题、标签、编号" aria-label="搜索归档标题、标签、编号" autocomplete="off">
+        </label>
+        <nav class="shelf-topics" aria-label="按栏目筛选">
+          <button type="button" data-pick="" aria-pressed="true">全部文章<span>{{ len $pages }}</span></button>
+          {{ range $sections }}
+            <button type="button" data-pick="{{ .id }}" data-series="{{ .id }}" aria-pressed="false">{{ .name }}<span>{{ .n }}</span></button>
+          {{ end }}
+          <select aria-label="选择栏目">
+            <option value="">全部栏目</option>
+            {{ range $sections }}<option value="{{ .id }}">{{ .name }} · {{ .n }}</option>{{ end }}
+          </select>
+        </nav>
+        <div class="shelf-switch">
+          <label><input type="checkbox">显示摘要</label><button type="button" data-reset>重置</button>
+        </div>
+        <span class="shelf-status" role="status"></span>
+      </div>
+      <noscript>按发表时间倒序排列。<a href="{{ "columns/" | relLangURL }}">按栏目阅读 →</a></noscript>
+    </aside>
+    <div class="shelf-book">
+      {{ range $pages.GroupByPublishDate "2006" }}
+        {{ $year := .Key }}
+        {{ $months := .Pages.GroupByPublishDate "2006-01" }}
+        {{ $counts := dict }}
+        {{ $peak := 1 }}
+        {{ range $months }}
+          {{ $size := len .Pages }}
+          {{ if gt $size $peak }}{{ $peak = $size }}{{ end }}
+          {{ $counts = merge $counts (dict .Key $size) }}
+        {{ end }}
+        <section class="shelf-year" id="timeline-{{ $year }}">
+          <header>
+            <h2><a href="#timeline-{{ $year }}">{{ $year }}</a></h2>
+            <span class="shelf-total">{{ len .Pages }} 篇</span>
+            <span class="shelf-hint">按发表月份跳转 ↓</span>
+          </header>
+          <nav class="shelf-months" aria-label="{{ $year }} 年各月发表篇数">
+            {{ range seq 12 }}
+              {{ $key := printf "%s-%02d" $year . }}
+              {{ $n := index $counts $key | default 0 }}
+              {{ if $n }}
+                <a href="#timeline-{{ $year }}-{{ . }}" data-month="{{ $year }}-{{ . }}" aria-label="{{ . }} 月 {{ $n }} 篇">
+                  <b style="--level: {{ div (mul 100 $n) $peak }}%"><span>{{ $n }}</span></b><time>{{ . }}月</time>
+                </a>
+              {{ else }}<span><b></b><time>{{ . }}月</time></span>{{ end }}
+            {{ end }}
+          </nav>
+          {{ range $months }}
+            {{ $date := (index .Pages 0).PublishDate }}
+            {{ $anchor := $date.Format "2006-1" }}
+            <section class="shelf-month" id="timeline-{{ $anchor }}">
+              <header><h3><a href="#timeline-{{ $anchor }}">{{ $date.Format "1 月" }}</a></h3><span>{{ len .Pages }} 篇</span></header>
+              {{ range .Pages }}
+                {{ $label := partial "note_title.html" . }}
+                {{ $topic := .Section }}
+                {{ with site.GetPage (printf "/%s" .Section) }}{{ $topic = .Title }}{{ end }}
+                {{ $stage := "" }}
+                {{ with index $stages.notes .Slug }}
+                  {{ $stage = (index $stages.stages .phase).word }}
+                  {{ with .code }}{{ $stage = printf "%s · %s" $stage . }}{{ end }}
+                  {{ if .extra }}{{ $stage = printf "%s · 番外" $stage }}{{ end }}
+                {{ end }}
+                <article data-series="{{ .Section }}" data-keywords="{{ .Title }} {{ delimit (.Params.tags | default slice) " " }} {{ $topic }} {{ $stage }}">
+                  <a href="{{ .RelPermalink }}">
+                    <time datetime="{{ .PublishDate.Format "2006-01-02" }}">{{ .PublishDate.Format "01.02" }}</time>
+                    <span class="shelf-title">{{ with $label.number }}<span class="note-no">{{ . }}</span>{{ end }}{{ with $label.version }}{{ . }} · {{ end }}{{ $label.title }}</span>
+                    <small>{{ $topic }}{{ if eq .Section "experiments" }}{{ with index $lab.experiments .Slug }}<span class="lab-status" data-tone="{{ .tone }}">{{ .status }}</span>{{ end }}{{ end }}</small>
+                    {{ if not (.Param "hideSummary") }}{{ $summary := .Summary | plainify | htmlUnescape | chomp }}
+                      <p>{{ with $stage }}<span>{{ . }}</span>{{ end }}{{ if .Param "ShowReadingTime" }}<span>{{ i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime) }}</span>{{ end }}{{ $summary }}{{ if .Truncated }}…{{ end }}</p>{{ end }}
+                  </a>
+                </article>
+              {{ end }}
+            </section>
+          {{ end }}
+        </section>
+      {{ end }}
+      <div class="shelf-empty" hidden>
+        <h2>没有匹配的笔记</h2><p>试试更短的关键词，或在所有栏目里查找。</p>
+        <button type="button" data-reset>查看全部文章 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+{{ $js := resources.Get "js/archive.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>
+{{ end }}

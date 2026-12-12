@@ -65,7 +65,7 @@ summary = "这次尝试了什么，观察到什么，哪些条件仍未验证。
 | 桌面首页主线 | `layouts/home.html` 分别取 `llm` 和 `inference-systems` 中按 `Date` 最新的非草稿、非占位文章。没有符合条件的文章就没有该行。 |
 | 桌面“最新笔记” | `mainSections` 内经首页过滤后按 `Lastmod` 倒序取 7 篇。实质修订旧文也可能出现在这里。 |
 | 手机首页 | `llm`、`ai`、`inference-systems` 各按 `Date` 取最近 3 篇，空栏目不显示。这里的三项在模板中明确列出。 |
-| 栏目页和归档 | `series_status.html` 统计非草稿、非占位文章，最近更新取 `Lastmod`。`timeline.html` 以发布时间按年月组织。`_index.md` 正文里的说明、表格、更新日志和 `curatedNote` 需人工核对。 |
+| 栏目页和归档 | `series_status.html` 统计非草稿、非占位文章，最近更新取 `Lastmod`。栏目用 `timeline.html`，全站归档用 `archives.html`，均按发表时间分组。`_index.md` 正文里的说明、表格、更新日志和 `curatedNote` 需人工核对。 |
 | 导图与首页问题 | 发布文章不会自动写验收卡、更新阶段导读、增加研究问题或替换实测图。按下面各节判断是否有对应任务。 |
 
 ## 3. 同步实现导图
@@ -181,6 +181,13 @@ questions:
 | 导图交互 | `layouts/_partials/roadmap_guide.html`、`assets/js/roadmap.js`、`assets/css/extended/route.css` |
 | 通用样式与设备差异 | `assets/css/extended/custom.css`、`desktop.css`、`mobile.css`。检查最终计算样式和选择器优先级。 |
 | 分享、订阅、搜索、评论 | `layouts/_partials/templates/opengraph.html`、`layouts/rss.xml`、`layouts/sitemap.xml`、首页 `/index.json`、`layouts/_partials/comments.html` |
+
+### 归档与关于
+
+- 这两页共用 `assets/css/extended/folio.css`。归档按发表时间倒序，默认取 `mainSections` 中已发表的非占位文章。月度篇数、栏目入口会自动更新。栏目按篇数排序，手机上的手搓 LLM、AI 随想快捷键由样式中的栏目 ID 指定。
+- `assets/js/archive.js` 在本页筛标题、编号、栏目名和标签。栏目可用 `/archives/?section=llm` 分享，关键词只留在页面。验收一次组合筛选、摘要、空结果和重置。保留旧锚点（如 `#timeline-2026-6`，月份不补零），无脚本时应能按月翻阅全部文章。
+- 自述、栏目导读和联系方式只改 `content/about.md`。`layouts/about.html` 按六个二级标题读取正文。“我和 AI”紧接“沿途的三句话”展示，链接为 `/about/#about-ai`。“我是谁”第一段以中文逗号分隔姓名与介绍。若增删章节或改标题，调整模板并检查是否退回普通正文。导读中的栏目名与栏目标题相同才会自动链接。`assets/js/about.js` 给联系方式里的微信号加复制按钮。
+- 关于页的手稿复用陈列馆缩略图。“沿途的三句话”在模板里按原文 slug 取日期和链接。改引文时先读原文核实，保留当时的说法。改完检查三处原文链接、栏目导读和手机换行。
 
 ### 手搓工坊和数字陈列馆
 

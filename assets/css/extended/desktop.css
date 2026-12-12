@@ -142,7 +142,7 @@
     .roadmap-page :is(.roadmap-console, .ms-card) { scroll-margin-top: calc(var(--header-height) + 76px); }
 
     /* Compact indexes */
-    .main:has(.terms-tags, .about-page) { --main-width: 944px; }
+    .main:has(.terms-tags) { --main-width: 944px; }
     .terms-tags { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 26px; }
     .terms-tags li { margin: 0; border-bottom: 1px solid var(--rule); }
     .terms-tags li a {
@@ -152,8 +152,6 @@
     }
     .terms-tags li a:hover { background: var(--accent-soft); transform: none; }
     .terms-tags sup { top: auto; }
-    .about-hero, .about-col-card, .about-bento-card { box-shadow: none; }
-    .about-col-card { border-left-width: 2px; }
     #searchResults li { margin: 0; padding: 15px; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
     #searchResults li:is(.focus,:hover) { background: var(--accent-soft); }
 }

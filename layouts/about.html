@@ -1,249 +1,89 @@
-{{- define "main" }}
-{{- /* 「关于」独立页定制模板：
-       原文一字不改，将五个章节重构为与全站视觉语言统一的 Bento 个人名片与专栏导览布局。 */ -}}
-<article class="about-page">
-  <!-- 1. 我是谁：Hero 个人铭牌 -->
-  <section class="about-hero" aria-labelledby="about-who">
-    <div class="about-eyebrow">
-      <span class="about-eyebrow-dot" aria-hidden="true"></span>
-      <span id="about-who">ABOUT · 我是谁</span>
-    </div>
-
-    <h1 class="about-hero-title">吕炘嵘，一个写了十一年多代码的人。</h1>
-
-    <div class="about-journey-strip" aria-hidden="true">
-      <span class="about-journey-chip">Servlet → Spring</span>
-      <span class="about-journey-arrow">→</span>
-      <span class="about-journey-chip">JDK 源码 → Go 手写 JVM</span>
-      <span class="about-journey-arrow">→</span>
-      <span class="about-journey-chip">AWS 跨国迁移</span>
-      <span class="about-journey-arrow">→</span>
-      <span class="about-journey-chip is-current">正在手搓大模型</span>
-    </div>
-
-    <p class="about-hero-lead">
-      从 Servlet 到 Spring，从 JDK 源码到用 Go 手写 JVM，从 AWS 跨国迁移到正在手搓一个大模型。我学东西的方式很笨也很单一：<strong>想学，就实现一个。</strong>
-    </p>
-
-    <div class="about-creed-box">
-      <div class="about-creed-pills" aria-hidden="true">
-        <span>01 / 好奇</span>
-        <span>02 / 毅力</span>
-        <span>03 / 自我思考</span>
+{{ define "main" }}
+{{- /* 以 about.md 自述为准，避免在模板里再维护一份个人介绍和联系方式。 */ -}}
+{{ $chapters := dict }}
+{{ range after 1 (split (printf "\n%s" .RawContent) "\n## ") }}
+  {{ $lines := split . "\n" }}
+  {{ $chapters = merge $chapters (dict (index $lines 0) (trim (delimit (after 1 $lines) "\n") " \n\r")) }}
+{{ end }}
+{{ $ids := dict "我是谁" "about-who" "我和 AI" "about-ai" "这个博客里有什么" "about-what" "为什么是博客" "about-why" "这个博客怎么来的" "about-how" "找到我" "about-contact-title" }}
+{{ $valid := eq (len $chapters) (len $ids) }}
+{{ range $key, $_ := $ids }}{{ if not (index $chapters $key) }}{{ $valid = false }}{{ end }}{{ end }}
+{{ $intro := split (index $chapters "我是谁" | default "") "\n\n" }}
+{{ $lead := split (index $intro 0) "，" }}
+{{ if or (not $valid) (lt (len $lead) 2) }}
+  <h1>{{ .Title }}</h1><div class="post-content">{{ .Content }}</div>
+{{ else }}
+  {{ $lab := partialCached "lab_index.html" site.Home }}
+  <article class="memoir">
+    <header id="about-who" class="memoir-open">
+      <div>
+        <span class="memoir-mark">关于我</span>
+        <h1>{{ index $lead 0 }}</h1>
+        <p class="memoir-deck">{{ delimit (after 1 $lead) "，" }}</p>
+        {{ range after 1 $intro }}<p>{{ $.RenderString . }}</p>{{ end }}
+        <nav><a href="#about-contact-title">找到我 ↓</a><a href="{{ "workshop/" | relLangURL }}">手搓工坊 →</a></nav>
       </div>
-      <p class="about-creed-text">
-        我相信三件事：<strong>好奇，毅力，自我思考</strong>。它们跟代码无关，跟经验无关，是我这个人本身。
-      </p>
-    </div>
-  </section>
-
-  <!-- 2. 这个博客里有什么：十个栏目色卡片（六个连载 + 四个专栏） -->
-  <section class="about-section" aria-labelledby="about-what">
-    <header class="about-section-head">
-      <h2 id="about-what">这个博客里有什么</h2>
-      <span class="about-section-sub">六个连载，四个专栏。</span>
+      {{ with index $lab.pages "llm-handwriting-gptmodel" }}
+        <figure>
+          <div class="memoir-stack" aria-hidden="true">
+            {{ range slice "mha" "ffn-layernorm" "trfblock" "gptmodel" }}
+              {{ partial "workshop_photo.html" (dict "src" (printf "/llm/llm-handwriting-%s.jpg" .) "alt" "") }}
+            {{ end }}
+          </div>
+          <figcaption><a href="{{ .RelPermalink }}"><time>{{ .Date.Format "2006.01.02" }}</time>四张 A4 纸，默写 GPTModel ↗</a></figcaption>
+        </figure>
+      {{ end }}
     </header>
-
-    <div class="about-columns-grid">
-      <a class="about-col-card" data-series="llm" href="{{ "/llm/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">连载 · 手搓 LLM</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          读《从零构建大模型》的全程笔记。一章一篇，从零实现，不复制粘贴。欢迎围观，更欢迎挑错——指出我哪里理解错了，是这个博客存在的意义之一；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="inference-systems" href="{{ "/inference-systems/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">连载 · 手搓推理系统</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          从一次 Generate，到请求调度、KV 管理、异构设备池。Squid-Serving 的设计与实现，筹备中；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="experiments" href="{{ "/experiments/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">连载 · 手搓实验室</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          独立于主线的对照实验。保留假设、基线、真实结果，也保留失败现场；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="incident-skill" href="{{ "/incident-skill/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">连载 · 生产排查 Skill 诞生记</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          从一次排查的困境出发，记录工具接入、证据约束和反复打磨的过程；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="scan-skill" href="{{ "/scan-skill/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">连载 · 系统扫描 Skill 诞生记</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          从接手陌生系统的困境出发，记录分层扫描、输出契约与多模型协作的打磨过程；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="proposals" href="{{ "/proposals/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">连载 · 立项书</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          两次立项，同一把尺子；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="ai" href="{{ "/ai/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">专栏 · AI 随想</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          我对 AI 时代的思考——程序员的价值、AI 伙伴、以及“怎么把‘我’留给 AI”；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="craft" href="{{ "/craft/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">专栏 · 工程手记</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          生产排查、系统架构、AI 工程化实践。真实战场上捡回来的东西。
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="source" href="{{ "/source/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">专栏 · 大模型源码图谱</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          按模块拆解主流模型源码、横向比较。规划中的阅读地图；
-        </p>
-      </a>
-
-      <a class="about-col-card" data-series="reading" href="{{ "/reading/" | relLangURL }}">
-        <div class="about-col-top">
-          <span class="about-col-dot" aria-hidden="true"></span>
-          <span class="about-col-tag">专栏 · 读书笔记</span>
-          <span class="about-col-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="about-col-desc">
-          一本书一篇文档，随读随记。
-        </p>
-      </a>
-    </div>
-
-    <div class="about-columns-foot">
-      <p>连载和专栏的区别很简单：<strong>连载有顺序，得从头读；专栏是抽屉，随便挑。</strong></p>
-      <a class="about-columns-link" href="{{ "/columns/" | relLangURL }}">全部栏目在这里 <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <!-- 3 & 4. 为什么是博客 + 这个博客怎么来的（双栏并排 Bento） -->
-  <div class="about-bento-pair">
-    <section class="about-bento-card" aria-labelledby="about-why">
-      <span class="about-card-kicker">WHY BLOG</span>
-      <h2 id="about-why">为什么是博客</h2>
-      <p>平台的文章会沉，账号会被封，公司会换。只有自己的域名和自己的仓库，是真正不会丢的地方。</p>
-      <blockquote class="about-motto">
-        这里的东西没有流量目标，没有更新 KPI，唯一的标准是：<strong>每篇都要有一句只有我能写的话。</strong>
-      </blockquote>
+    <section class="memoir-leaves">
+      <h2>沿途的三句话</h2>
+      {{ range slice
+        (slice "programmers-in-ai-era" "我就是喜欢写代码，我就是喜欢计算机这个行业。")
+        (slice "llm-12-kv-cache" "它不是我用来的，是我造出来的。")
+        (slice "ai-llm-in-my-eyes" "路没走歪，明天继续。") }}
+        {{ $quote := index . 1 }}
+        {{ with index $lab.pages (index . 0) }}
+          <a href="{{ .RelPermalink }}">
+            <time>{{ .Date.Format "2006.01.02" }}</time>
+            <q>{{ $quote }}</q><span>{{ .Title }} ↗</span>
+          </a>
+        {{ end }}
+      {{ end }}
     </section>
-
-    <section class="about-bento-card" aria-labelledby="about-how">
-      <span class="about-card-kicker">HOW IT WAS BUILT</span>
-      <h2 id="about-how">这个博客怎么来的</h2>
-      <p>一个下午，一个域名，一个 AI 伙伴，一套 Hugo + Cloudflare Pages。从买域名到全球可访问，不到三小时。这个时代的个人基建，就是这么便宜。</p>
-      <div class="about-stack-tags" aria-hidden="true">
-        <span>1 个下午</span>
-        <span>1 个域名</span>
-        <span>1 个 AI 伙伴</span>
-        <span>Hugo + Cloudflare Pages</span>
-        <span>&lt; 3 Hours</span>
-      </div>
+    <section class="memoir-ai" id="{{ index $ids "我和 AI" }}">
+      <h2>我和 AI</h2>
+      {{ .RenderString (dict "display" "block") (index $chapters "我和 AI") }}
     </section>
-  </div>
-
-  <!-- 5. 找到我 -->
-  <section class="about-contact" aria-labelledby="about-contact-title">
-    <header class="about-section-head">
-      <h2 id="about-contact-title">找到我</h2>
-    </header>
-
-    <div class="about-contact-grid">
-      <a class="about-contact-card" href="https://github.com/lvxinrong" target="_blank" rel="noopener noreferrer">
-        <span class="about-contact-label">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-          GitHub
-        </span>
-        <span class="about-contact-val">github.com/lvxinrong <i aria-hidden="true">↗</i></span>
-      </a>
-
-      <a class="about-contact-card" href="mailto:825883336@qq.com">
-        <span class="about-contact-label">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          邮箱
-        </span>
-        <span class="about-contact-val">825883336@qq.com <i aria-hidden="true">↗</i></span>
-      </a>
-
-      <button class="about-contact-card about-wechat-btn" type="button" data-wechat="lvxinrong888888" aria-label="点击复制微信号 lvxinrong888888">
-        <span class="about-contact-label">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-          微信
-        </span>
-        <span class="about-contact-val"><code>lvxinrong888888</code> <em class="about-copy-hint">点击复制</em></span>
-      </button>
+    <div class="memoir-essay">
+      {{ range slice "为什么是博客" "这个博客怎么来的" }}
+      <section id="{{ index $ids . }}"><h2>{{ . }}</h2>
+        {{ $.RenderString (dict "display" "block") (index $chapters .) }}
+      </section>
+      {{ end }}
     </div>
-
-    <p class="about-closing">
-      欢迎交流。如果你能指出我哪篇笔记里理解错了，我会特别高兴——那是这个博客存在的意义之一。
-    </p>
-  </section>
-</article>
-
-<script>
-  (function () {
-    var btn = document.querySelector('.about-wechat-btn');
-    if (!btn || !navigator.clipboard) return;
-    var hint = btn.querySelector('.about-copy-hint');
-    var timer = null;
-    btn.addEventListener('click', function () {
-      var text = btn.getAttribute('data-wechat');
-      navigator.clipboard.writeText(text).then(function () {
-        if (!hint) return;
-        hint.textContent = '已复制 ✓';
-        btn.classList.add('is-copied');
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          hint.textContent = '点击复制';
-          btn.classList.remove('is-copied');
-        }, 2000);
-      });
-    });
-  })();
-</script>
-{{- end }}
+    <section id="about-what" class="memoir-index">
+      <h2>这个博客里有什么</h2>
+      <nav>
+        <a href="{{ "archives/" | relLangURL }}">按日期翻笔记 →</a>
+        <a href="{{ site.Home.RelPermalink }}#questions">从研究问题读起 →</a>
+        <a href="{{ "museum/" | relLangURL }}">看手稿和截图 →</a>
+      </nav>
+      <details>
+        <summary>展开栏目导读</summary>
+        {{ $description := index $chapters "这个博客里有什么" }}
+        {{ range site.Params.mainSections }}
+          {{ with site.GetPage (printf "/%s" .) }}
+            {{ $description = replace $description (printf "· %s**" .Title) (printf "· [%s](%s)**" .Title .RelPermalink) }}
+          {{ end }}
+        {{ end }}
+        {{ $.RenderString (dict "display" "block") $description }}
+      </details>
+    </section>
+    <section class="memoir-contact" id="about-contact-title">
+      <h2>找到我</h2>
+      {{ .RenderString (dict "display" "block") (index $chapters "找到我") }}
+    </section>
+  </article>
+  {{ $js := resources.Get "js/about.js" | minify | fingerprint }}
+  <script defer src="{{ $js.RelPermalink }}"></script>
+{{ end }}
+{{ end }}
