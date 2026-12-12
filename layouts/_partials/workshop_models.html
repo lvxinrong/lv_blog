@@ -1,0 +1,32 @@
+{{- $lab := . -}}
+{{- $versions := hugo.Data.workshop.versions }}
+<section id="versions" data-choices data-default="{{ (index (last 1 $versions) 0).id }}" aria-label="模型版本演进">
+  <nav class="wk-options" aria-label="按版本读源码和笔记">
+    {{ range $versions }}
+      <a href="#{{ .id }}" data-option>{{ upper .id }} <span>{{ .name }}</span></a>
+    {{ end }}
+  </nav>
+  {{ range $versions }}
+  <article id="{{ .id }}" class="wk-model" data-pane>
+    <div>
+      <h2>{{ .heading }}</h2>
+      <p>{{ .change }}</p>
+      <p class="wk-result">{{ .result }}</p>
+      <div class="wk-actions">
+        <a href="https://github.com/lvxinrong/squid-llms/tree/main/src/squid/model/{{ .source }}">{{ .source }} 源码 ↗</a>
+        <a href="{{ "roadmap/" | relLangURL }}#{{ .proof }}">验收记录 →</a>
+      </div>
+    </div>
+    <div class="wk-blocks">
+      <strong>{{ upper .id }} · {{ .name }} <small>{{ if eq .id "v5" }}可替换模块{{ else }}关键结构{{ end }}</small></strong>
+      <div class="wk-chain" aria-label="模型主干">
+        <span>Token ID</span><i>→</i><span>Embedding</span><i>→</i><span>Block × N</span><i>→</i><span>Logits</span>
+      </div>
+      {{ range .blocks }}
+        <div><span>{{ index . 0 }}</span><div>{{ range after 1 . }}<b>{{ . }}</b>{{ end }}</div></div>
+      {{ end }}
+    </div>
+    <nav aria-label="{{ .name }} 关联笔记">{{ range $pair := .notes }}{{ with index $lab.pages (index . 0) }}<a href="{{ .RelPermalink }}">{{ index $pair 1 }} ↗</a>{{ end }}{{ end }}</nav>
+  </article>
+  {{ end }}
+</section>

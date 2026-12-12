@@ -44,7 +44,7 @@
           <div class="timeline-entries">
             {{- range .Pages }}
               {{- if eq .Kind "page" }}
-              <article class="timeline-entry" data-series="{{ .Section }}">
+              <article class="timeline-entry" data-series="{{ .Section }}"{{ with index $stageNotes .Slug }} data-phase="{{ .phase }}"{{ end }}>
                 <div class="timeline-entry-top">
                   <time class="timeline-date" datetime="{{ .PublishDate.Format "2006-01-02" }}">{{ .PublishDate.Format "01.02" }}</time>
                   {{- with index $stageNotes .Slug -}}

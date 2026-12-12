@@ -1,0 +1,92 @@
+{{- $items := where (where .RegularPages "Draft" false) "Params.placeholder" "ne" true -}}
+{{- $pages := .RegularPages }}
+{{- $lab := partialCached "lab_index.html" site.Home -}}
+<div class="wk wk-{{ .Section }}">
+  <header class="wk-head">
+    <div>
+      <a href="{{ "workshop/" | relLangURL }}" class="wk-back">← 手搓工坊</a>
+      <h1>{{ .Title }}</h1>
+    </div>
+    <nav aria-label="栏目快捷入口">
+      {{ if eq .Section "llm" }}
+        <a href="{{ "workshop/" | relLangURL }}#firsts">第一次</a>
+        <a class="wk-versions-link" href="#versions">版本演进</a>
+        <a href="#journal">全部 {{ len $items }} 篇 ↓</a>
+      {{ else if eq .Section "experiments" }}
+        <a href="#original">候选方向 ↓</a><a href="#journal">全部 {{ len $items }} 篇 ↓</a>
+      {{ else }}<a href="{{ "roadmap/" | relLangURL }}">实现导图 →</a>{{ end }}
+      {{ with .OutputFormats.Get "rss" }}<a class="wk-rss" href="{{ .RelPermalink }}">RSS</a>{{ end }}
+    </nav>
+  </header>
+
+  {{ if eq .Section "llm" }}
+    <details class="wk-evolution" open>
+      <summary>模型演进 · V1 — {{ upper (index (last 1 hugo.Data.workshop.versions) 0).id }}</summary>
+      {{ partial "workshop_models.html" $lab }}
+    </details>
+  {{ else if eq .Section "experiments" }}
+    {{ partial "workshop_records.html" (dict "items" $items "lab" $lab) }}
+  {{ else if eq .Section "inference-systems" }}
+    <section class="wk-runtime">
+      <div><span class="wk-tag">Squid-Serving　/　{{ if eq .Params.status "planning" }}筹备中{{ else }}{{ len $items }} 篇记录{{ end }}</span>
+        <h2>模型能生成了，请求怎么跑起来？</h2>
+        <p>从一条请求出发，看看谁来分配缓存、调度计算，谁把下一个 Token 送回用户。</p>
+        {{ with index $lab.pages "squid-serving-00-runtime" }}<a href="{{ .RelPermalink }}" class="wk-jump">00　模型之外，再造一个运行时 →</a>{{ end }}
+      </div>
+      {{ partial "workshop_art.html" "inference-systems" }}
+    </section>
+    <div class="wk-flow"><span>设计路径</span>请求 <b>→</b> 调度器 <b>→</b> 模型执行 <b>→</b> 流式输出</div>
+  {{ else }}
+    <h2 class="wk-motto">目标会生长，尺子不变。</h2>
+    <div class="wk-pair">
+      {{ with index $lab.pages "llm-00-proposal" }}
+      <a href="{{ .RelPermalink }}">
+        <time>01　/　{{ .Date.Format "2006.01.02" }}</time>
+        <h2>从零手搓一个 LLM</h2>
+        <blockquote>“在没有任何框架黑盒的前提下，让我的手写 LLM 输出第一个属于自己的 token。”</blockquote>
+        <p>能复述、能手算、能造。</p>
+        <span>读第一次立项书 →</span>
+      </a>
+      {{ end }}
+      {{ with site.GetPage "/proposal" }}
+      <a href="{{ .RelPermalink }}">
+        <time>02　/　{{ .Date.Format "2006.01.02" }}</time>
+        <h2>手搓世界</h2>
+        <blockquote>“用可复现、可对照、可解释的证据，说明每一代系统的能力、成本、兼容性与边界。”</blockquote>
+        <p>能造出来、能测出来、能迁移出去、能解释为什么。</p>
+        <span>读第二次立项书 →</span>
+      </a>
+      {{ end }}
+    </div>
+  {{ end }}
+
+  {{ with .Content }}
+    <details class="wk-old" id="original">
+      <summary>{{ index (dict "llm" "系列导读、原始学习路线与更新记录" "experiments" "候选实验、收录边界与写作约定" "inference-systems" "系列定位、规划范围与前置依赖" "proposals" "两次立项的背景与收录说明") $.Section }}</summary>
+      <div class="post-content md-content section-intro-content">{{ if $.Param "disableAnchoredHeadings" }}{{ . }}{{ else }}{{ partial "anchored_headings.html" . }}{{ end }}</div>
+    </details>
+  {{ end }}
+  {{ if $pages }}
+  <section id="journal" aria-label="文章时间线">
+    <div class="wk-line">
+      <h2>{{ if eq .Section "experiments" }}实验时间线{{ else }}全部笔记{{ end }}</h2>
+      {{ if eq .Section "llm" }}
+        {{ with index $items.ByDate 0 }}<a href="{{ .RelPermalink }}">从头读 →</a>{{ end }}
+        {{ with index $items.ByDate.Reverse 0 }}<a href="{{ .RelPermalink }}">读最新 →</a>{{ end }}
+      {{ end }}
+    </div>
+    {{ if eq .Section "llm" }}
+    <nav class="wk-filters" aria-label="按阶段筛选笔记" hidden>
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      {{ range $id, $stage := hugo.Data.llm_stages.stages }}
+        <button type="button" data-filter="{{ $id }}" aria-pressed="false">{{ .word }}</button>
+      {{ end }}
+      <span role="status"></span>
+    </nav>
+    {{ end }}
+    {{ partial "timeline.html" (dict "pages" $pages "showSection" false) }}
+  </section>
+  {{ end }}
+</div>
+{{ $js := resources.Get "js/workshop.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>

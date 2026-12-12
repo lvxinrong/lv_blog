@@ -2,6 +2,16 @@ baseURL: https://blog.lvxinrong.com/
 title: 吕炘嵘的博客
 theme: PaperMod
 
+# 保留原文的静态图片地址，同时让 Hugo 为陈列馆生成轻量预览图。
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: static/llm
+      target: assets/exhibits/llm
+    - source: static/images
+      target: assets/exhibits/images
+
 # 站点语言。原来写的 `locale: zh-CN` 不是 Hugo 的配置键，等于没生效，
 # 所以中文站点渲染出了 "September 23, 2026" / "1 min" 这类英文。
 defaultContentLanguage: zh-CN
@@ -206,13 +216,20 @@ menu:
     - name: 手搓工坊
       identifier: handcraft
       weight: 2
+    - name: 工坊总览
+      parent: handcraft
+      pageRef: /workshop
+      weight: -1
+      params:
+        kind: 总览
+        description: 四个入口，五段第一次动手的记录
     - name: 手搓 LLM
       parent: handcraft
       pageRef: /llm
       weight: 1
       params:
         kind: 连载
-        description: 读《从零构建大模型》，一章一篇从零实现，不复制粘贴
+        description: 从第一个 Token 到 V5 Forge，沿版本回看模型怎样演进
     - name: 手搓推理系统
       parent: handcraft
       pageRef: /inference-systems
@@ -227,6 +244,13 @@ menu:
       params:
         kind: 连载
         description: 独立对照实验：权重、性能与设备；保留假设、基线、真实结果与失败现场
+    - name: 数字陈列馆
+      parent: handcraft
+      pageRef: /museum
+      weight: 5
+      params:
+        kind: 图录
+        description: 从 A4 手稿到多会话界面，回看原始记录
     - name: 立项书
       parent: handcraft
       pageRef: /proposals

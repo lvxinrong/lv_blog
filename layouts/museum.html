@@ -1,0 +1,51 @@
+{{ define "main" }}
+{{ $lab := partialCached "lab_index.html" site.Home }}
+{{ $shelves := slice }}
+{{ $total := 0 }}
+{{ range hugo.Data.museum }}
+  {{ $items := slice }}
+  {{ range .items }}
+    {{ if index $lab.pages (index . 0) }}{{ $items = $items | append (dict "row" .) }}{{ end }}
+  {{ end }}
+  {{ if $items }}
+    {{ $shelves = $shelves | append (dict "info" . "items" $items) }}
+    {{ $total = add $total (len $items) }}
+  {{ end }}
+{{ end }}
+<div class="wk wk-museum">
+  <header class="wk-head">
+    <div><a class="wk-back" href="{{ "workshop/" | relLangURL }}#firsts">← 手搓工坊 · 第一次</a>
+      <h1>LLM <span>数字陈列馆</span></h1><p>从纸上写下的形状，到屏幕里说出的第一句话。</p></div>
+    <nav aria-label="展柜">{{ range $shelves }}<a href="#{{ .info.id }}">{{ .info.name }} ↓</a>{{ end }}</nav>
+  </header>
+  {{ $n := 0 }}
+  {{ range $shelves }}
+    <section id="{{ .info.id }}">
+      <div class="wk-line"><h2>{{ .info.name }}</h2><span>{{ .info.intro }}</span></div>
+      <div class="wk-shelf">
+        {{ range .items }}{{ with .row }}
+          {{ $n = add $n 1 }}
+          {{ $page := index $lab.pages (index . 0) }}
+          <figure>
+            <a class="wk-print" href="{{ index . 1 }}" aria-label="放大查看，{{ index . 2 }}">
+              {{ partial "workshop_photo.html" (dict "src" (index . 1) "alt" (index . 2)) }}
+            </a>
+            <figcaption>
+              <div><time title="原文发布日期">{{ printf "%02d" $n }} / {{ $total }}　·　{{ $page.Date.Format "2006.01.02" }}</time><a href="{{ $page.RelPermalink }}">原文 ↗</a></div>
+              <h3>{{ index . 2 }}</h3><p>{{ index . 3 }}</p>
+            </figcaption>
+          </figure>
+        {{ end }}{{ end }}
+      </div>
+    </section>
+  {{ end }}
+  <dialog aria-labelledby="wk-title" aria-describedby="wk-description" class="wk-viewer">
+    <header><h2 id="wk-title" aria-live="polite"></h2><button type="button" data-close>关闭 ×</button></header>
+    <a class="wk-full" aria-label="打开原图"><img alt=""></a>
+    <p class="wk-caption" id="wk-description"></p>
+    <footer><button type="button" data-prev>← 上一张</button><a data-original>原图 ↗</a><a data-note>原文 ↗</a><button type="button" data-next>下一张 →</button></footer>
+  </dialog>
+</div>
+{{ $script := resources.Get "js/museum.js" | minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}"></script>
+{{ end }}

@@ -1,0 +1,138 @@
+# 版本是源码快照的导读，阶段由 llm_stages.yaml 单独管理。notes 可跨栏目。
+versions:
+  - id: v1
+    name: GPT
+    source: v1_gpt
+    heading: 怎样让它说出下一个词？
+    change: 把词嵌入和绝对位置相加，接上因果注意力、前馈层和输出头，再把生成的 Token 送回模型。
+    result: 355M 模型接通了浏览器。第一轮答对了 Paris，换个问题却还在重复它。
+    blocks:
+      - [输入, Token + 位置嵌入]
+      - [解码块, LayerNorm · MHA, LayerNorm · GELU FFN]
+      - [输出, LayerNorm → LM Head]
+    notes:
+      - [llm-04-gpt-architecture, 04 拼装 GPT]
+      - [llm-12-kv-cache, 12 KV Cache]
+      - [llm-16-chat-web-ui, 16 对话界面]
+    proof: m6
+  - id: v2
+    name: RoPE
+    source: v2_rope
+    heading: 如果拿掉位置表，顺序藏在哪里？
+    change: 保留原来的主干，把位置信息移进注意力。只旋转新产生的 Q 和 K，复用缓存时不再旋转旧 K。
+    result: 两层小模型的完整前向与逐 Token 前向最大误差约 2.38e-7。这个对照还无法判断哪种位置表示学得更好。
+    blocks:
+      - [输入, Token 嵌入]
+      - [多头注意力, Q · K → RoPE, V 不旋转]
+      - [缓存, 旋转后的 K, 原始 V]
+    notes:
+      - [llm-14-eval-resume, 14 RoPE 与缓存对齐]
+    proof: i0
+  - id: v3
+    name: Modern
+    source: v3_modern
+    heading: 自己写的模型，能装上别人的权重吗？
+    change: 将归一化换成 RMSNorm，用 SwiGLU 做前馈，让多组查询共享 K 和 V。再逐项对照 Qwen2.5 的权重和对话模板。
+    result: 给定 124 个 Token 的多轮输入，在官方 eager 路径下全量 logits 对齐。任意输入下的多轮回忆仍需单独验证。
+    blocks:
+      - [注意力, GQA + RoPE]
+      - [前馈, SwiGLU]
+      - [归一化, RMSNorm]
+    notes:
+      - [llm-17-model-v3-qwen, 17 承接 Qwen2.5]
+      - [llm-21-i3-inference-baseline, 21 推理基线]
+    proof: i0
+  - id: v4
+    name: Qwen3
+    source: v4_qwen3
+    heading: 输出看起来对，内部计算也对吗？
+    change: 从 Qwen3 的配置和权重键出发，显式指定每个头的维度，在旋转前分别归一化 Q 与 K。保留这一版作为稠密基线。
+    result: Qwen3-0.6B 在 CPU、FP32 和指定输入下，手写版与官方版贪心生成的 8 个 Token 逐个相同。
+    blocks:
+      - [投影, 独立 head_dim]
+      - [每个头, Q → RMSNorm, K → RMSNorm]
+      - [位置, RoPE → Attention]
+    notes:
+      - [llm-22-qwen3-compatibility, 22 Qwen3 兼容性实验]
+    proof: i3-model-v4
+  - id: v5
+    name: Forge
+    source: v5_forge
+    heading: 同一个 Transformer，哪些部分可以换掉？
+    change: 把历史如何保存、哪些参数参与计算、一次预测几个 Token 拆开，逐项替换，和保留下来的基线对照。
+    result: 这轮四层小模型对照中，最小 Selective SSM 在 MPS 和 CUDA 上的 Decode 吞吐都最高。算上首个 Token 的等待时间，CUDA 上总耗时仍由 GQA 或 MLA 领先。
+    blocks:
+      - [历史表示 · 五选一, GQA, MLA, Linear, Gated Delta, Selective SSM]
+      - [前馈 · 二选一, Dense, Mini MoE]
+      - [辅助预测 · 可选, MTP]
+    notes:
+      - [llm-33-v5-forge-mini-moe, 33 MoE]
+      - [llm-34-v5-forge-mla, 34 MLA]
+      - [llm-35-v5-forge-mtp, 35 MTP]
+      - [llm-36-v5-forge-linear-attention, 36 Linear]
+      - [llm-37-v5-forge-gated-deltanet, 37 DeltaNet]
+      - [llm-38-v5-forge-mamba-selective-ssm, 38 SSM]
+    proof: s1
+
+# 日期和原文 URL 来自对应文章，图片是原稿，最后一项取原表中的两列。
+firsts:
+  - slug: llm-05-pretrain-generate
+    name: 跑完训练
+    title: 第一次训练，模型在背课文
+    text: 《The Verdict》只有 5,145 个 Token。训练跑了十轮，训练损失降到 0.391，验证损失却在第二轮触底后回升到了 6.452。
+    img: /llm/llm-05-a4-calc-loss-batch.jpg
+    caption: A4 手稿 · 一批数据的损失怎么算
+  - slug: llm-12-kv-cache
+    name: 听它说话
+    title: “它不是我用来的，是我造出来的。”
+    text: 一口气生成 512 个 Token，屏幕上出现了一段连贯的英文。那次，朴素版用了 36.10 秒，打开 KV Cache 后用了 10.00 秒。
+    img: /llm/llm-12-kv-cache-run.png
+    caption: PyCharm · 当天的生成日志
+  - slug: llm-16-chat-web-ui
+    name: 接上网页
+    title: 第一轮答对了，下一轮还是 Paris
+    text: 问法国的首都，355M 模型答 Paris。再输入 What、你好啊，它还在答 Paris。换一个全新的会话重试，问题依然能复现。
+    img: /llm/llm-16-web-chat.png
+    caption: 浏览器 · 355M 模型的第一轮回答
+  - slug: llm-17-model-v3-qwen
+    name: 接入权重
+    title: 换上 Qwen2.5 的权重，逐项核对分数
+    text: 手写的 V3 接上真实权重和对话模板，能在浏览器里多轮问答了。接下来还要把相同输入送给官方实现，比较整个词表的输出。
+    img: /llm/llm-17-workbench-chat.png
+    caption: lvchat · 多轮对话与代码解释
+  - slug: llm-38-v5-forge-mamba-selective-ssm
+    name: 换台设备
+    title: 换一台设备，最快的模型变了
+    text: 输入 512 个 Token，再生成 16 个。MPS 上总耗时最短的是 Selective SSM，CUDA 上则是 MLA。只看 Decode 吞吐会错过这次反转。
+    caption: 笔记 38 · 五次总耗时的中位数
+    rows:
+      - [MLA, 72.59, 54.41]
+      - [Selective SSM, 51.79, 145.05]
+
+# 执行进度与研究结论分开。状态、观测和问题链接复用 lab.yaml。
+experiments:
+  llm-15-weight-space-arithmetic:
+    run: done
+    name: 权重空间算术
+    design: 让 AI 直接改写权重，分别检查算术正确率与通用语言能力。
+    observation: 小范围内全对，原有语言能力却被覆盖了。
+  llm-20-i2-windows-cuda:
+    run: done
+    name: Windows CUDA 对照
+    design: 在同一块 RTX 4070 Ti 上对照 eager 与 compile，分别看训练吞吐和峰值分配。
+    observation: FP32 吞吐中位数提高约 17.27%，显存峰值接近。
+  llm-22-qwen3-compatibility:
+    run: done
+    name: Qwen3 兼容性
+    design: 给官方实现与手写 V4 加载同一份权重，固定输入，比较分数与连续生成。
+    observation: 指定条件下，贪心生成的 8 个 Token 逐个对齐。
+  token-id-swap:
+    run: design
+    name: Token ID 互换
+    design: 同步交换编号与对应参数，再故意漏掉一处映射作为对照。
+    observation: 等待选择模型与 Token 对。
+  looped-transformer-recurrent-depth:
+    run: design
+    name: Loop Transformer
+    design: 固定权重，让中间层多算几遍，同时记录质量变化与额外计算成本。
+    observation: 已做代码勘察，零训练探针尚未运行。

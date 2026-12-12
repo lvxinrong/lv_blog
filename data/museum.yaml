@@ -1,0 +1,29 @@
+# 按展柜分组。每件依次为来源文章 slug、原图路径、标题、注记。日期跟随原文。
+- id: paper
+  name: A4 手稿
+  intro: 一行一行写下来，看看哪里还得翻书。
+  items:
+    - [llm-05-pretrain-generate, /llm/llm-05-a4-calc-loss-batch.jpg, 一批数据的损失, 输入是两维的编号，输出才多出词表那一维。手稿上留下了一次写错的形状。]
+    - [llm-05-pretrain-generate, /llm/llm-05-a4-generate.jpg, 从输入到下一个 Token, 把 generate 拆成一行行计算，在旁边标出形状。]
+    - [llm-handwriting-gptmodel, /llm/llm-handwriting-mha.jpg, 默写 01 · 多头注意力, 从 QKV 投影到合并多头，沿每次变形核对维度。]
+    - [llm-handwriting-gptmodel, /llm/llm-handwriting-ffn-layernorm.jpg, 默写 02 · FFN 与 LayerNorm, 前馈层凭记忆写完了。LayerNorm 的统计细节还要对着书抄。]
+    - [llm-handwriting-gptmodel, /llm/llm-handwriting-trfblock.jpg, 默写 03 · TransformerBlock, 把两段残差和归一化的先后顺序重新画出来。]
+    - [llm-handwriting-gptmodel, /llm/llm-handwriting-gptmodel.jpg, 默写 04 · GPTModel, 最后一张纸把嵌入、堆叠的 Block 和输出头接成一个模型。]
+- id: screen
+  name: 运行现场
+  intro: 模型从终端走进浏览器，每张截图都留着当时的能力边界。
+  items:
+    - [llm-12-kv-cache, /llm/llm-12-kv-cache-run.png, 终端里的一段英文, 生成 512 个 Token，记录里留下了 36.10 秒和 10.00 秒两次用时。]
+    - [llm-16-chat-web-ui, /llm/llm-16-web-chat.png, 第一次在网页上回答 Paris, 第一轮答对了法国首都。再换问题时，模型却开始重复上一轮的答案。]
+    - [llm-17-model-v3-qwen, /llm/llm-17-workbench-welcome.png, lvchat · 实验台首屏, 接入 Qwen2.5 后，页面列出了本地模型和单会话信息。]
+    - [llm-17-model-v3-qwen, /llm/llm-17-workbench-chat.png, lvchat · 多轮对话, 浏览器里保留了模型解释 Python 代码的过程。]
+    - [llm-21-i3-inference-baseline, /images/i3-sse-multi-session.png, 两个会话，分别记住各自的对话, 切换会话，观察历史与流式输出。这次验收仍是单线程处理请求。]
+- id: figures
+  name: 图解与对照
+  intro: 把难以看清的差异，放到同一张图里。
+  items:
+    - [llm-07-2-switch-base, /llm/llm-07-2-score-comparison-v2.png, 同一批回答，两把评分尺, 七组结果同时展示字面匹配和语义评分。]
+    - [llm-09-diy-llm-tokenizer, /llm/llm-09-tokenizer-loop.png, 分词器在什么位置？, 文本变成编号，模型给出下一个编号，解码后再接回输入。]
+    - [llm-09-diy-llm-tokenizer, /llm/llm-09-token-count-attention.png, 同样一段话，切成多少个 Token？, 对照序列长度、注意力计算量和上下文占用。]
+    - [llm-09-diy-llm-tokenizer, /llm/llm-09-tokenizer-types.png, 四种分词方法, 从切分粒度、词表大小和序列长度看取舍。]
+    - [llm-11-pytorch-resource-accounting, /llm/llm-11-structured-sparsity.png, 结构化稀疏, 从一张示意图观察稠密矩阵中哪些位置被保留。]

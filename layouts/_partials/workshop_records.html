@@ -1,0 +1,39 @@
+{{- $lab := .lab }}
+{{- $records := hugo.Data.workshop.experiments }}
+<p class="wk-record-intro">把猜想写下来，给它一个对照组。结果不如预期，也留在这里。</p>
+{{ range $group := slice "done" "design" "other" }}
+  {{ $pages := slice }}
+  {{ range $.items.ByDate.Reverse }}
+    {{ $record := index $records .Slug }}
+    {{ if eq ($record.run | default "other") $group }}{{ $pages = $pages | append . }}{{ end }}
+  {{ end }}
+  {{ with $pages }}
+  <section class="wk-log">
+    <h2>{{ index (dict "done" "已执行" "design" "设计中 · 未执行" "other" "其他记录") $group }}<span>{{ len . }}</span></h2>
+    {{ range . }}
+      {{ $item := index $records .Slug }}
+      {{ $question := index $lab.experiments .Slug }}
+      <details>
+        <summary>
+          <time>{{ .Date.Format "2006.01.02" }}</time>
+          <strong>{{ $item.name | default .Title }}</strong>
+          {{ with $question }}<span class="lab-status" data-tone="{{ .tone }}">{{ .status }}</span>{{ else }}<span></span>{{ end }}
+          <span>{{ $item.observation | default (.Summary | plainify) }}</span>
+        </summary>
+        <div>
+          {{ with $question }}<h3>{{ .title }}</h3>{{ end }}
+          {{ with $item.design }}<p>{{ . }}</p>{{ end }}
+          {{ with $question }}
+            {{ if eq $group "done" }}{{ range .steps }}<p>{{ .text }}</p>{{ end }}{{ end }}
+            <p class="wk-result">{{ .boundary }}</p>
+          {{ end }}
+          <div class="wk-actions">
+            <a href="{{ .RelPermalink }}">{{ if eq $group "design" }}阅读设计{{ else }}查看原始记录{{ end }} →</a>
+            {{ with $question }}<a href="{{ site.Home.RelPermalink }}#q-{{ .id }}">回到研究问题 ↗</a>{{ end }}
+          </div>
+        </div>
+      </details>
+    {{ end }}
+  </section>
+  {{ end }}
+{{ end }}

@@ -1,0 +1,60 @@
+{{- /* 工坊扉页的四张线稿，均为示意图。实验数据另用带单位的表格。 */ -}}
+<svg class="wk-art" viewBox="0 0 230 200" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="wash-{{ . }}" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <g opacity=".25" stroke-width=".8">
+    {{ range seq 0 6 }}<path d="M{{ add 21 (mul . 31) }} 12v176"/>{{ end }}
+    {{ range seq 0 5 }}<path d="M12 {{ add 22 (mul . 31) }}h205"/>{{ end }}
+  </g>
+  {{ if eq . "llm" }}
+    <path d="M40 61v75m75-110v149m75-114v75" stroke-dasharray="3 4" opacity=".8"/>
+    {{ range slice 137 112 87 62 }}
+      <g transform="translate(115 {{ . }})">
+        <path d="M-75 0 0-35 75 0v5L0 40l-75-35z" fill="var(--wk-bg)" stroke-width="1.4"/>
+        <path d="M-75 0 0-35 75 0 0 35z" fill="url(#wash-llm)"/>
+        <g opacity=".65" stroke-width=".7">{{ range seq 1 9 }}
+          <path d="M{{ mul . 7.5 }} {{ sub (mul . 3.5) 35 }}l-75 35 M{{ mul . -7.5 }} {{ sub (mul . 3.5) 35 }}l75 35"/>
+        {{ end }}</g>
+        <path d="M0 35v5" />
+      </g>
+    {{ end }}
+    <path fill="currentColor" d="M115 48l30 14-30 14-30-14zM55 62l8-4 8 4-8 4zM145 56l8-4 8 4-8 4z"/>
+  {{ else if eq . "inference-systems" }}
+    {{ range seq 0 4 }}
+      <g transform="translate(0 {{ add 38 (mul . 31) }})">
+        {{ range seq 0 (add 1 (mod . 3)) }}<rect x="{{ add 18 (mul . 12) }}" y="-4" width="8" height="8" rx="1.5" fill="currentColor" opacity="{{ add .38 (mul . .18) }}"/>{{ end }}
+        <path d="M70 0H122" opacity=".8"/>
+      </g>
+    {{ end }}
+    <g stroke-width="1.6">
+      <path d="M70 38h8q16 0 16 16v30q0 16 16 16h78m-118-31h15q15 0 15 15t16 16M70 162h8q16 0 16-16v-30q0-16 16-16m-40 31h15q15 0 15-15t16-16"/>
+      <rect x="120" y="24" width="44" height="152" rx="7" fill="var(--wk-bg)"/>
+      <rect x="120" y="24" width="44" height="152" rx="7" fill="url(#wash-inference-systems)"/>
+      {{ range seq 0 4 }}<rect x="129" y="{{ add 32 (mul . 28) }}" width="26" height="23" rx="3" fill="currentColor" fill-opacity="{{ add .08 (mul . .08) }}"/>{{ end }}
+      <path d="M164 100h40l-6-6m6 6-6 6"/>
+    </g>
+  {{ else if eq . "experiments" }}
+    <g transform="translate(0 8)">
+      <path d="M18 26v125h198" opacity=".8"/>
+      <path d="M18 140 C60 140 56 108 85 108 S113 83 139 89 S168 42 209 35V151H18Z" stroke="none" fill="url(#wash-experiments)"/>
+      <path d="M18 140 C60 140 56 108 85 108 S113 83 139 89 S168 42 209 35" stroke-width="2.3"/>
+      <path d="M18 68 C65 69 50 115 85 90 S123 56 139 65 S176 133 209 108" stroke-dasharray="4 4" stroke-width="1.6"/>
+      <path d="M139 26v125" opacity=".8"/>
+      <g fill="currentColor"><circle cx="85" cy="108" r="3"/><circle cx="139" cy="89" r="4"/><circle cx="209" cy="35" r="4"/></g>
+      <circle cx="139" cy="65" r="4" fill="var(--wk-bg)" stroke-width="2"/>
+    </g>
+  {{ else }}
+    {{ range slice -12 8 }}
+    <g transform="translate({{ if lt . 0 }}94{{ else }}137{{ end }} 99) rotate({{ . }})">
+      <rect x="-49" y="-67" width="98" height="134" rx="3" fill="var(--wk-bg)"/>
+      <rect x="-49" y="-67" width="98" height="134" rx="3" fill="url(#wash-proposals)"/>
+      <path d="M-34-43h45" stroke-width="4"/>
+      {{ range seq 0 5 }}<path d="M-34 {{ sub (mul . 9) 24 }}h{{ if eq . 5 }}43{{ else }}68{{ end }}" opacity=".8"/>{{ end }}
+      <path d="M-34 49h21m14-2q17-20 8-3t19-2l6 2" stroke-width="1.6"/>
+    </g>
+    {{ end }}
+  {{ end }}
+</svg>

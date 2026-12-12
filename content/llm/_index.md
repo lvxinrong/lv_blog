@@ -1,6 +1,6 @@
 +++
 title = "手搓 LLM"
-description = "读《从零构建大模型》，把每一层都拆开看"
+description = "从第一个 Token 到 V5 Forge，记录模型结构、训练、生成与验收。"
 
 # columnKind 决定这个栏目在站内怎么被对待，两种取值的差别贯穿首页、列表页和导航：
 #   serial 连载 —— 有顺序，读者会从 00 一路追下去

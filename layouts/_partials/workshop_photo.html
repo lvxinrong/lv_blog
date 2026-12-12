@@ -1,0 +1,6 @@
+{{- $img := resources.Get (printf "exhibits%s" .src) -}}
+{{- if not $img }}{{ errorf "请核对陈列馆图片路径 %s" .src }}
+{{- else -}}
+  {{- $thumb := $img.Fit "860x680 webp q82" -}}
+  <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+{{- end -}}

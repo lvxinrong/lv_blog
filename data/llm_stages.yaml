@@ -76,3 +76,15 @@ notes:
   llm-27-i5-judge-calibration-regression: { phase: "2", code: I5 }
   llm-15-weight-space-arithmetic: { phase: extra }
   llm-extra-deepseek-v41-flash-text-config: { phase: extra }
+  llm-28-i6-java-defect-repair: { phase: "2", code: I6 }
+  llm-29-i6-capability-layers-loss-boundary: { phase: "2", code: I6 }
+  llm-30-i6-3-java-basics: { phase: "2", code: I6 }
+  llm-06b-java-three-day-repair-retro: { phase: "2", code: I6 }
+  llm-31-i6-4b-capability-boundary: { phase: "2", code: I6 }
+  llm-32-s0-performance-baseline: { phase: "3", code: S0 }
+  llm-33-v5-forge-mini-moe: { phase: "3", code: S1-A }
+  llm-34-v5-forge-mla: { phase: "3", code: S1-B }
+  llm-35-v5-forge-mtp: { phase: "3", code: S1-C }
+  llm-36-v5-forge-linear-attention: { phase: "3", code: S1-D }
+  llm-37-v5-forge-gated-deltanet: { phase: "3", code: S1-D }
+  llm-38-v5-forge-mamba-selective-ssm: { phase: "3", code: S1-E }

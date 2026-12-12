@@ -187,6 +187,8 @@
   },
   "active": "e8c389ff9c19d6ca",
   "lastOpenFiles": [
+    "museum.md",
+    "workshop.md",
     "reading/图解大模型.md",
     "reading/Transformer 技术纵深.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/GPT-6.3 Astra High.md",
@@ -221,8 +223,6 @@
     "source/qwen/_index.md",
     "search.md",
     "roadmap.md",
-    "proposal.md",
-    "columns.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",

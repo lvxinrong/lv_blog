@@ -111,7 +111,7 @@ summary = "这次尝试了什么，观察到什么，哪些条件仍未验证。
 
 1. 先读 `content/experiments/token-id-swap.md` 里的同步交换和故意漏一步两组设计。确认作者实际做了哪一组，模型、Token 对、输出映射、比较指标和容差是否有记录。示例里的“猫”和“狗”不能充当真实输入。
 2. 在原文按日期追加。保留第一次的假设，更新摘要、开头的当前状态和 `lastmod`。若只有同步交换那一组，明确写“反向对照尚未执行”，不能提前宣称已经证实了 Token 的本质。
-3. 打开 `content/experiments/_index.md`，检查 `curatedNote`、候选标题、`lab_board note`、该项的 `tag` 与正文、下方“收录边界”里的篇数和名单。交接时是 5 篇文章，其中 3 篇已做、2 篇设计，另有仅列在候选板的设想。以后按真实记录重数。原文追加不会凭空增加文章篇数。
+3. 同步第 7 节工坊中的实验条目，再打开 `content/experiments/_index.md`，检查 `curatedNote`、候选标题、`lab_board note`、该项的 `tag` 与正文、下方“收录边界”里的篇数和名单。交接时是 5 篇文章，其中 3 篇已做、2 篇设计，另有仅列在候选板的设想。以后按真实记录重数。原文追加不会凭空增加文章篇数。
 4. 对照 `data/lab.yaml` 中 `id: tokens`，按证据更新 `status / tone / steps / boundary`。再看 `data/route.yaml` 的 `questions` 与导图支线文字。研究问题仍开放就保留，解决后可撤出“仍然悬而未决”，原文和旧问题 ID 留下。
 5. 验收路径为 `/experiments/` → `/experiments/token-id-swap/` → `/#q-tokens` → 原文指定小节。未获实验执行委托时，仅同步已有材料。
 
@@ -181,6 +181,16 @@ questions:
 | 导图交互 | `layouts/_partials/roadmap_guide.html`、`assets/js/roadmap.js`、`assets/css/extended/route.css` |
 | 通用样式与设备差异 | `assets/css/extended/custom.css`、`desktop.css`、`mobile.css`。检查最终计算样式和选择器优先级。 |
 | 分享、订阅、搜索、评论 | `layouts/_partials/templates/opengraph.html`、`layouts/rss.xml`、`layouts/sitemap.xml`、首页 `/index.json`、`layouts/_partials/comments.html` |
+
+### 手搓工坊和数字陈列馆
+
+- `/workshop/` 展示四个栏目和“第一次”。`layouts/workshop.html` 渲染工坊。`layouts/list.html` 只把四个栏目入口交给 `layouts/_partials/workshop_section.html`，旧栏目说明保留在折叠区。新增或改名时检查 `hugo.yaml` 菜单与 `layouts/home.html` 的直达链接。
+- 版本导读在 `data/workshop.yaml` 的 `versions`。按演进顺序排列，默认展示末项。保留旧 ID，例如 `/llm/#v2`。核对 `source` 对应仓库目录、`notes` 对应文章 slug、`proof` 对应原始里程碑。切换版本只改变导读和精选链接，时间线按 `data/llm_stages.yaml` 阶段筛选。新版本先与实际源码对照，标明可选项与组合验收的区别。手机默认折叠，直接打开版本链接应能展开。
+- 新增实验或执行变化时，同步第 4 节之外的 `data/workshop.yaml → experiments`。按文章 slug 配置 `run`、名称、对照设计和一句观察。仅有设计用 `design`，完成执行用 `done`（含负结果）。未归类的已发布文章显示在其他记录中，不计入已执行。时间线状态、详情和证据仍取 `data/lab.yaml`。不要在两个地方分别给出相互冲突的结论。
+- `firsts` 手选第一次动手的故事，图片复用原文，表格是独立的历史快照。增加故事后看手机选择栏能否排下。日期取笔记发表时间。不要拿今天的结果改写旧场景。
+- `/museum/` 是独立图录。更新 `data/museum.yaml` 时按展柜追加 `[原文slug, /原图路径, 标题, 注记]`。先查看原图与上下文，确认可公开且确实出现在来源文章。展品序号和总数自动计算，日期来自原文。当前展柜有 `#paper`、`#screen`、`#figures` 三个锚点。无需复制图片。
+- `hugo.yaml` 把 `static/llm` 与 `static/images` 额外挂载到 `assets/exhibits` 下，同时保留站点原有的 assets。预览图由 `workshop_photo.html` 生成，原图 URL 不变。缺图会构建报错；来源文章未进入 `lab_index.html` 的条目会被跳过。改路径时一起核对原文、工坊故事和图录。
+- 样式在 `assets/css/extended/workshop.css`，交互在 `assets/js/workshop.js` 和 `assets/js/museum.js`。验收时从菜单进入总览，切换版本、筛选阶段、展开实验、直达旧栏目锚点。验证图录缩略图、放大翻页、Esc、触屏按钮与原文回链。禁用脚本时版本和故事可顺序阅读，缩略图直达原图。
 
 ### 已经做过的取舍
 

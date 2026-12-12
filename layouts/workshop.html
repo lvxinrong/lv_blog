@@ -1,0 +1,73 @@
+{{ define "main" }}
+{{ $lab := partialCached "lab_index.html" site.Home }}
+{{ $data := hugo.Data.workshop }}
+<div class="wk wk-hub">
+  <header class="wk-head">
+    <div><h1>手搓<span>工坊</span></h1>
+    <p>能造出来，能测出来，能解释为什么。</p></div>
+    <nav><a href="#firsts">第一次 ↓</a><a href="{{ "museum/" | relLangURL }}">数字陈列馆 →</a><a href="{{ "roadmap/" | relLangURL }}">实现导图 →</a></nav>
+  </header>
+  <div class="wk-projects">
+  {{ range $i, $key := slice "llm" "inference-systems" "experiments" "proposals" }}
+    {{ with site.GetPage (printf "/%s" $key) }}
+      {{ $pages := where (where .RegularPages "Draft" false) "Params.placeholder" "ne" true }}
+      <a class="wk-project wk-{{ $key }}" href="{{ .RelPermalink }}">
+        {{ partial "workshop_art.html" $key }}
+        <div class="wk-copy">
+          <span class="wk-tag">0{{ add $i 1 }}　/　{{ index (slice "squid-llms" "Squid-Serving" "Experiments" "Proposals") $i }}</span>
+          <h2>{{ .Title }}</h2>
+          {{ if eq $key "llm" }}
+            <p>从零写出一个能对话的模型，<br>再拆开它，逐层换掉。</p>
+            <b>{{ len $pages }} 篇笔记　·　V1 — {{ upper (index (last 1 $data.versions) 0).id }}</b>
+          {{ else if eq $key "inference-systems" }}
+            <p>从一次生成出发，<br>追踪请求、调度与缓存。</p>
+            <b>{{ if eq .Params.status "planning" }}筹备中　·　阅读开篇{{ else }}{{ len $pages }} 篇记录{{ end }}</b>
+          {{ else if eq $key "experiments" }}
+            {{ $runs := slice }}{{ range $pages }}{{ with index $data.experiments .Slug }}{{ $runs = $runs | append . }}{{ end }}{{ end }}
+            <p>把猜想放到对照组旁边，<br>也记下没能证明的部分。</p>
+            <b>{{ len (where $runs "run" "done") }} 项已执行　·　{{ len (where $runs "run" "design") }} 项设计中</b>
+          {{ else }}
+            <p>从第一个属于自己的 Token，<br>到一套可验证的系统。</p>
+            <b>两次立项　·　对照阅读</b>
+          {{ end }}
+        </div>
+        <span class="wk-go" aria-hidden="true">↗</span>
+      </a>
+    {{ end }}
+  {{ end }}
+  </div>
+
+  <section id="firsts" aria-labelledby="wk-first-title">
+    <div class="wk-line"><h2 id="wk-first-title">第一次</h2><span>从手稿、终端和浏览器里，回看当时的现场。</span><a href="{{ "museum/" | relLangURL }}">看全部藏品 →</a></div>
+    <div class="wk-choices" data-choices>
+      <nav class="wk-options" aria-label="第一次的记录">
+      {{ range $data.firsts }}{{ $event := . }}{{ with index $lab.pages .slug }}
+        <a href="#first-{{ .Slug }}" data-option><time>{{ .Date.Format "01.02" }}</time>{{ $event.name }}</a>
+      {{ end }}{{ end }}
+      </nav>
+      {{ range $data.firsts }}{{ $event := . }}{{ with index $lab.pages .slug }}
+      <article class="wk-moment" id="first-{{ .Slug }}" data-pane>
+        <div>
+          <time>{{ .Date.Format "2006.01.02" }}</time>
+          <h3>{{ $event.title }}</h3>
+          <p>{{ $event.text }}</p>
+          <a class="wk-jump" href="{{ .RelPermalink }}">读当天的笔记 →</a>
+        </div>
+        <figure>
+          {{ with $event.img }}
+          <a href="{{ . }}" aria-label="查看原图，{{ $event.caption }}">{{ partial "workshop_photo.html" (dict "src" . "alt" $event.caption) }}</a>
+          {{ else }}
+          <table><thead><tr><th>总耗时 / ms</th><th>MPS</th><th>CUDA</th></tr></thead><tbody>
+            {{ range $event.rows }}<tr>{{ range . }}<td>{{ . }}</td>{{ end }}</tr>{{ end }}
+          </tbody></table>
+          {{ end }}
+          <figcaption>{{ $event.caption }}{{ if $event.img }}　·　点击查看原图{{ end }}</figcaption>
+        </figure>
+      </article>
+      {{ end }}{{ end }}
+    </div>
+  </section>
+</div>
+{{ $js := resources.Get "js/workshop.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>
+{{ end }}
