@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "llm/手搓LLM笔记38-V5-Forge-Mamba-Selective-SSM.md",
+                "file": "reviews/llm-cognitive-blindspot-audit/2026-12-11/GPT-6.3 Astra High.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "手搓LLM笔记38-V5-Forge-Mamba-Selective-SSM"
+              "title": "GPT-6.3 Astra High"
             }
           }
         ]
@@ -187,12 +187,14 @@
   },
   "active": "e8c389ff9c19d6ca",
   "lastOpenFiles": [
+    "experiments/token-id-swap.md",
     "ai/我眼中的LLM.md",
+    "reviews/llm-cognitive-blindspot-audit/2026-12-11/GPT-6.3 Astra High.md",
+    "llm/手搓LLM笔记38-V5-Forge-Mamba-Selective-SSM.md",
     "roadmap.md.tmp.95165.1796989980729",
     "roadmap.md.tmp.95165.1796988986880",
     "roadmap.md.tmp.95165.1796988971885",
     "llm/手搓LLM笔记37-V5-Forge-Gated-DeltaNet.md",
-    "llm/手搓LLM笔记38-V5-Forge-Mamba-Selective-SSM.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/Qwen4-Max.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/summary.md.tmp.95165.1796970520506",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/Qwen4-Max.md.tmp.95165.1796970520389",
@@ -221,8 +223,6 @@
     "columns.md",
     "archives.md",
     "about.md",
-    "tags/_index.md",
-    "ai/从九紫离火运烧虚妄到 AI 后训练偏好对人类行为学的反向重塑.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
