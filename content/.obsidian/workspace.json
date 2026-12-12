@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "reviews/llm-cognitive-blindspot-audit/2026-12-11/GPT-6.3 Astra High.md",
+                "file": "reading/Transformer 技术纵深.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "GPT-6.3 Astra High"
+              "title": "Transformer 技术纵深"
             }
           }
         ]
@@ -187,9 +187,11 @@
   },
   "active": "e8c389ff9c19d6ca",
   "lastOpenFiles": [
+    "reading/图解大模型.md",
+    "reading/Transformer 技术纵深.md",
+    "reviews/llm-cognitive-blindspot-audit/2026-12-11/GPT-6.3 Astra High.md",
     "experiments/token-id-swap.md",
     "ai/我眼中的LLM.md",
-    "reviews/llm-cognitive-blindspot-audit/2026-12-11/GPT-6.3 Astra High.md",
     "llm/手搓LLM笔记38-V5-Forge-Mamba-Selective-SSM.md",
     "roadmap.md.tmp.95165.1796989980729",
     "roadmap.md.tmp.95165.1796988986880",
@@ -221,8 +223,6 @@
     "roadmap.md",
     "proposal.md",
     "columns.md",
-    "archives.md",
-    "about.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
