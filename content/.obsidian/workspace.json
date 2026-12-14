@@ -185,8 +185,9 @@
       "bases:新建数据库": false
     }
   },
-  "active": "e8c389ff9c19d6ca",
+  "active": "9dbe826771160c38",
   "lastOpenFiles": [
+    "ai/晚安以后的那个对了.md",
     "museum.md",
     "workshop.md",
     "reading/图解大模型.md",
@@ -222,7 +223,6 @@
     "source/qwen/qwen4-35b-a3b.md",
     "source/qwen/_index.md",
     "search.md",
-    "roadmap.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
