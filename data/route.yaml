@@ -22,8 +22,8 @@ phases:
     ask: 模型能生成了，怎样让它成为可靠的推理系统？
     lead: 从一次请求出发，追踪计算、缓存和调度，再用同一套测量方法比较不同实现。
     links:
-      - [s1-mamba, 最近验收, Selective SSM 最小实现与跨设备对照, done]
-      - [s2, 下一站, 沿 DeepInfer 源码走完一次推理请求, next]
+      - [s1-ngram-ple, 最近验收, N-gram / PLE 最小实现、V5 接入与全量回归完成，掌握边界已记录，后续回看, done]
+      - [s2, 下一站, 沿 DeepInfer 源码走完一次推理请求，建立请求链路与源码地图, next]
       - [s0, 待回填, 将 MoE、MLA、MTP 接回 S0 的性能基线, next]
   - id: phase-04
     name: 异构算力适配

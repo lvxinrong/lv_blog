@@ -236,7 +236,7 @@ menu:
       weight: 2
       params:
         kind: 连载
-        description: Squid-Serving 主干、KV 管理、前缀复用与异构设备池（筹备中）
+        description: Squid-Serving 第一版架构设计、单请求基线、KV 管理与前缀复用
     - name: 手搓实验室
       parent: handcraft
       pageRef: /experiments
