@@ -5,7 +5,7 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-14T12:37:49+08:00
+lastmod = 2026-12-14T20:41:30+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
@@ -530,20 +530,24 @@ summary = "按能力层级划分为八个阶段：第一阶段（从零手搓 LL
   - 不虚构未实际阅读过的源码细节。
 {{< /milestone >}}
 
-{{< milestone id="mini-vllm" code="↳ 第三阶段主干实践" title="Squid-Serving：手搓单一主干推理引擎（vLLM / SGLang 对照）" status="planning" status_label="规划中 · 独立推理引擎工程" sub="true" question="怎样像手搓 Transformer 那样，先搭稳定主干、再逐局部替换，亲手写懂推理引擎的调度、KV 管理与输出？" summary="独立工程正式定名 `squid-serving`：独立仓库已建立并同步本地，当前为空白工程，主体施工尚未开始；负责请求调度、KV 管理、模型执行与流式输出；只创建一个独立推理引擎工程，在同一主干上用 vLLM 对照调度与 Paged KV、SGLang 对照 Radix 前缀复用，不为两者分别建工程。主体施工仍按 S0 与 S2 源码地图之后推进，最小闭环与真实测试通过后才作为已实现成果展示。第一版只支持单个 V4 / Qwen3 模型、单进程单设备固定 dtype、贪心与最小流式。" >}}
-- **工程分工与命名**：`squid-llms` 继续负责模型、训练、生成与评估；`squid-serving` 负责请求调度、KV 管理、模型执行与流式输出；模型能力复用 `squid-llms`，不复制第三份模型实现。Squid-Serving 独立仓库已建立并同步本地，当前为空白工程，主体施工尚未开始。milestone id 保留 `mini-vllm` 仅作页面锚点兼容标识，不代表单独复刻 vLLM。
+{{< milestone id="mini-vllm" code="↳ 第三阶段主干实践" title="Squid-Serving：手搓单一主干推理引擎（vLLM / SGLang 对照）" status="planning" status_label="设计稿已完成 · 待实现" date="2026-12-14" sub="true" question="如果清空上一轮的 KV，下一轮还能接着聊吗？打开复用后，如何证明结果一致、计算确实减少了？" note1_title="手搓推理系统 01 · 第一版架构设计" note1_url="/inference-systems/squid-serving-01-architecture/" note2_title="红队审查与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/#red-team-review" summary="V1 纳入多轮 Session。先跑通独立请求，再用完整历史重算第二轮，最后开启同一会话的跨轮 KV 复用，逐 Token 对照。四层架构与正常请求数据流已画出，尚无引擎实现、测试或性能结论。" >}}
+- **工程分工**　`squid-llms` 提供 V4 模型、权重加载与串行生成基线。独立仓库 `squid-serving` 复用模型实现，负责会话、调度、执行、资源管理和流式输出。保留 `mini-vllm` 作为原有页面锚点。
 - **定位与类比**：手搓 Transformer 先完成稳定主干，再替换 Attention / Norm / FFN；手搓推理引擎同理，先完成请求调度、模型执行、KV 管理与输出，再逐局部替换 Scheduler、KV Store、Attention Backend、Output Processor。vLLM 与 SGLang 都具备调度、分页 KV 与前缀复用；本项目用 vLLM 对照调度与分页管理、用 SGLang 对照 Radix 前缀复用，这只是学习侧重点，不是两者的独占功能划分。所有机制都在同一个引擎上逐步加入，不分别重写一套 vLLM 和一套 SGLang。
 - **前置依赖**：`S0` 性能基线与 `S2` 源码地图（含 vLLM V1 / SGLang 对照研读），以及已验收的 V4 / Qwen3-0.6B 串行贪心基线；位于 `S2` 之后、`S3` 之前，是 `S0～S9` 之外的实践子项目，不计入主里程碑数量，不改变任何阶段完成度。
-- **第一版范围**：一个现有 V4 / Qwen3 模型；单进程、单设备、固定 dtype；贪心生成；最小流式输出。Session 多轮历史不是第一版前置，先验收独立请求，之后再适配现有 ChatSession。
+- **第一版范围（2026-12-14 修订）**　按第 01 篇设计，多轮 Session 纳入 V1 验收。单次只执行一个请求（`batch=1`），同一会话可以连续发起多轮请求。固定一个 V4 / Qwen3 模型、单 Python 进程、单设备和 dtype，采用 FIFO、非抢占式调度、贪心生成与 HTTP + SSE。
 - **明确不做**：TP / PP / EP；CUDA / Triton 自定义 Kernel；MoE / MLA / MTP；量化与投机解码；全模型家族兼容；完整 vLLM / SGLang API 或 SGLang DSL；生产级高可用、鉴权与权限系统；Mamba / SSM 状态管理（最小机制见 `S1-E`；Serving 侧若支持须另行抽象 SequenceStateStore，不在本项目提前改造主干）。
-- **引擎骨架**：Request / Sequence 状态 → Scheduler → Model Executor → Sampler / Logits Processor → Streaming Output → 资源释放与指标记录。两条 KV 交互并行存在：Scheduler ↔ KV Store（容量检查、准入、分配与释放）与 Model Executor ↔ KV Store（读历史 KV、写回新 KV），KV Store 不是前向完成后才访问的串行步骤。Streaming Output 独立处理 token 增量解码、增量事件、finish_reason、取消与异常结束。需明确请求生命周期、Prefill / Decode 边界、token 与位置进度、KV Cache 所有权、输出与停止条件，以及完成 / 取消 / 异常后的清理。
+- **V1 职责边界**　网关从会话快照构造本轮输入。Scheduler 负责请求准入与派发，Worker 持有 Prefill 和 Decode 循环，Model Executor 执行前向计算。Sampler 选取 Token，Output Processor 判断停止条件并增量解码，HTTP API 发送 SSE。Memory Budget Manager 统一记账，KV Cache Manager 管理实际 KV 的分配、保留与回收。释放执行槽后，保留的 KV 仍计入预算。
+- **多轮提交**　同一 Session 的写请求串行处理。普通文本可以先流式发送，Session Manager 将本轮问答、缓存引用和实际 KV 长度写入 Session Store，提交成功后才发最终 `done`。完整的取消、异常、超时和缓存淘汰流程留到后续专项验证。
 - **内部迭代（非博客主阶段）**：
-  1. **M0 单请求基线**：搭好引擎骨架，在固定设备 / dtype / Attention Backend / 输入 / 参考权重下与 V4 串行贪心基线对照，后续机制必须保留此基线回归。
+  1. **M0 单请求基线与多轮会话（V1）**　固定设备、dtype、Attention Backend、输入与参考权重，依次验证三步。后续迭代保留这三组回归，逐项对照[验收清单 T01～T10](/inference-systems/squid-serving-01-architecture/#red-team-cases)。
+     - **独立请求**　对照 V4 串行贪心基线。Prefill 采样的首个 Token 同样检查 EOS 和长度上限，只有需要继续生成时才进入 Decode。核对 SSE 增量、停止原因和实际 Forward 次数。
+     - **多轮完整重算**　关闭跨轮 KV 复用，保留请求内 KV。收到 `done` 后立即追问，用已提交历史重新构造完整输入，核对第二轮结果和会话隔离。
+     - **同一 Session 跨轮复用**　用相同历史重放第二轮。校验从位置 0 开始的缓存前缀与本轮 Token IDs，整段匹配才跳过相应计算，失配或引用失效时重新核算预算并完整 Prefill。分开记录采样数、有效 KV 长度和实际复用长度，与完整重算逐 Token 对照，定位首次分歧。
   2. **M1 变长 Batch + Continuous Batching**：在独立 Model Executor / 模型适配路径处理逐请求 position IDs、有效 KV 长度、padding、causal mask 与动态加入退出（V4 统一 past_len 不能直接承接混合历史长度，原 V4 单请求实现保留作参照）；调度步决定 Prefill / Decode / 等待 / 结束释放与资源不足暂停，状态覆盖 waiting / running / finished / cancelled / failed；同一步 Prefill 与 Decode 可分别 forward，不要求单次混合两类 token，设每步 token 预算与最大活跃请求数，chunked prefill 可留后续；最终证明两个不同历史长度请求在同一次 forward 正确执行并支持动态加入退出。逐请求循环 forward 只是调度原型，不能据此宣称动态组批完成；中间迭代允许 Continuous Batching + 连续 KV。
   3. **M2 真实 Paged KV + 容量前进保证**：有限容量物理 KV Block Pool、逻辑 Token Block、Block Table、分配 / 读取 / 增量写回 / 引用 / 释放与碎片统计；允许临时 gather 为连续 KV，但 Block Table 必须真实参与读写与释放、有效新 KV 写回物理块、不长期另存每请求完整连续副本、padding 不得写成有效历史。定义上下文上限 / max_new_tokens / 准入与等待原因，空池容纳不下的请求明确拒绝，可按 prompt + max_new_tokens 预留逻辑额度、物理块按需分配，优先淘汰无活跃引用缓存以保证已准入请求继续生成，不允许永久互等；第一版不强制运行中抢占，未实现不得写成已支持。清理必须幂等（完成 / 取消 / 重复取消 / 异常 / 部分分配失败均正确，不双重释放、不负引用、不把旧结果交给新请求，failed 与 finish_reason 明确）。完成 M2 才能宣称 Continuous Batching + 真实 Paged KV 已验收，连续 KV 只是中间迭代而非最终交付。
   4. **M3 SGLang 局部扩展——Radix 前缀 KV 复用**：只实现 Prefix Cache / RadixAttention 核心思想，不复制完整 SGLang；用 Radix Tree 或等价结构按完全一致的 token ID 前缀复用 KV，接入已有 Block Table 与 Scheduler，管理引用计数 / 淘汰 / 取消 / 异常释放与共享前缀后的新分支。安全范围：只复用从位置 0 起、具完整因果历史的精确前缀，不复用滑动裁剪后的会话后缀；缓存命名空间含权重版本 / tokenizer 词表语义 / dtype / RoPE 位置语义 / 执行配置（后续 adapter 须加入身份或整体失效）；块身份含此前完整前缀，只共享已填满且不可变的块，未满尾块请求私有，分支分配私有块（不要求 CoW）；Radix 索引可在 token 层匹配但复用长度先向下对齐完整块，若只做整块哈希索引须注明与 Radix Tree 最长前缀匹配 / 节点分裂的差异。全部 Prompt 命中时保守保留至少一个 token 重算（reuse_len 向下对齐完整块），分别记录命中长度 / 真实跳过计算 / 重算 token，不虚报节省。请求释放与缓存淘汰区分：ref_cnt 只表活跃引用，零引用前缀块可按策略保留再淘汰，被引用块不可回收，warm cache 请求结束不要求内存归零；清空索引并结束全部请求后物理块回到可分配，预分配池本身可继续占用设备内存。
 - **局部替换关系**：KV Store 按 Contiguous → Paged → Prefix-Sharing Paged 推进；Scheduler 按 Serial → Continuous Batching → Prefix-Aware（按需）；Attention Backend 按 Eager + 临时拼接 KV → Paged Attention（留到 `S3` 或后续）；Sampler 按 Greedy → 后续可选受约束解码；Streaming Output 独立处理解码 / 增量事件 / 结束原因 / 取消，不与采样或语法约束混为一模块。每次只推进一个机制，接口可做必要小幅协调修改但必须重跑对应基线，不为维持抽象拒绝必要修改，也不为新概念重写整个引擎。
-- **验收摘要**：
+- **各阶段累计验收目标（M0～M3）**
   - 数值正确性：固定设备 / dtype / 后端 / 输入 / 参考权重，固定样例逐 token 回归，记录 logits 容差与首个输出分歧；Prefix Cache 命中 / 未命中路径同后端同配置受控回归；不预设任意 Batch / 设备 / 后端天然逐 token 一致，分歧必须调查，不一律归咎浮点误差或用速度 / 宽松阈值掩盖 KV / mask 错误；严格 batch invariance 留到 `S9`。
   - 状态与资源：混合长度不串历史 / 不串 KV，随机到达 / 动态加入退出 / 取消 / 异常状态正确，活跃引用最终归零，保留缓存有界可淘汰，容量耗尽仍能前进，旧结果不交付新请求。
   - 对照负载与指标：固定随机种子或可重放到达轨迹，区分只验证状态机的虚拟执行器与真实 V4 执行，区分 cold / warm cache 与零共享 / 共享前缀负载；TTFT 从请求到达算到首 token 对外产出（含排队），TPOT 明确统计范围（少于两个输出 token 记不适用），记录总吞吐 / 逐请求等待 / 延迟分布 / KV 与临时内存，Prefix Cache 记录命中率 / 实际节省 Prefill tokens / 共享私有块与引用计数，调度 / 分配 / 共享 / 释放 / 淘汰可追踪。

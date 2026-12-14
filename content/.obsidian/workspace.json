@@ -187,8 +187,9 @@
   },
   "active": "e2a2cbfd30648b32",
   "lastOpenFiles": [
-    "llm/手搓LLM笔记39-V5-Forge-Ngram-PLE.md",
+    "inference-systems/squid-serving-00-runtime.md",
     "inference-systems/squid-serving-01-architecture.md",
+    "llm/手搓LLM笔记39-V5-Forge-Ngram-PLE.md",
     "ai/传到我这儿的时候.md",
     "roadmap.md.tmp.33745.1797223108597",
     "ai/晚安以后的那个对了.md",
@@ -222,7 +223,6 @@
     "llm/手搓LLM笔记36-V5-Forge-Linear-Attention.md",
     "llm/手搓LLM笔记35-V5-Forge-MTP.md",
     "llm/手搓LLM笔记34-V5-Forge-MLA.md",
-    "ai/AI时代下程序员何去何从.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",
