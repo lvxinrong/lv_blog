@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "inference-systems/squid-serving-02-first-sse.md",
+                "file": "ai/五个AI六张选票.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "squid-serving-02-first-sse"
+              "title": "五个AI六张选票"
             }
           }
         ]
@@ -187,9 +187,10 @@
   },
   "active": "9dbe826771160c38",
   "lastOpenFiles": [
+    "inference-systems/squid-serving-02-first-sse.md",
+    "ai/五个AI六张选票.md",
     "experiments/squid-serving-language-vs-design.md",
     "inference-systems/squid-serving-01-architecture.md",
-    "inference-systems/squid-serving-02-first-sse.md",
     "llm/手搓LLM笔记00-立项书.md",
     "inference-systems/squid-serving-00-runtime.md",
     "llm/手搓LLM笔记39-V5-Forge-Ngram-PLE.md",
@@ -219,7 +220,6 @@
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/gpt.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/deepseek_v41_flash.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/summary.md",
-    "ai/让不同模型给我做一次LLM领域体检.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11",
     "reviews/llm-cognitive-blindspot-audit",
     "reviews",
