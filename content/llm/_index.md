@@ -32,7 +32,7 @@ featured = 1
 
 **并列栏目：[大模型源码图谱](/source/)** —— 与手搓 LLM 并列的顶级长期源码阅读地图（Qwen / DeepSeek / 混元 / Moonshot / 智谱），独立于 I 阶段主线、按需展开；不要求所有家族同时开工，不改变当前主线优先级。当前全部规划中。
 
-**并列系列：[手搓推理系统](/inference-systems/)** —— 手搓工坊下与手搓 LLM 并列的独立系列：负责 Squid-Serving 主干、Prefill / Decode、KV 管理、前缀复用与异构设备池；模型结构、训练与能力评估仍归本连载。已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)和[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)；当前已跑通多轮 Session、跨轮 KV 复用、单槽 FIFO 与 KV 预算释放，Continuous Batching 尚未实现。
+**并列系列：[手搓推理系统](/inference-systems/)** —— 手搓工坊下与手搓 LLM 并列的独立系列：负责 Squid-Serving 主干、Prefill / Decode、KV 管理、前缀复用与异构设备池；模型结构、训练与能力评估仍归本连载。已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)、[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)和[第 03 篇：请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/)；当前已跑通多轮 Session、跨轮 KV 复用、请求终态、TTL 生命周期、客户端取消与 SSE 背压，Continuous Batching 尚未实现。
 
 {{< series_status >}}
 

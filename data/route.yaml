@@ -20,11 +20,11 @@ phases:
   - id: phase-03
     name: 训练、推理与分布式系统
     ask: 模型能生成了，怎样让它成为可靠的推理系统？
-    lead: 以 Squid-Serving 为主线，从单请求手搓到多请求推理引擎，DeepInfer / vLLM / SGLang 源码对照贯穿，再用同一套测量方法比较不同实现。
+    lead: 当前主线是 Squid-Serving 实践：S2-0～2 基本完成，S2-3～5 部分完成（状态机、TTL、取消与背压最小闭环已验收），DeepInfer / vLLM / SGLang 源码对照贯穿，再用同一套测量方法比较不同实现。
     links:
       - [s1-ngram-ple, 最近验收, N-gram / PLE 最小实现、V5 接入与全量回归完成，掌握边界已记录，后续回看, done]
-      - [s2, 下一站, 先补齐 S2-3～5 请求生命周期与可观测性，再进入 S2-6A 静态 Batch；源码对照贯穿、不作前置, next]
-      - [mini-vllm, 实践证据, 真实 HTTP SSE、跨轮 KV 复用、FIFO 与 KV 预算已落地，34 项单元测试通过, next]
+      - [s2, 下一站, 先补完整请求超时、分段耗时与可观测性、自动淘汰策略，再进入 S2-6A 静态 Batch；源码对照贯穿、不作前置, next]
+      - [mini-vllm, 实践证据, 真实 HTTP / 取消 / TTL / 背压已验证，当前全量 60 项单元测试通过；生成与 KV 基线见笔记 02, next]
       - [s0, 待回填, 将 MoE、MLA、MTP 接回 S0 的性能基线, next]
   - id: phase-04
     name: 异构算力适配

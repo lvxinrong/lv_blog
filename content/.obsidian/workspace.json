@@ -185,8 +185,10 @@
       "bases:新建数据库": false
     }
   },
-  "active": "9dbe826771160c38",
+  "active": "e2a2cbfd30648b32",
   "lastOpenFiles": [
+    "roadmap.md.tmp.33745.1797398565753",
+    "inference-systems/squid-serving-03-request-state-ttl.md",
     "inference-systems/squid-serving-02-first-sse.md",
     "ai/五个AI六张选票.md",
     "experiments/squid-serving-language-vs-design.md",
@@ -218,8 +220,6 @@
     "reviews/_index.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/minimax_m4.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11/gpt.md",
-    "reviews/llm-cognitive-blindspot-audit/2026-12-11/deepseek_v41_flash.md",
-    "reviews/llm-cognitive-blindspot-audit/2026-12-11/summary.md",
     "reviews/llm-cognitive-blindspot-audit/2026-12-11",
     "reviews/llm-cognitive-blindspot-audit",
     "reviews",

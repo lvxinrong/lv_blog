@@ -5,7 +5,7 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-16T09:35:47+08:00
+lastmod = 2026-12-16T13:23:28+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
@@ -329,8 +329,8 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
     total="10"
     unit="主里程碑已验收"
     current="S0 主干 A～D 已闭环，S1-A～S1-F 已验收（S1 主里程碑已验收，S1-F 为候选最小验收），S2 施工中（S2-0～2 基本完成、S2-3～5 部分完成、S2-6A 待进入；S0 主里程碑暂不验收）"
-    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 MoE / MLA / MTP 接入同口径基线后回填，S0 主里程碑暂不验收；S1-A Mini MoE 已验收（2026-12-03，笔记 33）：Top-2 路由 + Shared Expert + 负载均衡辅助损失、Dense 同数据对照与同 ffn_dim 参数 / 延迟 / 显存账本，MoE 当前更慢如实记录；S1-B MLA 已验收（2026-12-04，笔记 34）：Latent KV + RoPE 兼容 + 显式上投影、GQA / MLA Cache 与显存对照、V5 相关 44 passed；S1-C MTP 已验收（2026-12-09，笔记 35）：h_t 与下一 Token Embedding 融合（enorm / hnorm / eh_proj + 单层 V5TransformerBlock）、主 head 权威 Token + MTP 草稿 + 主模型验证、接受 / 拒绝 / Cache 截断与贪心输出一致，合成 +1 任务 MPS / CUDA 实测 Decode TPS +17.6%～+37.2%、总耗时 -10.2%～-21.6%，TTFT 与 Cache 成本增加；单层单草稿教学级，不外推自然语言或生产，最新完整回归未运行；S1-D Linear Attention / Gated DeltaNet 已验收（2026-12-11，笔记 36 / 37）：最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule、V5 接入与固定 State Cache、全量 / 增量一致、训练与 checkpoint，Mac 全量 308 passed、WSL / CUDA 专项 16 passed，MPS / CUDA 对照保留 Decode 收益与顺序 Prefill 成本边界；S1-E Mamba / Selective SSM 已验收（2026-12-11，笔记 38）：标量递推与历史权重展开、离散化、输入相关 Δ / B / C、最小 Selective SSM 核心与 V5 接入、全量 / 增量 Decode 一致、训练梯度与 checkpoint，WSL / CUDA 专项 15 passed、Mac 最新全量回归 319 passed（2 warnings 为 Agg 后端 plt.show() 提示），MPS / CUDA 同协议性能与 Cache 对照；S1-F N-gram / PLE 最小实现与验收完成（2026-12-14，笔记 39）：哈希查表、PLE 门控残差注入、V5 接入与全量 / 增量 Decode 一致、训练梯度与 checkpoint、嵌套 Cache 字节统计，相关 20 passed、tests/attention 与 tests/model 回归 49 passed、Mac 最新全量回归 330 passed（2 warnings 为 Agg 后端 plt.show() 提示），掌握程度不如前几项、边界已记录待回看。S1 主里程碑据此验收（1/10），S1-F 候选最小验收不改变主计数；S2 已重定位为 Squid-Serving 主线的推理引擎专题（施工中）：S2-0～2 基本完成、S2-3～5 部分完成、S2-6～9 未开展，Squid-Serving 真实 Qwen3-0.6B HTTP SSE、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动释放重算落地，34 项单元测试通过（2026-12-15，手搓推理系统 02），性能验收与生产就绪均未宣称；S3～S9 尚未启动。"
-    next="先补齐 S2-3～5（请求状态机与可观测性、自动淘汰、取消 / 超时 / 慢客户端背压），再进入 S2-6A 静态 Batch；DeepInfer / vLLM / SGLang 源码对照贯穿各子阶段（版本待固定 / 待研读），不作主线启动前置；把 MoE / MLA / MTP 接入 S0 同口径基线回填 S0-E；S1-C / S1-D / S1-E / S1-F 保留边界（MLA + MTP decode、两个 decode 守卫、Gated Delta + MTP 与 Selective SSM + MTP 组合验收、完整 Block / 并行 Scan、模型质量与长序列泛化、官方完整 PLE 与巨大表内存账本等）后续专项验收"
+    delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 MoE / MLA / MTP 接入同口径基线后回填，S0 主里程碑暂不验收；S1-A Mini MoE 已验收（2026-12-03，笔记 33）：Top-2 路由 + Shared Expert + 负载均衡辅助损失、Dense 同数据对照与同 ffn_dim 参数 / 延迟 / 显存账本，MoE 当前更慢如实记录；S1-B MLA 已验收（2026-12-04，笔记 34）：Latent KV + RoPE 兼容 + 显式上投影、GQA / MLA Cache 与显存对照、V5 相关 44 passed；S1-C MTP 已验收（2026-12-09，笔记 35）：h_t 与下一 Token Embedding 融合（enorm / hnorm / eh_proj + 单层 V5TransformerBlock）、主 head 权威 Token + MTP 草稿 + 主模型验证、接受 / 拒绝 / Cache 截断与贪心输出一致，合成 +1 任务 MPS / CUDA 实测 Decode TPS +17.6%～+37.2%、总耗时 -10.2%～-21.6%，TTFT 与 Cache 成本增加；单层单草稿教学级，不外推自然语言或生产，最新完整回归未运行；S1-D Linear Attention / Gated DeltaNet 已验收（2026-12-11，笔记 36 / 37）：最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule、V5 接入与固定 State Cache、全量 / 增量一致、训练与 checkpoint，Mac 全量 308 passed、WSL / CUDA 专项 16 passed，MPS / CUDA 对照保留 Decode 收益与顺序 Prefill 成本边界；S1-E Mamba / Selective SSM 已验收（2026-12-11，笔记 38）：标量递推与历史权重展开、离散化、输入相关 Δ / B / C、最小 Selective SSM 核心与 V5 接入、全量 / 增量 Decode 一致、训练梯度与 checkpoint，WSL / CUDA 专项 15 passed、Mac 最新全量回归 319 passed（2 warnings 为 Agg 后端 plt.show() 提示），MPS / CUDA 同协议性能与 Cache 对照；S1-F N-gram / PLE 最小实现与验收完成（2026-12-14，笔记 39）：哈希查表、PLE 门控残差注入、V5 接入与全量 / 增量 Decode 一致、训练梯度与 checkpoint、嵌套 Cache 字节统计，相关 20 passed、tests/attention 与 tests/model 回归 49 passed、Mac 最新全量回归 330 passed（2 warnings 为 Agg 后端 plt.show() 提示），掌握程度不如前几项、边界已记录待回看。S1 主里程碑据此验收（1/10），S1-F 候选最小验收不改变主计数；S2 已重定位为 Squid-Serving 主线的推理引擎专题（施工中）：S2-0～2 基本完成、S2-3～5 部分完成、S2-6～9 未开展，Squid-Serving 真实 Qwen3-0.6B HTTP SSE、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动释放重算落地（2026-12-15，笔记 02，当时 34 passed 为历史推进）；请求状态机与真实 HTTP 终态、TTL 闲置过期、取消与背压最小闭环落地（2026-12-16，笔记 03），当前全量 60 项单元测试通过；性能验收与生产就绪均未宣称；S3～S9 尚未启动。"
+    next="先补完整请求执行超时、分段耗时与可观测性指标、自动淘汰策略（后台巡检 / LRU / 内存压力），再进入 S2-6A 静态 Batch；DeepInfer / vLLM / SGLang 源码对照贯穿各子阶段（版本待固定 / 待研读），不作主线启动前置；把 MoE / MLA / MTP 接入 S0 同口径基线回填 S0-E；S1-C / S1-D / S1-E / S1-F 保留边界（MLA + MTP decode、两个 decode 守卫、Gated Delta + MTP 与 Selective SSM + MTP 组合验收、完整 Block / 并行 Scan、模型质量与长序列泛化、官方完整 PLE 与巨大表内存账本等）后续专项验收"
     planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 MoE / MLA / MTP 接入同口径基线回填，主里程碑暂不验收）；S1 已验收（S1-A～E 必修子任务逐一验收，S1-F 候选最小实现与验收完成、掌握待回看）；S2 施工中（S2-0～2 基本完成、S2-3～5 部分完成、S2-6A 待进入；Squid-Serving 为 S2 实践载体、mini-vllm 为证据卡），S3～S9 尚未启动；按 S0 → S1 → S2（Squid-Serving 主线）→ S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
     steps="s0:S0:性能基线:next, s1:S1:架构进阶:done, s2:S2:推理引擎:next, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
 >}}
@@ -495,11 +495,11 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
   - 仍未覆盖：官方完整 PLE 的 short convolution、Hyper-Connections 和完整门控细节；官方哈希种子、压缩 Tokenizer 和巨大质数词表的兼容实现；CPU / SSD Offload、生产级查表 Kernel 或分布式存储；PLE 对模型质量、冗余信息和残差尺度的系统消融；巨大 N-gram 表的总参数与实际查表内存账本；会话级 N-gram Side Cache。
 {{< /milestone >}}
 
-{{< milestone id="s2" code="S2" title="从单请求推理到多请求推理引擎" status="next" status_label="◎ 施工中 · S2-0～2 基本完成，S2-3～5 部分完成，S2-6A 待进入" question="模型能生成之后，系统怎样让一条请求从到达到结束都处于可解释的状态，并同时接住多条请求？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="第三阶段推理引擎专题（施工中，计一个主里程碑）：以 Squid-Serving 为主线，完成从单请求、Session、KV 复用、调度与资源生命周期到 Continuous Batching、Paged KV、Prefix Sharing 与综合验收的最小实现；十个子阶段 S2-0～S2-9 归入四个学习单元，A～D 只是 S2-6/7/8 的内部施工步骤、不另计数。DeepInfer / vLLM / SGLang 是贯穿各阶段的对照实现（手搓机制 → 对照源码 → 总结差异），不是主线启动前置。当前 S2-0～2 基本完成（T01～T10 逐项映射仍待做）、S2-3～5 部分完成、S2-6～9 未开展；下一步先补齐 S2-3～5，再进入 S2-6A 静态 Batch。" >}}
+{{< milestone id="s2" code="S2" title="从单请求推理到多请求推理引擎" status="next" status_label="◎ 施工中 · S2-0～2 基本完成，S2-3～5 部分完成，S2-6A 待进入" question="模型能生成之后，系统怎样让一条请求从到达到结束都处于可解释的状态，并同时接住多条请求？" note1_title="手搓推理系统 03 · 请求状态机与 TTL 惰性淘汰" note1_url="/inference-systems/squid-serving-03-request-state-ttl/" note2_title="手搓推理系统 02 · 第一次 HTTP SSE" note2_url="/inference-systems/squid-serving-02-first-sse/" summary="第三阶段推理引擎专题（施工中，计一个主里程碑）：以 Squid-Serving 为主线，完成从单请求、Session、KV 复用、调度与资源生命周期到 Continuous Batching、Paged KV、Prefix Sharing 与综合验收的最小实现；十个子阶段 S2-0～S2-9 归入四个学习单元，A～D 只是 S2-6/7/8 的内部施工步骤、不另计数。DeepInfer / vLLM / SGLang 是贯穿各阶段的对照实现（手搓机制 → 对照源码 → 总结差异），不是主线启动前置。当前 S2-0～2 基本完成（T01～T10 逐项映射仍待做）、S2-3～5 部分完成（状态机 / TTL / 取消与背压最小闭环已验收）、S2-6～9 未开展；下一步先补完整请求超时、分段耗时与可观测性、自动淘汰策略，再进入 S2-6A 静态 Batch。" >}}
 - **定位与主线**：Squid-Serving 是 S2 的实践载体（`mini-vllm` 卡为其实践与证据卡，不另计数）；按“主干先行，局部进化，持续验收”：先跑通单请求与多轮 Session 主干，再逐局部进化调度、KV 管理与前缀复用。保留正确性、状态、资源、性能四本账，允许得出“当前规模下机制开销大于收益”的结论，不预设提速。
 - **四个学习单元 · 十个子阶段**：
   1. **推理正确性（S2-0～S2-2，基本完成）**：单请求生成与停止边界；多轮 Session 与完整历史重算；KV 复用、前缀校验与失效回退。
-  2. **请求与资源生命周期（S2-3～S2-5，部分完成）**：FIFO / Scheduler / 请求状态；KV 预算、Session 占用与释放；SSE、取消、超时、慢客户端背压与提交竞争。
+  2. **请求与资源生命周期（S2-3～S2-5，部分完成）**：FIFO / Scheduler / 请求状态（状态机与真实 HTTP 终态已验收）；KV 预算、Session 占用与释放（TTL 闲置过期已验收）；SSE、取消、超时、慢客户端背压与提交竞争（取消与背压最小闭环已完成，完整请求超时待补）。
   3. **多请求推理机制（S2-6～S2-8，未开展）**：Continuous Batching；Paged KV 与 Block Manager；Prefix Sharing 与 Radix Cache。各含 A～D 四个内部步骤，不另计数。
   4. **综合验收（S2-9，未开展）**：四组实现对照、故障与资源验证、三方源码总结与能力边界。
 - **源码研读贯穿（非启动前置）**：每个单元先手搓最小机制，再对照相应工业源码并总结差异——
@@ -510,43 +510,44 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
   - S2-8：SGLang Radix Cache（版本待固定 / 待研读）；
   - S2-9：DeepInfer / vLLM / SGLang 三方综合对照与差异总结。
   - 版本纪律：记录实际研读的 tag / commit，未固定一律标“待固定 / 待研读”；区分已阅读 / 已理解 / 已手搓 / 已验证四层，设计层阅读不算源码研读，源码研读不算手搓验证。当前仅有设计层阅读（版本未固定），逐项源码研读均待固定 / 待研读。
-- **可观测性（自 S2-3 起补齐，不等 S2-9）**：保留现有指标 `reused_token_count`、`num_computed_tokens`、`kv_cache_bytes`、`budget_available_bytes`、`request_id` / `session_id`、`finish_reason`；逐步补充到达 / 入队 / 开始 / 结束时间、排队 / Prefill / Decode 分段耗时、TTFT / TPOT / 吞吐、输入 / 生成 / 已计算 / 复用 token 数、KV 分配 / 释放 / 峰值、状态迁移与异常事件、块利用率 / 碎片 / 前缀命中率。`reused_token_count` 是逻辑跳过计数，不是实测加速。
+- **设计与证据分工**：[手搓推理系统 01 · 架构设计与验收清单](/inference-systems/squid-serving-01-architecture/) 为设计参考；[02 · 第一次 HTTP SSE](/inference-systems/squid-serving-02-first-sse/) 为生成与 KV 基线证据；[03 · 请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/) 为最新进展（状态机、TTL、取消与背压，当前全量 60 项单元测试通过）。
+- **可观测性（自 S2-3 起补齐，不等 S2-9）**：保留现有指标 `reused_token_count`、`num_computed_tokens`、`kv_cache_bytes`、`budget_available_bytes`、`request_id` / `session_id`、`finish_reason`；逐步补充到达 / 入队 / 开始 / 结束时间、排队 / Prefill / Decode 分段耗时、TTFT / TPOT / 吞吐、输入 / 生成 / 已计算 / 复用 token 数、KV 分配 / 释放 / 峰值、状态迁移与异常事件、块利用率 / 碎片 / 前缀命中率。其中状态迁移历史已由 RequestStateTracker 记录，分段耗时与吞吐等指标仍待补。`reused_token_count` 是逻辑跳过计数，不是实测加速。
 - **保留的阅读目标（非启动前置）**：按 `examples/offline_inference.py` → `engine/llm_engine.py` → `worker` → `model_executor` → `models / layers / sampler` → `distributed` → `tests` 顺序研读 DeepInfer；重点理解 entrypoint / engine / worker / model executor 职责、prefill 与 decode 调用关系、DP / CP / EP 参数位置、Scheduler / KV Cache / Kernel 职责与衔接、MoE / MLA / MTP 如何接入推理引擎、日志 / 指标 / 断言 / 测试如何进入主链路、DeepInfer 与 vLLM / SGLang / TensorRT-LLM 的继承与借鉴关系。阅读交付物：一张 DeepInfer 请求链路图、一张源码目录与职责地图、一条 prefill/decode 调用链、一份 MoE / MLA / MTP 接入方式对照说明、一份“它已经解决什么、开源版没有包含什么”的边界说明；阅读验收：能从一次 `llm.generate()` 讲到模型执行与输出，不把底层算子、推理框架和完整生产集群混为一谈，不虚构未实际阅读过的源码细节。S2 内不要求实现这些工业能力或部署 DeepInfer。
 - **计数与依赖**：S2 计一个主里程碑；S2-0～S2-9 与各 A～D 步骤不计数；S0-E 为独立回填项、不作 S2 前置；S1 已验收不回退，也不以“精通”作为 S2 启动前提；严格 Batch Invariance 留到 S9，Paged Attention Kernel 留到 S3 或后续。
 - **版本与阶段衔接**：`S3` 的真正 Paged Attention 与融合 Kernel 属后续优化，不阻塞 Block Manager 与调度验收；`S7` 与生产级 vLLM / SGLang 对照，分析 Continuous Batching / Paged KV / Prefix Cache / 背压与生产实现的差距，不用教学实现冒充生产能力；`S9` 将随机到达 / 混合长度 / 取消 / 异常 / Cache 耗尽 / 共享前缀 / 恢复与严格 batch invariance 纳入综合验收。
 {{< /milestone >}}
 
-{{< milestone id="s2-0" code="S2-0" title="单请求生成与停止边界" status="done" status_label="✓ 基本完成 · T01～T02 映射待做" date="2026-12-15" sub="true" question="Prefill 采样的首个 Token，是否和 Decode 一样检查 EOS 与长度上限？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" summary="推理正确性单元（基本完成）：固定模型、输入、dtype 与解码参数，对照 V4 串行贪心基线；单请求生成、停止原因（EOS / 长度上限）、SSE 增量与实际 Forward 次数已核对，真实 Qwen3-0.6B 冒烟通过；验收用例 T01～T02 逐项映射仍待做，不能写成全部验收。" >}}
+{{< milestone id="s2-0" code="S2-0" title="单请求生成与停止边界" status="done" status_label="✓ 基本完成 · T01～T02 映射待做" date="2026-12-15" sub="true" question="Prefill 采样的首个 Token，是否和 Decode 一样检查 EOS 与长度上限？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="推理正确性单元（基本完成）：固定模型、输入、dtype 与解码参数，对照 V4 串行贪心基线；单请求生成、停止原因（EOS / 长度上限）、SSE 增量与实际 Forward 次数已核对，真实 Qwen3-0.6B 冒烟通过；验收用例 T01～T02 逐项映射仍待做，不能写成全部验收。" >}}
 - **已完成**：独立请求验证与真实模型冒烟通过（见笔记 02）；Prefill 首个 Token 同样检查 EOS 和长度上限，只有需要继续生成时才进入 Decode；核对 SSE 增量、停止原因和实际 Forward 次数。
 - **仍未覆盖**：T01 首步 EOS、T02 长度上限 1 到本子阶段的逐项映射待做（部分行为已有真实证据，但映射与回归记录未成文）。
 {{< /milestone >}}
 
-{{< milestone id="s2-1" code="S2-1" title="多轮 Session 与完整历史重算" status="done" status_label="✓ 基本完成 · T03/T09/T10 映射待做" date="2026-12-15" sub="true" question="done 之后立即追问，能否读到完整问答？关闭跨轮复用后，第二轮是否与串行基线一致？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" summary="推理正确性单元（基本完成）：网关从 Session 快照构造本轮输入，done 后立即追问读到完整问答、历史只追加一次；关闭跨轮 KV 复用后完整历史重算与串行基线逐 Token 一致；A/B 双 Session 隔离已验证（相同 Token IDs 各自持有 past_kv）。T03/T09/T10 映射待做。" >}}
+{{< milestone id="s2-1" code="S2-1" title="多轮 Session 与完整历史重算" status="done" status_label="✓ 基本完成 · T03/T09/T10 映射待做" date="2026-12-15" sub="true" question="done 之后立即追问，能否读到完整问答？关闭跨轮复用后，第二轮是否与串行基线一致？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="推理正确性单元（基本完成）：网关从 Session 快照构造本轮输入，done 后立即追问读到完整问答、历史只追加一次；关闭跨轮 KV 复用后完整历史重算与串行基线逐 Token 一致；A/B 双 Session 隔离已验证（相同 Token IDs 各自持有 past_kv）。T03/T09/T10 映射待做。" >}}
 - **已完成**：同一 Session 写请求串行处理，Session Manager 将本轮问答、缓存引用和实际 KV 长度写入 Session Store，提交成功后才发最终 `done`；关闭复用的完整历史重算已对照；双 Session 交替隔离有真实证据。
 - **仍未覆盖**：T03 关闭跨轮复用、T09 两 Session 交替、T10 done 后立即追问的逐项映射待做。
 {{< /milestone >}}
 
-{{< milestone id="s2-2" code="S2-2" title="KV 复用、前缀校验与失效回退" status="done" status_label="✓ 基本完成 · 排队引用失效未全覆盖" date="2026-12-15" sub="true" question="打开复用后，如何证明结果一致、计算确实减少？缓存失效后能否回退完整重算？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" summary="推理正确性单元（基本完成）：跨轮复用真实落地——第一轮 23 Token 入 KV，第二轮复用 23 计算 17，num_computed_tokens=55，与完整重算 16 个 Token IDs 一致；从位置 0 校验缓存前缀与本轮 Token IDs，整段匹配才跳过计算，失配回退完整 Prefill；DELETE 缓存后从位置 0 完整重算与基线一致。排队中引用失效等场景未全覆盖；T04～T07 映射待做。" >}}
+{{< milestone id="s2-2" code="S2-2" title="KV 复用、前缀校验与失效回退" status="done" status_label="✓ 基本完成 · 排队引用失效未全覆盖" date="2026-12-15" sub="true" question="打开复用后，如何证明结果一致、计算确实减少？缓存失效后能否回退完整重算？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="推理正确性单元（基本完成）：跨轮复用真实落地——第一轮 23 Token 入 KV，第二轮复用 23 计算 17，num_computed_tokens=55，与完整重算 16 个 Token IDs 一致；从位置 0 校验缓存前缀与本轮 Token IDs，整段匹配才跳过计算，失配回退完整 Prefill；DELETE 缓存后从位置 0 完整重算与基线一致。排队中引用失效等场景未全覆盖；T04～T07 映射待做。" >}}
 - **已完成**：分开记录采样数、有效 KV 长度和实际复用长度，与完整重算逐 Token 对照并定位首次分歧；失配或引用失效时重新核算预算并完整 Prefill；手动释放后完整重算有真实证据（reused=0、computed=55）。
 - **仍未覆盖**：排队中引用失效（请求仍在等待时缓存被失效）等场景未全覆盖；T04 开启复用、T05 前缀中间变化、T06 历史裁剪、T07 末 Token 尚未进入 KV 的逐项映射待做。
 {{< /milestone >}}
 
-{{< milestone id="s2-3" code="S2-3" title="FIFO、Scheduler 与请求状态" status="next" status_label="◎ 部分完成 · 状态机与可观测性待补" date="2026-12-15" sub="true" question="两条请求同时到达，谁先执行？状态迁移与分段耗时是否可解释？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" summary="请求与资源生命周期单元（部分完成）：FIFO 单执行槽接入 ThreadingHTTPServer，两条后台 curl 的 Token 事件不交错、按提交顺序串行；acquire / release 与 finally 释放保证执行槽归还。完整请求状态机（waiting / running / finished / cancelled / failed）与可观测性指标自本阶段起补齐。" >}}
-- **已完成**：FIFO 单槽调度真实证据（两并发请求按提交顺序串行）；执行槽持有至 SSE 写完。
-- **待补齐**：完整状态机与状态迁移 / 异常事件记录；到达 / 入队 / 开始 / 结束时间与排队 / Prefill / Decode 分段耗时、TTFT / TPOT / 吞吐等可观测性指标自本阶段逐步补充（保留现有指标）。
+{{< milestone id="s2-3" code="S2-3" title="FIFO、Scheduler 与请求状态" status="next" status_label="◎ 部分完成 · 状态机与真实 HTTP 终态已验收，分段耗时与可观测性指标待补" date="2026-12-16" sub="true" question="两条请求同时到达，谁先执行？状态迁移与分段耗时是否可解释？" note1_title="手搓推理系统 03 · 请求状态机与 TTL 惰性淘汰" note1_url="/inference-systems/squid-serving-03-request-state-ttl/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="请求与资源生命周期单元（部分完成）：RequestStateTracker 状态机（WAITING / RUNNING / CANCELLING / COMMITTING / FINISHED / CANCELLED / FAILED，终态不可再迁移）接入真实 FIFO 与 HTTP，每个 request_id 保留完整迁移历史；release 只归还执行槽，finish / fail 显式标终态，预算拒绝 503 在真实 HTTP 中记 FAILED 且不新增历史。分段耗时、TTFT / TPOT、队列与执行时间等可观测性指标仍待补齐。" >}}
+- **已完成**：release / finish / fail 三动作分离；状态机合法 / 非法迁移、终态不可重入、重复注册以注入假时钟逐项验证；真实 HTTP 正常完成、并发提交与预算拒绝终态有证据；FIFO 单槽调度真实证据保留（笔记 02：两并发请求按提交顺序串行）。
+- **待补齐**：排队 / Prefill / Decode 分段耗时、TTFT / TPOT / 吞吐、到达 / 入队 / 开始 / 结束时间等可观测性指标（状态迁移历史已有记录，指标汇总未补齐；保留现有指标）。
 {{< /milestone >}}
 
-{{< milestone id="s2-4" code="S2-4" title="KV 预算、Session 占用与释放" status="next" status_label="◎ 部分完成 · 自动淘汰待补" date="2026-12-15" sub="true" question="预算不足时请求是否被明确拒绝？释放之后预算是否真的归还？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" summary="请求与资源生命周期单元（部分完成）：KV 专用预算不与权重和临时工作区混账；请求开始预留增量、提交时按真实 tensor 字节转长期占用；小预算下两请求均在 SSE 前返回 insufficient_memory 503 且不扣预留；手动 DELETE 释放 5,275,648 B 并归还预算。自动淘汰未完成；T08 映射待做。" >}}
-- **已完成**：预算账本真实证据（总预算 67,108,864 B；DELETE 后 kv_cache_bytes=12,615,680 B、budget_available_bytes=54,493,184 B）；释放执行槽后保留的 KV 仍计入预算。
-- **待补齐**：TTL / LRU / 内存压力等自动淘汰策略；T08 输入超预算的逐项映射待做。
+{{< milestone id="s2-4" code="S2-4" title="KV 预算、Session 占用与释放" status="next" status_label="◎ 部分完成 · TTL 已验收，LRU / 内存压力淘汰待补" date="2026-12-16" sub="true" question="预算不足时请求是否被明确拒绝？释放之后预算是否真的归还？" note1_title="手搓推理系统 03 · 请求状态机与 TTL 惰性淘汰" note1_url="/inference-systems/squid-serving-03-request-state-ttl/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="请求与资源生命周期单元（部分完成）：KV 专用预算与真实 tensor 字节账本保留（笔记 02）；TTL 闲置过期已验收——now - last_used >= ttl_seconds，save / get 刷新 last_used，过期删除 KV Entry 并归还预算，Session 文本历史保留，下一请求回退完整重算并重建 KV 与预算（真实请求验证 reused=0、computed=55）。当前为惰性淘汰（get 前 evict_expired），后台主动巡检、LRU 与内存压力触发未实现；T08 映射待做。" >}}
+- **已完成**：TTL 真实请求验证（TTL=2s，等 3 秒后第二轮 reused=0、num_computed_tokens=55、kv_cache_bytes=12,615,680 B、budget_available_bytes=54,493,184 B，文本历史参与完整重算）；锁边界拆清消除自死锁（公共入口加锁、_locked 内层不重复加锁）；预算账本与手动 DELETE 证据见笔记 02（总预算 67,108,864 B；小预算 503 不扣预留）。
+- **待补齐**：后台主动巡检淘汰、LRU、内存压力触发策略；T08 输入超预算的逐项映射待做。
 {{< /milestone >}}
 
-{{< milestone id="s2-5" code="S2-5" title="SSE、取消、超时与背压" status="next" status_label="◎ 部分完成 · 取消 / 超时 / 背压待补" date="2026-12-15" sub="true" question="客户端断开或读得太慢时，服务端是否还在继续计算和写？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" summary="请求与资源生命周期单元（部分完成）：真实 HTTP SSE 增量输出与提交顺序已落地（提交成功后才发最终 done）。取消、超时、慢客户端背压、输出队列与异常 / 提交竞争未完成。" >}}
-- **已完成**：SSE 增量事件、finish_reason 与提交顺序有真实证据。
-- **待补齐**：取消、超时、慢客户端背压、输出队列；异常与提交竞争（当前执行槽持有至 SSE 写完，无独立输出队列）。
+{{< milestone id="s2-5" code="S2-5" title="SSE、取消、超时与背压" status="next" status_label="◎ 部分完成 · 取消与背压最小闭环已完成，完整请求超时待补" date="2026-12-16" sub="true" question="客户端断开或读得太慢时，服务端是否还在继续计算和写？" note1_title="手搓推理系统 03 · 请求状态机与 TTL 惰性淘汰" note1_url="/inference-systems/squid-serving-03-request-state-ttl/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="请求与资源生命周期单元（部分完成）：客户端主动取消（POST /v1/cancel，SSE 头提前返回 X-Request-ID）、断连处理、CANCELLING / CANCELLING→CANCELLED、取消不提交 Session、begin_commit 提交与取消互斥已实现；StreamEventBuffer 有界缓冲 + SSEWriter 后台线程，输出写入超时与慢客户端背压成立（不静默覆盖 / 丢弃 Token）。完整请求执行超时、生产级背压调优与输出队列性能验收未完成。" >}}
+- **已完成**：等待中取消移出队列、执行中取消经 CANCELLING 由 release 清理进 CANCELLED，重复取消与终态后取消被拒绝；真实并发取消（FakeModel 阻塞 Prefill）finish_reason=cancelled 且 SessionStore 无历史；慢客户端填满缓冲、写入超时明确拒绝（QueueFullError），Writer 原始异常区分断连与普通失败；复查修正 DELETE 失败终态、错误事件自身背压、Writer 错误不一律按断连三个异常分支；SSE 增量与提交顺序证据保留（笔记 02）。
+- **待补齐**：完整请求执行超时（与已实现的输出写入超时是两回事）；生产级背压调优与输出队列性能验收（默认 output_queue_size=64、output_put_timeout_seconds=1.0 为可调配置，不是所有负载的最佳值）。
 {{< /milestone >}}
 
-{{< milestone id="s2-6" code="S2-6" title="Continuous Batching：从静态 Batch 到调度步" status="planning" status_label="规划中 · S2-3～5 补齐后进入，先 S2-6A" note1_title="手搓推理系统 01 · 架构设计与验收清单" note1_url="/inference-systems/squid-serving-01-architecture/" question="两个不同历史长度的请求，能否在同一次 forward 正确执行并动态加入退出？" summary="多请求推理机制单元（未开展）：内部四步 A 静态 Batch → B 变长 Batch → C Continuous Batching → D 调度策略，不另计数。在独立 Model Executor / 模型适配路径处理逐请求 position IDs、有效 KV 长度、padding、causal mask 与动态加入退出；原 V4 单请求实现保留作正确性参照。" >}}
+{{< milestone id="s2-6" code="S2-6" title="Continuous Batching：从静态 Batch 到调度步" status="planning" status_label="规划中 · S2-3～5 补齐后进入，先 S2-6A" sub="true" note1_title="手搓推理系统 01 · 架构设计与验收清单" note1_url="/inference-systems/squid-serving-01-architecture/" question="两个不同历史长度的请求，能否在同一次 forward 正确执行并动态加入退出？" summary="多请求推理机制单元（未开展）：内部四步 A 静态 Batch → B 变长 Batch → C Continuous Batching → D 调度策略，不另计数。在独立 Model Executor / 模型适配路径处理逐请求 position IDs、有效 KV 长度、padding、causal mask 与动态加入退出；原 V4 单请求实现保留作正确性参照。" >}}
 - **A 静态 Batch**：固定等长输入组批 forward，与逐请求串行结果逐 Token 对照。
 - **B 变长 Batch**：逐请求 position IDs、有效 KV 长度、padding 与 causal mask；V4 统一 past_len 不能直接承接混合历史长度；padding 不得写成有效历史。
 - **C Continuous Batching**：调度步决定 Prefill / Decode / 等待 / 结束释放与资源不足暂停，状态覆盖 waiting / running / finished / cancelled / failed；最终证明两个不同历史长度请求在同一次 forward 正确执行并支持动态加入退出。
@@ -555,7 +556,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **源码对照**：vLLM V1 调度步、batch 构造与变长处理（版本待固定 / 待研读）。
 {{< /milestone >}}
 
-{{< milestone id="s2-7" code="S2-7" title="Paged KV 与 Block Manager" status="planning" status_label="规划中 · 未开展" note1_title="手搓推理系统 01 · 架构设计与验收清单" note1_url="/inference-systems/squid-serving-01-architecture/" question="物理块不够时，已准入的请求怎样继续生成？" summary="多请求推理机制单元（未开展）：内部四步 A Block Manager → B 真实 Paged KV → C 容量管理 → D 资源生命周期，不另计数。有限容量物理 KV Block Pool、逻辑 Token Block、Block Table、分配 / 读取 / 增量写回 / 引用 / 释放与碎片统计；完成后才能宣称 Continuous Batching + 真实 Paged KV 已验收，连续 KV 只是中间迭代而非最终交付。" >}}
+{{< milestone id="s2-7" code="S2-7" title="Paged KV 与 Block Manager" status="planning" status_label="规划中 · 未开展" sub="true" note1_title="手搓推理系统 01 · 架构设计与验收清单" note1_url="/inference-systems/squid-serving-01-architecture/" question="物理块不够时，已准入的请求怎样继续生成？" summary="多请求推理机制单元（未开展）：内部四步 A Block Manager → B 真实 Paged KV → C 容量管理 → D 资源生命周期，不另计数。有限容量物理 KV Block Pool、逻辑 Token Block、Block Table、分配 / 读取 / 增量写回 / 引用 / 释放与碎片统计；完成后才能宣称 Continuous Batching + 真实 Paged KV 已验收，连续 KV 只是中间迭代而非最终交付。" >}}
 - **A Block Manager**：Block Pool、Block Table 与引用计数；分配 / 读取 / 增量写回 / 释放路径真实。
 - **B 真实 Paged KV**：Block Table 必须真实参与读写与释放、有效新 KV 写回物理块；允许临时 gather 为连续 KV，但不长期另存每请求完整连续副本；padding 不得写成有效历史。
 - **C 容量管理**：定义上下文上限 / max_new_tokens / 准入与等待原因；空池容纳不下的请求明确拒绝；可按 prompt + max_new_tokens 预留逻辑额度、物理块按需分配；优先淘汰无活跃引用缓存以保证已准入请求继续生成，不允许永久互等。
@@ -563,7 +564,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **源码对照**：vLLM V1 KV Cache Manager / Block Pool（版本待固定 / 待研读）；Paged Attention Kernel 留到 S3 或后续。
 {{< /milestone >}}
 
-{{< milestone id="s2-8" code="S2-8" title="Prefix Sharing 与 Radix Cache" status="planning" status_label="规划中 · 未开展" note1_title="手搓推理系统 01 · 架构设计与验收清单" note1_url="/inference-systems/squid-serving-01-architecture/" question="哪些前缀可以共享？共享之后如何证明计算真的被跳过？" summary="多请求推理机制单元（未开展）：内部四步 A 公共前缀识别 → B 共享物理块 → C 分支与淘汰 → D Radix Tree，不另计数。只实现 Prefix Cache / RadixAttention 核心思想，接入已有 Block Table 与 Scheduler，管理引用计数 / 淘汰 / 取消 / 异常释放与共享前缀后的新分支，不复制完整 SGLang。" >}}
+{{< milestone id="s2-8" code="S2-8" title="Prefix Sharing 与 Radix Cache" status="planning" status_label="规划中 · 未开展" sub="true" note1_title="手搓推理系统 01 · 架构设计与验收清单" note1_url="/inference-systems/squid-serving-01-architecture/" question="哪些前缀可以共享？共享之后如何证明计算真的被跳过？" summary="多请求推理机制单元（未开展）：内部四步 A 公共前缀识别 → B 共享物理块 → C 分支与淘汰 → D Radix Tree，不另计数。只实现 Prefix Cache / RadixAttention 核心思想，接入已有 Block Table 与 Scheduler，管理引用计数 / 淘汰 / 取消 / 异常释放与共享前缀后的新分支，不复制完整 SGLang。" >}}
 - **A 公共前缀识别**：只复用从位置 0 起、具完整因果历史的精确前缀，不复用滑动裁剪后的会话后缀；缓存命名空间含权重版本 / tokenizer 词表语义 / dtype / RoPE 位置语义 / 执行配置（后续 adapter 须加入身份或整体失效）。
 - **B 共享物理块**：块身份含此前完整前缀；只共享已填满且不可变的块，未满尾块请求私有；复用长度先向下对齐完整块；全部 Prompt 命中时保守保留至少一个 token 重算以产出下一轮 logits；分别记录命中长度 / 真实跳过计算 / 重算 token，区分逻辑命中、物理复用与跳过计算，不虚报节省。
 - **C 分支与淘汰**：分支分配私有块（不要求 CoW）；ref_cnt 只表活跃引用，零引用前缀块可按策略保留再淘汰，被引用块不可回收；区分请求释放与缓存淘汰，warm cache 请求结束不要求内存归零；清空索引并结束全部请求后物理块回到可分配，预分配池本身可继续占用设备内存。
@@ -571,7 +572,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **源码对照**：SGLang Radix Cache（版本待固定 / 待研读）。
 {{< /milestone >}}
 
-{{< milestone id="s2-9" code="S2-9" title="综合验收：四组对照与能力边界" status="planning" status_label="规划中 · 未开展" note1_title="手搓推理系统 00 · 运行时演进思路" note1_url="/inference-systems/squid-serving-00-runtime/" question="每加一个机制，正确性、资源、吞吐与延迟各自变了什么？" summary="综合验收单元（未开展）：同模型 / 同设备 / 同 dtype / 同输入 / 同解码参数 / 可重放到达轨迹下，独立对照四组实现——A 串行 + 连续 KV、B Continuous Batching + 连续 KV、C Continuous Batching + Paged KV、D Continuous Batching + Paged KV + Prefix Sharing；分别评估正确性、资源、吞吐、延迟分布与公平性；允许得出当前规模下调度 / 共享开销大于收益的结论。" >}}
+{{< milestone id="s2-9" code="S2-9" title="综合验收：四组对照与能力边界" status="planning" status_label="规划中 · 未开展" sub="true" note1_title="手搓推理系统 00 · 运行时演进思路" note1_url="/inference-systems/squid-serving-00-runtime/" question="每加一个机制，正确性、资源、吞吐与延迟各自变了什么？" summary="综合验收单元（未开展）：同模型 / 同设备 / 同 dtype / 同输入 / 同解码参数 / 可重放到达轨迹下，独立对照四组实现——A 串行 + 连续 KV、B Continuous Batching + 连续 KV、C Continuous Batching + Paged KV、D Continuous Batching + Paged KV + Prefix Sharing；分别评估正确性、资源、吞吐、延迟分布与公平性；允许得出当前规模下调度 / 共享开销大于收益的结论。" >}}
 - **四组对照**：A 串行 + 连续 KV（当前串行服务）、B CB + 连续 KV、C CB + Paged KV、D CB + Paged KV + Prefix Sharing；同一实现局部进化而来，不是四个独立引擎。
 - **负载覆盖**：单请求与多请求、长短混合、随机到达 / 动态退出、cold / warm cache、零共享 / 重共享前缀、取消 / 超时 / 异常 / 资源耗尽、缓存失效后完整重算；固定随机种子或可重放到达轨迹；区分只验证状态机的虚拟执行器与真实 V4 执行。
 - **指标与评估**：TTFT 从请求到达算到首 token 对外产出（含排队），TPOT 明确统计范围（少于两个输出 token 记不适用）；总吞吐 / 逐请求等待 / 延迟分布 / KV 与临时内存；Prefix Cache 记录命中率 / 实际节省 Prefill tokens / 共享私有块与引用计数；调度 / 分配 / 共享 / 释放 / 淘汰可追踪；保留无饥饿或有界等待测试条件，第一版若不做强公平保证须明确边界。
@@ -579,18 +580,23 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **源码总结**：DeepInfer / vLLM / SGLang 三方综合对照，总结手搓机制与工业实现的差异与能力边界；不用教学实现冒充生产能力。
 {{< /milestone >}}
 
-{{< milestone id="mini-vllm" code="↳ 第三阶段主干实践" title="Squid-Serving：手搓单一主干推理引擎（vLLM / SGLang 对照）" status="next" status_label="◎ 施工中 · 34 项单元测试与真实 HTTP 证据" date="2026-12-15" sub="true" question="如果清空上一轮的 KV，下一轮还能接着聊吗？打开复用后，如何证明结果一致、计算确实减少了？" note1_title="手搓推理系统 02 · 第一次 HTTP SSE" note1_url="/inference-systems/squid-serving-02-first-sse/" note2_title="手搓推理系统 01 · 架构设计与验收清单" note2_url="/inference-systems/squid-serving-01-architecture/" summary="S2 的实践与证据卡（施工中，不计入主里程碑）：真实 Qwen3-0.6B HTTP SSE、多轮 Session、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动 DELETE 释放重算已落地，34 项单元测试通过，双后台请求并发、小预算 503 与真实 KV 字节账本已验证；对应 S2-0～2 基本完成、S2-3～5 部分完成；Continuous Batching、自动淘汰、取消 / 超时 / 背压与性能验收未完成，不能写成生产就绪或 S2 全部完成。" >}}
+{{< milestone id="mini-vllm" code="↳ 第三阶段主干实践" title="Squid-Serving：手搓单一主干推理引擎（vLLM / SGLang 对照）" status="next" status_label="◎ 施工中 · 60 项单元测试与真实 HTTP / 取消 / TTL / 背压证据" date="2026-12-16" sub="true" question="如果清空上一轮的 KV，下一轮还能接着聊吗？打开复用后，如何证明结果一致、计算确实减少了？" note1_title="手搓推理系统 03 · 请求状态机与 TTL 惰性淘汰" note1_url="/inference-systems/squid-serving-03-request-state-ttl/" note2_title="手搓推理系统 02 · 第一次 HTTP SSE" note2_url="/inference-systems/squid-serving-02-first-sse/" summary="S2 的实践与证据卡（施工中，不计入主里程碑）：真实 Qwen3-0.6B HTTP SSE、多轮 Session、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动 DELETE 释放重算已落地（笔记 02）；请求状态机与真实 HTTP 终态、TTL 闲置过期、客户端取消与提交互斥、StreamEventBuffer / SSEWriter 有界背压已落地（笔记 03），当前全量 60 项单元测试通过；对应 S2-0～2 基本完成、S2-3～5 部分完成；完整请求超时、分段耗时与可观测性、LRU / 内存压力淘汰、Continuous Batching 与性能验收未完成，不能写成生产就绪或 S2 全部完成。" >}}
 - **工程分工**　`squid-llms` 提供 V4 模型、权重加载与串行生成基线。独立仓库 `squid-serving` 复用模型实现，负责会话、调度、执行、资源管理和流式输出。保留 `mini-vllm` 作为原有页面锚点。
 - **定位与类比**：手搓 Transformer 先完成稳定主干，再替换 Attention / Norm / FFN；手搓推理引擎同理，先完成请求调度、模型执行、KV 管理与输出，再逐局部替换 Scheduler、KV Store、Attention Backend、Output Processor。vLLM 与 SGLang 都具备调度、分页 KV 与前缀复用；本项目用 vLLM 对照调度与分页管理、用 SGLang 对照 Radix 前缀复用，这只是学习侧重点，不是两者的独占功能划分。所有机制都在同一个引擎上逐步加入，不分别重写一套 vLLM 和一套 SGLang。
 - **前置依赖**：S0 性能测量口径与已验收的 V4 / Qwen3-0.6B 串行贪心基线；DeepInfer / vLLM / SGLang 源码研读作为对照贯穿，不作启动前置。本卡是 S2 的实践与证据卡，不计入主里程碑数量。
-- **阶段对应（旧 M0～M3 → S2 子阶段）**：M0 核心链路（独立请求 / 多轮完整重算 / 跨轮复用）→ S2-0～S2-5；M1 变长 Batch + Continuous Batching → S2-6；M2 真实 Paged KV + 容量前进保证 → S2-7；M3 Radix 前缀 KV 复用 → S2-8；综合对照与累计验收 → S2-9。M 编号是系列内部迭代的历史编号，S2-x 是导图子阶段，两套编号不冲突；机制边界与验收细则见各 S2 子卡。
-- **真实证据（2026-12-15，笔记 02）**：
-  - 34 项单元测试通过（含 Session 隔离、前缀回退等 20 passed）；真实 Qwen3-0.6B HTTP SSE 增量输出；
+- **阶段对应（旧 M0～M3 → S2 子阶段）**：M0 核心链路（独立请求 / 多轮完整重算 / 跨轮复用）→ S2-0～S2-5；M1 变长 Batch + Continuous Batching → S2-6；M2 真实 Paged KV + 容量前进保证 → S2-7；M3 Radix 前缀 KV 复用 → S2-8；综合对照与累计验收 → S2-9。M 编号是系列内部迭代的历史编号，S2-x 是导图子阶段，两套编号不冲突；机制边界与验收细则见各 S2 子卡。设计参考见[手搓推理系统 01 · 架构设计与验收清单](/inference-systems/squid-serving-01-architecture/)。
+- **真实证据（笔记 02，2026-12-15，生成与 KV 基线）**：
+  - 当时 34 项单元测试通过（历史推进记录，含 Session 隔离、前缀回退等 20 passed）；真实 Qwen3-0.6B HTTP SSE 增量输出；
   - 跨轮复用：第一轮 16 输入 + 8 生成 = 23 Token 入 KV，第二轮 40 输入复用 23 计算 17，两条路径 num_computed_tokens=55，与完整重算 16 个 Token IDs 一致；
   - FIFO：两条后台 curl 的 Token 事件不交错，按提交顺序串行；
   - KV 预算：总预算 67,108,864 B；小预算下两请求均在 SSE 前返回 insufficient_memory 503 且不扣预留；
   - 手动释放：DELETE /v1/sessions/{id}/cache 释放 5,275,648 B，随后完整重算 reused=0、computed=55、kv_cache_bytes=12,615,680 B、budget_available_bytes=54,493,184 B。
-- **缺口与边界**：取消 / 超时 / 慢客户端背压 / 输出队列未实现（执行槽持有至 SSE 写完）；自动淘汰（TTL / LRU / 压力触发）留后续；排队中引用失效未全覆盖；T01～T10 逐项映射待做（用例对应见下）；Continuous Batching / Paged KV / Prefix Sharing 未开展；性能验收未做，`reused_token_count` 是逻辑跳过而非实测加速；不能写成生产就绪或 S2 全部完成。
+- **最新证据（笔记 03，2026-12-16，状态机 / TTL / 取消与背压）**：
+  - 当前全量 60 项单元测试通过（推进 38→40→41→44→48→52→53→57→60，旧数字仅作历史推进记录）；
+  - RequestStateTracker 迁移历史与真实 HTTP 终态（预算拒绝 503 记 FAILED 且不新增历史）；
+  - TTL 闲置过期真实请求验证：reused=0、computed=55，文本历史保留并完整重算，预算归还后重建；
+  - 真实 HTTP 取消不提交 Session、提交与取消互斥；慢客户端触发有界背压，写入超时明确失败。
+- **缺口与边界**：完整请求执行超时未实现（与已实现的输出写入超时是两回事）；后台主动巡检、LRU / 内存压力淘汰未实现（当前为 TTL 惰性淘汰）；分段耗时、TTFT / TPOT 与可观测性指标待补；排队中引用失效未全覆盖；T01～T10 逐项映射待做（用例对应见下）；Continuous Batching / Paged KV / Prefix Sharing 未开展；性能验收未做，`reused_token_count` 是逻辑跳过而非实测加速；不能写成生产就绪或 S2 全部完成。
 - **T01～T10 用例对应（映射待做）**：T01 首步 EOS、T02 长度上限 1 → S2-0；T03 关闭跨轮复用、T09 两 Session 交替、T10 done 后立即追问 → S2-1；T04 开启复用、T05 前缀中间变化、T06 历史裁剪、T07 末 Token 尚未进入 KV → S2-2；T08 输入超预算 → S2-4。部分行为已有真实证据（笔记 02），但逐项映射与回归记录未成文，不能把“最小服务已跑通”写成全部验收。[验收清单 T01～T10](/inference-systems/squid-serving-01-architecture/#red-team-cases)。
 - **第一版范围（2026-12-14 修订）**　按第 01 篇设计，多轮 Session 纳入 V1 验收。单次只执行一个请求（`batch=1`），同一会话可以连续发起多轮请求。固定一个 V4 / Qwen3 模型、单 Python 进程、单设备和 dtype，采用 FIFO、非抢占式调度、贪心生成与 HTTP + SSE。
 - **明确不做**：TP / PP / EP；CUDA / Triton 自定义 Kernel；MoE / MLA / MTP；量化与投机解码；全模型家族兼容；完整 vLLM / SGLang API 或 SGLang DSL；生产级高可用、鉴权与权限系统；Mamba / SSM 状态管理（最小机制见 `S1-E`；Serving 侧若支持须另行抽象 SequenceStateStore，不在本项目提前改造主干）。
@@ -1042,7 +1048,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
     steps="r0:R0–2:最小运行时与 Skill:planning,r3:R3–4:上下文与授权:planning,r5:R5–6:中断恢复与补偿:planning,r7:R7–8:审计与回归:planning,r9:R9:工程现场验收:planning"
 >}}
 
-{{< milestone id="r0" code="R0–2" title="最小运行时与 Skill" status="planning" question="模型说要调用工具，谁来检查参数、执行和叫停？" summary="先手搓一个能完成真实任务的 Agent 循环。模型接口可以接外部 API，也可以接 Squid-Serving。" >}}
+{{< milestone id="r0" code="R0–2" title="最小运行时与 Skill" status="planning" sub="true" question="模型说要调用工具，谁来检查参数、执行和叫停？" summary="先手搓一个能完成真实任务的 Agent 循环。模型接口可以接外部 API，也可以接 Squid-Serving。" >}}
 - **R0 最小循环**　跑通决策、执行、读取结果和下一步决策。给任务设步数、时间和 Token 上限，记录停止原因。
 - **R1 工具接入**　沿用同一套工具注册和结果格式，按下面的顺序逐个接入。每接通一个工具，先跑通正常调用，再分别验证参数错误、工具执行失败和结果缺失。当前工具验收后就可以进入下一步。
   1. 接一个普通 Python 函数，检查参数校验、异常和缺失的返回值。
@@ -1051,12 +1057,12 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **R2 Skill 工程**　按需发现与加载 Skill，明确输入输出、依赖、版本和冲突处理。升级后用同一任务回放，核对实际加载的版本。
 {{< /milestone >}}
 
-{{< milestone id="r3" code="R3–4" title="上下文与授权" status="planning" question="工具返回的文字里夹了一条指令，谁决定能不能执行？" summary="把任务指令、参考材料、工具观测和授权分开处理。模型提出操作，执行层核对权限。" >}}
+{{< milestone id="r3" code="R3–4" title="上下文与授权" status="planning" sub="true" question="工具返回的文字里夹了一条指令，谁决定能不能执行？" summary="把任务指令、参考材料、工具观测和授权分开处理。模型提出操作，执行层核对权限。" >}}
 - **R3 上下文管理**　固定窗口预算，比较截断、摘要和检索。记录哪些证据进入本轮、哪些被丢弃，复查它们对任务结果的影响。第八阶段单独评估检索质量，第九阶段再验证跨会话记忆。
 - **R4 权限与隔离**　限定工作目录、读写能力和审批有效期。验证只读任务、用户拒绝、授权过期和工具返回无关指令时，执行层能否阻止越权并留下记录。
 {{< /milestone >}}
 
-{{< milestone id="r5" code="R5–6" title="中断恢复与补偿" status="planning" question="工具已经执行成功，回执却丢了，恢复后还调一次吗？" summary="在调用前、执行后和状态落盘前分别中断，观察哪些步骤可以重试，哪些需要先查证。" >}}
+{{< milestone id="r5" code="R5–6" title="中断恢复与补偿" status="planning" sub="true" question="工具已经执行成功，回执却丢了，恢复后还调一次吗？" summary="在调用前、执行后和状态落盘前分别中断，观察哪些步骤可以重试，哪些需要先查证。" >}}
 - **R5 任务状态与快照**　保存任务阶段和已确认的结果。每次工具调用还要记录任务标识 `task_id`、调用标识 `tool_call_id`、输入版本 `input_version` 或输入哈希 `input_hash`、尝试次数 `attempt` 和副作用状态 `side_effect_status`。同一次逻辑调用重试时沿用调用标识，递增尝试次数。
   - 初始状态为“未开始”。发出有副作用的请求前，先把“结果不明”和本次尝试次数写入快照。确认成功后，把“已执行成功”和回执一起保存。
   - 分别测试暂停、取消、进程重启和恢复前外部状态变化。重点模拟工具已执行成功、回执尚未落盘时进程退出，检查恢复后能否避免重复执行。
@@ -1067,12 +1073,12 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **补偿验收**　对需要补偿的操作，再中断并恢复一次，验证同一副作用只补偿一次。
 {{< /milestone >}}
 
-{{< milestone id="r7" code="R7–8" title="审计与回归" status="planning" question="换了模型或 Skill，怎样找出第一次走偏的地方？" summary="同一批任务逐次回放，沿执行记录定位分歧，核对最终产物。" >}}
+{{< milestone id="r7" code="R7–8" title="审计与回归" status="planning" sub="true" question="换了模型或 Skill，怎样找出第一次走偏的地方？" summary="同一批任务逐次回放，沿执行记录定位分歧，核对最终产物。" >}}
 - **R7 执行记录**　串起模型与 Skill 版本、上下文来源、工具参数、审批、状态变化和费用。敏感信息脱敏，保留可核对的证据引用。
 - **R8 回归评估**　每次只替换模型、Skill 或运行策略中的一项。比较成功率、误操作、恢复率、人工介入和总成本。固定版本对照成熟框架的工具调用、快照和恢复路径。
 {{< /milestone >}}
 
-{{< milestone id="r9" code="R9" title="工程现场验收" status="planning" question="换一个人，能凭证据复核这次排查吗？" summary="用系统扫描与生产排查验收 Squid-Agent Runtime。交付工具、可复现实例、审计记录和回归集。" >}}
+{{< milestone id="r9" code="R9" title="工程现场验收" status="planning" sub="true" question="换一个人，能凭证据复核这次排查吗？" summary="用系统扫描与生产排查验收 Squid-Agent Runtime。交付工具、可复现实例、审计记录和回归集。" >}}
 挑一套有已知依赖的样例系统和一份可重放的故障现场。核对扫描结果、定位证据、遗漏项和只读边界，再注入一次工具失败，检查恢复后结论是否仍有依据。
 
 已有实践见[系统扫描 Skill](/scan-skill/introduction/)和[生产排查 Skill](/incident-skill/introduction/)。学习辅助可作为迁移案例。

@@ -10,7 +10,7 @@ featured = 2
 
 **这里讨论的是 LLM Inference / Serving，不是 Chain-of-Thought 或逻辑推理能力。**
 
-**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)和[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)。当前已跑通真实 Qwen3-0.6B 的 HTTP SSE、多轮 Session、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动淘汰后的完整重算，完成 34 项单元测试和最小并发验证；尚无 Continuous Batching、自动淘汰策略或性能验收结果。
+**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)、[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)和[第 03 篇：请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/)。当前已跑通真实 Qwen3-0.6B 的 HTTP SSE、多轮 Session、跨轮 KV 复用、FIFO 与请求终态、KV 预算、TTL 自动过期、客户端取消及 SSE 背压，完成 60 项单元测试；完整请求超时、后台主动淘汰、Continuous Batching 和性能验收尚未实现。
 
 {{< series_status >}}
 
@@ -30,7 +30,8 @@ featured = 2
 | 主题 | 对应路线图 | 状态 |
 | --- | --- | --- |
 | [Squid-Serving 第一版架构设计](/inference-systems/squid-serving-01-architecture/) | 第三阶段主干实践 | 设计稿已完成 |
-| [Squid-Serving 最小生成、Session、FIFO 与 KV 预算](/inference-systems/squid-serving-02-first-sse/) | 第三阶段主干实践 | 已跑通 HTTP SSE、跨轮 KV 复用、单槽 FIFO、KV 预算与手动淘汰重算；自动策略未接入 |
+| [Squid-Serving 最小生成、Session 与 KV 复用](/inference-systems/squid-serving-02-first-sse/) | 第三阶段主干实践 | 已跑通 HTTP SSE、跨轮 KV 复用、单槽 FIFO、KV 预算与手动淘汰重算 |
+| [Squid-Serving 请求状态与 TTL 生命周期](/inference-systems/squid-serving-03-request-state-ttl/) | 第三阶段主干实践 | 已跑通请求终态、TTL 自动过期、预算释放与完整重算；取消与背压待补 |
 | Prefill / Decode、KV Cache 与 Paged KV | 第三阶段 S0～S9 与主干实践 | 规划中 |
 | Continuous Batching 与 Radix 前缀复用 | 第三阶段主干实践内部迭代 | 规划中 |
 | 异构单卡适配与约 27B 单卡验收 | 第四阶段 | 规划中 |
