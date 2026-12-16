@@ -187,6 +187,7 @@
   },
   "active": "9dbe826771160c38",
   "lastOpenFiles": [
+    "experiments/squid-serving-language-vs-design.md",
     "inference-systems/squid-serving-01-architecture.md",
     "inference-systems/squid-serving-02-first-sse.md",
     "llm/手搓LLM笔记00-立项书.md",
@@ -222,7 +223,6 @@
     "reviews/llm-cognitive-blindspot-audit/2026-12-11",
     "reviews/llm-cognitive-blindspot-audit",
     "reviews",
-    "llm/手搓LLM笔记36-V5-Forge-Linear-Attention.md",
     "llm/llm-05-a4-calc-loss-batch.jpg",
     "llm/llm-05-a4-generate.jpg",
     "llm/llm-11-structured-sparsity.png",

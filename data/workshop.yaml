@@ -111,6 +111,11 @@ firsts:
 
 # 执行进度与研究结论分开。状态、观测和问题链接复用 lab.yaml。
 experiments:
+  squid-serving-language-vs-design:
+    run: design
+    name: Squid-Serving 语言与设计对照
+    design: 保持逐 Token 输出一致，分别改调度设计、换实现语言，比较吞吐量和延迟达标时的最大并发。
+    observation: 等第一版 Python 服务层收官后再测。
   llm-15-weight-space-arithmetic:
     run: done
     name: 权重空间算术

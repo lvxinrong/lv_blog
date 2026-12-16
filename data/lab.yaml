@@ -123,6 +123,26 @@ questions:
         anchor: 3-compile当前最明显的吞吐收益
         text: 峰值分配从 691.67 MiB 变为约 690.85 MiB。两者接近，这次没有观察到明显的显存收益。
     boundary: 这是小模型、短序列下的观察。换成长上下文时，瓶颈会落在哪里？
+  - id: serving-overhead
+    title: Squid-Serving 换掉 Python，能多接多少请求？
+    status: 未执行
+    tone: open
+    experiment: squid-serving-language-vs-design
+    subject: 把换语言和改设计的收益分开测
+    steps:
+      - slug: squid-serving-language-vs-design
+        label: 先让 Python 和自己比
+        anchor: comparison
+        text: 保留第一版，先只改一处调度设计，再用 Rust 分别复现两种策略。
+      - slug: squid-serving-language-vs-design
+        label: 调整模型执行耗时
+        anchor: executor
+        text: 用模拟执行器找出服务层差异最明显的负载，再接回真实模型复测。
+      - slug: squid-serving-language-vs-design
+        label: 算一算能多接多少请求
+        anchor: metrics
+        text: 逐 Token 核对输出，比较同一延迟和失败率要求下的并发与有效吞吐。
+    boundary: 仅有实验大纲。待第一版收官后定位瓶颈，尚无跨语言性能数据。
 
 # 图表是笔记 38 §13.4–13.5 的固定快照，与自动更新的最新进展分开。
 # 每行依次为模型、MPS 中位数、CUDA 中位数。上限仅供从零起绘制刻度。
