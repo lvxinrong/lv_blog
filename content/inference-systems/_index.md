@@ -10,7 +10,7 @@ featured = 2
 
 **这里讨论的是 LLM Inference / Serving，不是 Chain-of-Thought 或逻辑推理能力。**
 
-**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)，完成静态模块图和已有 Session 的正常请求数据流设计。当前只有架构设计材料，尚无推理引擎实现代码、测试或性能验收结果；设计完成不等于系统已经完成。
+**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)和[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)。当前已跑通真实 Qwen3-0.6B 的 HTTP SSE、多轮 Session、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动淘汰后的完整重算，完成 34 项单元测试和最小并发验证；尚无 Continuous Batching、自动淘汰策略或性能验收结果。
 
 {{< series_status >}}
 
@@ -29,11 +29,11 @@ featured = 2
 
 | 主题 | 对应路线图 | 状态 |
 | --- | --- | --- |
-| [Squid-Serving 第一版架构设计](/inference-systems/squid-serving-01-architecture/) | 第三阶段主干实践 | 设计稿已完成，代码尚未实现 |
-| Squid-Serving 单请求基线 | 第三阶段主干实践 | 规划中 |
+| [Squid-Serving 第一版架构设计](/inference-systems/squid-serving-01-architecture/) | 第三阶段主干实践 | 设计稿已完成 |
+| [Squid-Serving 最小生成、Session、FIFO 与 KV 预算](/inference-systems/squid-serving-02-first-sse/) | 第三阶段主干实践 | 已跑通 HTTP SSE、跨轮 KV 复用、单槽 FIFO、KV 预算与手动淘汰重算；自动策略未接入 |
 | Prefill / Decode、KV Cache 与 Paged KV | 第三阶段 S0～S9 与主干实践 | 规划中 |
 | Continuous Batching 与 Radix 前缀复用 | 第三阶段主干实践内部迭代 | 规划中 |
 | 异构单卡适配与约 27B 单卡验收 | 第四阶段 | 规划中 |
 | 设备池请求级路由与容量规划 | 第五阶段 | 规划中 |
 
-施工顺序以[实现导图](/roadmap/)为准；本系列笔记只在对应设计、实现或实验真实产生材料后开始写，不提前占坑、不伪造篇数。路线图状态不在发布设计笔记时自动升级。
+施工顺序以[实现导图](/roadmap/)为准；本系列笔记只在对应设计、实现或实验真实产生材料后开始写，不提前占坑、不伪造篇数。路线图状态不在发布设计或最小实现笔记时自动升级。
