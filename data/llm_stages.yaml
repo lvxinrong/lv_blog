@@ -32,6 +32,10 @@ stages:
     color: "#0e8f9c"
     range: "工具与规范"
   "8":
+    word: 信息检索
+    color: "#2563eb"
+    range: "IR-0～IR-9"
+  "9":
     word: Agent 协作
     color: "#7c4ddb"
     range: "多角色编排"

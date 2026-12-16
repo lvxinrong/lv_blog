@@ -10,7 +10,7 @@
       <a class="route-origin" href="#purpose">起点与阶段目标 <span aria-hidden="true">↘</span></a>
     </div>
     {{- /* 等高线只作插图。节点横轴为阶段顺序，高度不表示完成率。 */ -}}
-    <svg viewBox="0 0 660 190" class="route-terrain" role="group" aria-label="八阶段探索路径">
+    <svg viewBox="0 0 660 190" class="route-terrain" role="group" aria-label="{{ len $map.phases }} 个阶段的探索路径">
       <defs>
         <linearGradient id="ink" x1="0" x2="1" y1="0" y2="0">
           <stop stop-color="white" stop-opacity="0"/><stop offset=".08" stop-color="white"/>
@@ -24,18 +24,19 @@
         <path opacity=".15" d="M0 {{ add 150 (mul . 2) }} Q80 {{ add 72 (mul . 6) }} 162 {{ add 115 (mul . 3) }} T345 {{ add 104 (mul . 4) }} T530 {{ add 92 (mul . 4) }} T690 {{ add 94 (mul . 5) }}"/>
         {{- end }}
       </g>
-      {{- $ys := slice 128 106 62 88 44 61 37 24 }}
+      {{- $ys := slice 128 106 62 88 44 61 37 54 34 }}
+      {{- $stride := div 590.0 (sub (len $map.phases) 1) }}
       {{- range $i, $phase := $map.phases }}
-        {{- $x := add 35 (mul 84 $i) }}
+        {{- $x := add 35 (mul $stride $i) }}
         {{- $y := index $ys $i }}
         {{- if $i }}
-          <line class="route-segment" data-to="{{ .id }}" x1="{{ sub $x 84 }}" y1="{{ index $ys (sub $i 1) }}" x2="{{ $x }}" y2="{{ $y }}"/>
+          <line class="route-segment" data-to="{{ .id }}" x1="{{ sub $x $stride }}" y1="{{ index $ys (sub $i 1) }}" x2="{{ $x }}" y2="{{ $y }}"/>
         {{- end }}
       {{- end }}
       {{- range $i, $phase := $map.phases }}
         <a href="#{{ .id }}" aria-label="阶段 {{ add $i 1 }} · {{ .name }}" class="route-node">
           <title>{{ .name }}</title>
-          <g transform="translate({{ add 35 (mul 84 $i) }} {{ index $ys $i }})">
+          <g transform="translate({{ add 35 (mul $stride $i) }} {{ index $ys $i }})">
             <circle r="22" fill="transparent"/>
             <circle class="route-ring" r="12"/>
             <circle class="route-point" r="5"/>
