@@ -15,6 +15,11 @@
     const grid = guide.querySelector('.route-grid');
     const path = guide.querySelector('.route-path');
     const matrix = guide.querySelector('#matrix');
+    const workspace = guide.querySelector('.route-workspace');
+    const timeline = guide.querySelector('#timeline');
+    const log = timeline.querySelector('.journey-log');
+    const events = JSON.parse(timeline.dataset.notes);
+    const titles = JSON.parse(timeline.dataset.titles);
     const phaseName = {done: '已收官', active: '当前', planning: '规划'};
     const state = c => c.classList.contains('is-phase-done') ? 'done' :
         c.classList.contains('is-phase-active') ? 'active' : 'planning';
@@ -31,8 +36,6 @@
         return a;
     };
     const activeId = active.id;
-    const stamp = text(consoles[0], '.roadmap-phase-dates').match(/\d+年\d+月\d+日/);
-    if (stamp) guide.querySelector('[data-start]').textContent = stamp[0].replace(/[年月]/g, '.').replace('日','') + ' 启程';
 
     /* 新旧阶段之间有时先写说明，再放控制台。以分隔线和控制台共同划分归属。 */
     const groups = consoles.map(() => []);
@@ -155,6 +158,13 @@
                 later.append(el('summary','', '后续规划与交付边界'));
                 steps.append(later);
             }
+            const date = text(card, '.ms-date');
+            if (card.matches('.is-done') && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                const code = aliases[card.id] || text(card, '.ms-code').replace(/^↳\s*/, '');
+                const title = titles[card.id] || cards[card.id]?.[0] || mainNames.get(card.id) || text(card, '.ms-title');
+                events.push({date, code, title, href: '#' + card.id, main: mainNames.has(card.id),
+                    status: text(card, '.ms-status').replace(/^✓\s*/, '').split(' · ')[0]});
+            }
             const row = milestone(card, mainNames);
             (later || steps).append(row);
         }
@@ -184,18 +194,55 @@
         matrix.append(line);
     });
 
+    // 同日先列实验和子任务，再列主项。保留声明顺序，不以记录条数推算总完成率。
+    events.sort((a, b) => a.date.localeCompare(b.date) || Number(!!a.main) - Number(!!b.main));
+    const displayDate = date => date.replaceAll('-', '.');
+    if (events.length) {
+        const start = displayDate(events[0].date);
+        const end = displayDate(events.at(-1).date);
+        guide.querySelector('[data-start]').textContent = start + ' 启程';
+        timeline.querySelector('.journey-count').textContent = events.length + ' 条';
+        timeline.querySelector('.journey-range span').textContent = start + ' — ' + end;
+    }
+    let month, list;
+    for (const item of events) {
+        const key = item.date.slice(0, 7);
+        if (key !== month) {
+            month = key;
+            const heading = el('h3', '', key.slice(0, 4) + ' 年 ' + Number(key.slice(5)) + ' 月');
+            list = el('ol', '');
+            log.append(heading, list);
+        }
+        const li = el('li', item.main ? 'is-main' : '');
+        const a = el('a', '');
+        a.href = item.href;
+        const day = el('time', '', displayDate(item.date.slice(5)));
+        day.dateTime = item.date;
+        a.append(day, el('span', 'journey-code', item.code), el('span', 'journey-title', item.title),
+            el('small', '', item.status || '原文 ↗'));
+        li.append(a);
+        list.append(li);
+    }
+    timeline.querySelectorAll('[data-edge]').forEach(button => button.addEventListener('click', () => {
+        const items = log.querySelectorAll('a');
+        const node = button.dataset.edge === 'first' ? items[0] : items[items.length - 1];
+        node?.focus({preventScroll: true});
+        node?.scrollIntoView({block: 'nearest'});
+    }));
+
     guide.hidden = false;
     source.hidden = true;
     page.classList.add('route-ready');
     let selected = activeId;
     const views = guide.querySelectorAll('[data-view]');
-    function select(id, matrixMode) {
+    function select(id, view = 'card') {
         selected = id;
-        grid.hidden = matrixMode;
-        matrix.hidden = !matrixMode;
+        grid.hidden = view !== 'card';
+        matrix.hidden = view !== 'matrix';
+        workspace.classList.toggle('is-history', view === 'timeline');
         stages.forEach(p => p.hidden = p.id !== id);
         for (const a of guide.querySelectorAll('.route-path a, .route-node')) {
-            if (!matrixMode && a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
+            if (view === 'card' && a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
             else a.removeAttribute('aria-current');
         }
         const mark = path.querySelector('[aria-current]');
@@ -203,18 +250,23 @@
             path.scrollLeft += mark.getBoundingClientRect().left - path.getBoundingClientRect().left
                 + (mark.offsetWidth - path.clientWidth) / 2;
         }
-        views.forEach(a => a.setAttribute('aria-current', String((a.dataset.view === 'matrix') === matrixMode)));
+        views.forEach(a => a.setAttribute('aria-current', String(a.dataset.view === view)));
     }
     function follow(hash, scroll) {
         let id;
         try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
         const target = document.getElementById(id);
         if (!target || !guide.contains(target)) {
-            if (!id || id === 'top') select(activeId, false);
+            if (!id || id === 'top') select(activeId);
             return;
         }
         const stage = target.closest('.route-stage');
-        if (stage || target === matrix || id === 'route') select(stage?.id || selected, target === matrix);
+        if (target === matrix || target === timeline) select(selected, id);
+        else if (stage || id === 'route') select(stage?.id || selected);
+        log.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        if (target.matches('.route-step')) {
+            log.querySelector('a[href="#' + CSS.escape(id) + '"]')?.setAttribute('aria-current', 'location');
+        }
         for (let p = target; p && p !== guide; p = p.parentElement) {
             if (p.tagName === 'DETAILS') p.open = true;
         }
@@ -233,6 +285,6 @@
         follow(hash, !withinView);
     });
     window.addEventListener('hashchange', () => follow(location.hash, true));
-    select(activeId, false);
+    select(activeId);
     follow(location.hash, Boolean(location.hash));
 })();

@@ -92,6 +92,49 @@ cards:
   mini-vllm: [Squid-Serving · 手搓推理引擎]
   s3-long-context: [长上下文架构]
   i6: [Java 缺陷定位与修复, 训练损失下降，模型就能修复真实缺陷吗？]
+# 时间轴自动读取有日期的 done 卡。以下仅补足没有独立验收卡的立项与已完成实验。
+# 每行 [原文 slug, 编号, 已完成的具体内容]，日期及地址从 Hugo 原文获取。
+history_notes:
+  - [llm-00-proposal, 立项, 从零手搓一个 LLM]
+  - [llm-01-ch02, '01', 把文本变成数字]
+  - [llm-02-attention, '02', 手写注意力机制]
+  - [llm-03-mask-multihead, '03', 因果掩码与多头注意力]
+  - [llm-04-gpt-architecture, '04', 拼起 GPT 模型]
+  - [llm-05-pretrain-generate, '05', 预训练与生成]
+  - [llm-06-class-finetune, '06', 分类微调]
+  - [llm-07-instruction-finetune, '07', 指令微调]
+  - [nanochat-proposal, 立项, nanochat 立项书]
+  - [llm-07-2-switch-base, '07-2', 换底座做对照]
+  - [llm-07-3-lora-dose, '07-3', LoRA 剂量实验]
+  - [diy-llm-proposal, 立项, diy-llm 立项书]
+  - [llm-14-eval-resume, M5, 评估断点续跑]
+  - [llm-23-i4-multiturn-sft, I4, 多轮对话 SFT]
+  - [llm-24-i4-cot-sft, I4, 思维链 CoT-SFT]
+  - [llm-25-i4-dpo-preference, I4, DPO 偏好优化]
+  - [llm-28-i6-java-defect-repair, I6-1, Java 缺陷修复实验]
+  - [llm-29-i6-capability-layers-loss-boundary, I6-2, 能力分层与 Loss 边界]
+  - [llm-30-i6-3-java-basics, I6-3, Java 基础能力验证]
+  - [llm-31-i6-4b-capability-boundary, I6-4, 4B 基座对照]
+  - [llm-32-s0-performance-baseline, S0-A, 固化生成测量脚本]
+  - [llm-32-s0-performance-baseline, S0-B, 长短输入性能对照]
+  - [llm-32-s0-performance-baseline, S0-C, Model V3 性能基线]
+  - [llm-32-s0-performance-baseline, S0-D, 性能与显存统计口径]
+  - [squid-serving-01-architecture, 设计, 推理引擎第一版架构]
+  - [squid-serving-03-request-state-ttl, S2-3, 请求状态机与终态验证]
+  - [squid-serving-03-request-state-ttl, S2-4, TTL 惰性淘汰验证]
+  - [squid-serving-03-request-state-ttl, S2-5, 取消与背压最小闭环]
+  - [squid-serving-04-request-path-review, 复习, 重读单请求生命周期]
+  - [squid-serving-05-static-batch, 实验, B=2 固定长度组批对照]
+# 仅缩短展示文案，状态和时间始终取自验收卡。
+history_titles:
+  i2-windows: RTX 4070 Ti 实测
+  i3-model-v4: Model V4 兼容性审计
+  i6: 工程收官 · 真实修复暂缓
+  s1: 架构进阶主线验收
+  s2-0: 单请求生成基线
+  s2-1: 多轮历史重算基线
+  s2-2: KV 复用与回退基线
+
 questions:
   - [state, S1-D / E, s1-linear-attn]
   - [java, I6, i6]
