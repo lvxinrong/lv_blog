@@ -5,7 +5,7 @@ date = 2026-12-18T13:32:33+08:00
 lastmod = 2026-12-18
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "Static Batch", "KV Cache", "手搓推理系统"]
-summary = "完成单请求主干复习后，以真实 Qwen3-0.6B 验证 B=2 的共享 Prefill 与固定长度 Decode。两次串行 Forward 与一次 Batch Forward 在 Prefill 中逐值一致，完整生成中逐步 Token IDs 一致，Forward 次数由 8 次降为 4 次。最近一次全量回归 69 项通过。新增 FakeModel 逐行 EOS 后，静态 Batch 定向测试 5 项通过，尚未重跑全量。真实模型逐行 EOS、Session 组批、变长 Batch 与 HTTP 接入仍待完成。"
+summary = "完成单请求主干复习后，以真实 Qwen3-0.6B 验证 B=2 的共享 Prefill 与固定长度 Decode。两次串行 Forward 与一次 Batch Forward 在 Prefill 中逐值一致，完整生成中逐步 Token IDs 一致，Forward 次数由 8 次降为 4 次。新增 FakeModel 逐行 EOS 后，全量回归 70 项通过。真实模型逐行 EOS、Session 组批、变长 Batch 与 HTTP 接入仍待完成。"
 [cover]
     image = "covers/squid-serving-05-static-batch.jpg"
     alt = "手搓推理系统 05：从 B=1 到 B=2，第一次静态 Batch"
@@ -233,7 +233,7 @@ K / V[row:row+1]：才是在选择某个请求，并保留 batch=1 维
 
 ```text
 4 项静态 Batch 测试通过
-全量回归：69 passed
+全量回归：70 passed
 ```
 
 覆盖 B=2 与串行结果、B=1 兼容、零生成长度拒绝，以及每请求结果结构。
@@ -333,7 +333,7 @@ Batch 行数变化：[2, 1, 1]
 tests/test_static_batch.py：5 passed
 ```
 
-最近一次全量回归仍为 69 项；新增 EOS 测试后的全量结果尚未执行，因此这里不提前写成 70 项全量通过。
+新增 EOS 测试后，全量回归更新为 70 项通过，覆盖原有单请求、固定长度 Batch 与逐行 EOS 路径。
 
 ## 十一、关键认知更新：Decode 输入是 `[B_active, 1]`
 
@@ -427,7 +427,7 @@ next_tokens.shape[0]
 - 串行与 Batch 的逐步 Token 对照；
 - 每请求结果拆分；
 - FakeModel 的逐行 EOS、活跃行过滤和原始下标映射；
-- 静态 Batch 定向测试 5 项通过，最近一次全量回归 69 项通过。
+- 静态 Batch 定向测试 5 项通过，最近一次全量回归 70 项通过。
 
 尚未完成：
 

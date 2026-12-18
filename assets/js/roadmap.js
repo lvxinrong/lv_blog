@@ -18,6 +18,10 @@
     const workspace = guide.querySelector('.route-workspace');
     const timeline = guide.querySelector('#timeline');
     const log = timeline.querySelector('.journey-log');
+    const recent = guide.querySelector('#recent-log');
+    const railToggle = guide.querySelector('.journey-toggle');
+    const mobileToggle = guide.querySelector('.journey-mobile');
+    const wide = matchMedia('(min-width: 1152px)');
     const events = JSON.parse(timeline.dataset.notes);
     const titles = JSON.parse(timeline.dataset.titles);
     const phaseName = {done: '已收官', active: '当前', planning: '规划'};
@@ -162,7 +166,9 @@
             if (card.matches('.is-done') && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
                 const code = aliases[card.id] || text(card, '.ms-code').replace(/^↳\s*/, '');
                 const title = titles[card.id] || cards[card.id]?.[0] || mainNames.get(card.id) || text(card, '.ms-title');
-                events.push({date, code, title, href: '#' + card.id, main: mainNames.has(card.id),
+                const main = mainNames.has(card.id);
+                const kind = main ? '里程碑' : text(card, '.ms-code').includes('番外') ? '番外' : '子阶段';
+                events.push({date, code, title, href: '#' + card.id, main, kind,
                     status: text(card, '.ms-status').replace(/^✓\s*/, '').split(' · ')[0]});
             }
             const row = milestone(card, mainNames);
@@ -204,6 +210,18 @@
         timeline.querySelector('.journey-count').textContent = events.length + ' 条';
         timeline.querySelector('.journey-range span').textContent = start + ' — ' + end;
     }
+    function entry(item) {
+        const li = el('li', item.main ? 'is-main' : '');
+        const a = el('a', '');
+        a.href = item.href;
+        const day = el('time', '', displayDate(item.date.slice(5)));
+        day.dateTime = item.date;
+        const kind = el('span', 'journey-kind', item.kind);
+        a.append(day, kind, el('span', 'journey-code', item.kind === item.code ? '' : item.code),
+            el('span', 'journey-title', item.title), el('small', '', item.status || '原文 ↗'));
+        li.append(a);
+        return li;
+    }
     let month, list;
     for (const item of events) {
         const key = item.date.slice(0, 7);
@@ -213,16 +231,33 @@
             list = el('ol', '');
             log.append(heading, list);
         }
-        const li = el('li', item.main ? 'is-main' : '');
-        const a = el('a', '');
-        a.href = item.href;
-        const day = el('time', '', displayDate(item.date.slice(5)));
-        day.dateTime = item.date;
-        a.append(day, el('span', 'journey-code', item.code), el('span', 'journey-title', item.title),
-            el('small', '', item.status || '原文 ↗'));
-        li.append(a);
-        list.append(li);
+        list.append(entry(item));
     }
+    // 顶部保留完整时间轴。主线旁只显示最近的记录，按新到旧排列。
+    const latestEvents = events.slice(-8).reverse();
+    recent.querySelector('ol').append(...latestEvents.map(entry));
+    recent.querySelector('.journey-expand').textContent = '全部 ' + events.length + ' 条 →';
+    mobileToggle.querySelector('span').textContent = '最近 ' + latestEvents.length + ' 条';
+
+    // 宽屏和窄屏分别保留本次浏览的展开偏好。
+    function syncRecent() {
+        const full = workspace.classList.contains('is-history');
+        const toggle = wide.matches ? railToggle : mobileToggle;
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        railToggle.hidden = full || !wide.matches;
+        mobileToggle.hidden = full || wide.matches;
+        railToggle.textContent = open ? '收起右栏' : '展开右栏';
+        recent.hidden = full || !open;
+        workspace.classList.toggle('with-recent', !recent.hidden && wide.matches);
+    }
+    for (const toggle of [railToggle, mobileToggle]) {
+        toggle.addEventListener('click', () => {
+            toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+            syncRecent();
+        });
+    }
+    wide.addEventListener('change', syncRecent);
+
     timeline.querySelectorAll('[data-edge]').forEach(button => button.addEventListener('click', () => {
         const items = log.querySelectorAll('a');
         const node = button.dataset.edge === 'first' ? items[0] : items[items.length - 1];
@@ -239,7 +274,9 @@
         selected = id;
         grid.hidden = view !== 'card';
         matrix.hidden = view !== 'matrix';
-        workspace.classList.toggle('is-history', view === 'timeline');
+        timeline.hidden = view !== 'timeline';
+        workspace.classList.toggle('is-history', !timeline.hidden);
+        syncRecent();
         stages.forEach(p => p.hidden = p.id !== id);
         for (const a of guide.querySelectorAll('.route-path a, .route-node')) {
             if (view === 'card' && a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
@@ -263,9 +300,11 @@
         const stage = target.closest('.route-stage');
         if (target === matrix || target === timeline) select(selected, id);
         else if (stage || id === 'route') select(stage?.id || selected);
-        log.querySelector('[aria-current]')?.removeAttribute('aria-current');
-        if (target.matches('.route-step')) {
-            log.querySelector('a[href="#' + CSS.escape(id) + '"]')?.setAttribute('aria-current', 'location');
+        for (const panel of [log, recent]) {
+            panel.querySelector('[aria-current]')?.removeAttribute('aria-current');
+            if (target.matches('.route-step')) {
+                panel.querySelector('a[href="#' + CSS.escape(id) + '"]')?.setAttribute('aria-current', 'location');
+            }
         }
         for (let p = target; p && p !== guide; p = p.parentElement) {
             if (p.tagName === 'DETAILS') p.open = true;

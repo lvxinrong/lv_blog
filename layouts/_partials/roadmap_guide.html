@@ -54,6 +54,7 @@
     </div>
     <a href="#open-questions">未解问题 ↓</a>
     <a href="#branches">支线探索 ↓</a>
+    <button type="button" class="journey-toggle" aria-controls="recent-log" aria-expanded="true">收起右栏</button>
   </div>
   <div class="route-workspace">
   <div class="route-grid">
@@ -95,6 +96,17 @@
     <header><h2>工程矩阵</h2><p>按主里程碑计数。选择编号，查看对应的验收记录与边界。</p></header>
     <div class="route-key"><span data-state="done">已验收 / 收官</span><span data-state="next">进行中 / 下一站</span><span>规划中</span></div>
   </section>
+  <button type="button" class="journey-mobile" aria-controls="recent-log" aria-expanded="false">
+    走过的路 <span></span>
+  </button>
+  <aside id="recent-log" class="journey-recent" aria-label="最近轨迹">
+    <header class="journey-head">
+      <h2>最近轨迹</h2>
+      <a href="#timeline" class="journey-expand"></a>
+    </header>
+    <p class="journey-key">仅绿色实心点计入主里程碑</p>
+    <ol aria-label="最近的学习记录"></ol>
+  </aside>
   {{- /* 未发布或移除的笔记不生成时间轴节点。 */ -}}
   {{- $pages := dict -}}
   {{- range where site.RegularPages "Section" "in" (slice "llm" "inference-systems") -}}
@@ -103,21 +115,20 @@
   {{- $notes := slice -}}
   {{- range $item := $map.history_notes -}}
     {{- with index $pages (index $item 0) -}}
-      {{- $notes = $notes | append (dict "date" (.Date.Format "2006-01-02") "href" .RelPermalink "code" (index $item 1) "title" (index $item 2)) -}}
+      {{- $notes = $notes | append (dict "date" (.Date.Format "2006-01-02") "href" .RelPermalink "code" (index $item 1) "title" (index $item 2) "kind" (index $item 3)) -}}
     {{- end -}}
   {{- end -}}
   <section id="timeline" aria-labelledby="journey-title" data-notes="{{ $notes | jsonify }}" data-titles="{{ $map.history_titles | jsonify }}">
     <header class="journey-head">
       <h2 id="journey-title">走过的路</h2>
       <span class="journey-count"></span>
-      <a href="#timeline" class="journey-expand">展开全部 ↗</a>
     </header>
     <div class="journey-range">
       <span></span>
       <button type="button" data-edge="first">起点 ↑</button>
       <button type="button" data-edge="last">最新 ↓</button>
     </div>
-    <p class="journey-info">按时间收录立项、已完成的实验与验收记录。点击节点，回看当天的笔记或验收卡。</p>
+    <p class="journey-info">按日期回看原文和验收卡。绿色实心点标记已收官的主里程碑，空心点记录学习过程。实验通过只代表该项验证完成。</p>
     <div class="journey-log" role="region" aria-label="按日期排列的学习记录" tabindex="0"></div>
   </section>
   </div>
