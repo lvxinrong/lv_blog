@@ -12,30 +12,26 @@ stages:
     color: "#7c4ddb"
     range: "I0～I6"
   "3":
-    word: 工业级系统
+    word: 推理系统
     color: "#0e8f9c"
     range: "S0～S9"
   "4":
-    word: 异构适配
+    word: 训练框架
     color: "#e11d48"
-    range: "CUDA → Ascend"
+    range: "TR0～TR9"
   "5":
-    word: 设备池调度
-    color: "#0ea5e9"
-    range: "请求级路由 / 容量规划"
-  "6":
     word: 能力形成
     color: "#d97706"
     range: "Agentic 后训练"
-  "7":
+  "6":
     word: Skill 生态
     color: "#0e8f9c"
     range: "工具与规范"
-  "8":
+  "7":
     word: 信息检索
     color: "#2563eb"
     range: "IR-0～IR-9"
-  "9":
+  "8":
     word: Agent 协作
     color: "#7c4ddb"
     range: "多角色编排"

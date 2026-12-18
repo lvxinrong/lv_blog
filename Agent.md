@@ -78,7 +78,7 @@ summary = "这次尝试了什么，观察到什么，哪些条件仍未验证。
 2. **更新原始卡片。** 在 `content/roadmap.md` 搜 `milestone id="…"`。保留稳定的 `id` 和 `code`。同步 `status`、`status_label`、`date`、`question`、`summary`、正文和笔记链接。`note1_title / note1_url`、`note2_title / note2_url` 成对填写，更多材料可放正文。卡片日期用 `YYYY-MM-DD`。`status` 可用 `planning`、`todo`、`optional`、`next`、`done`。标签先写简短状态，再补范围，例如“✓ 已验收 · 最小实现”。列表会截取前半段，完整限定要保留在明细里。
 3. **核对父项与阶段。** 子卡用 `sub="true"`。核对父卡摘要、验收清单、前置依赖，以及 `phase_drawer` 的摘要。只在主里程碑状态确实变化时改变主计数。`roadmap_progress` 的 `steps` 写法为 `锚点id:编号:简称:状态`，多项用英文逗号分开，例如 `s1:S1:架构进阶:done`。用可跳转的实际 ID，不加空格或重复的井号。核对 `current / delivered / next / rules / unit` 与 `done / total`。
 4. **核对全篇叙述。** 检查顶部 `summary`、`lastmod`、`roadmap_overview` 的 `phases` 和 `north_star_evolution`、阶段前导语、后续依赖及文末支线。搜一遍旧状态词，区分仍在描述“现在”的句子与有日期的历史记录。切换阶段时，`roadmap_progress` 应只有一个 `phase_state="active"`，其余为 `done` 或 `planning`。按事实填开始、结束日期。仅有方向的阶段可用 `hide_bar="true"`，不用编造分母。
-5. **更新导读。** `data/route.yaml` 的 `phases` 依次对应 `phase-01` 到 `phase-09`。`ask` 是这个阶段要解决的问题，`lead` 解释准备怎么验证。`links` 每行是 `[本阶段卡片ID, 栏目名, 一句导读, 可选状态条件]`。例如 `[s2, 下一站, 沿 DeepInfer 源码走完一次推理请求, next]`。条件与卡片的 `is-…` 不符、卡片不在该阶段，链接就会消失。文字不会自动改写。若下一站已开工，主动检查标签和目标。“最近验收”也是手选。`cards` 只给需要缩写的卡片配置 `[短标题, 可选问题]`。
+5. **更新导读。** `data/route.yaml` 的 `phases` 依次对应 `phase-01` 到 `phase-08`。`ask` 是这个阶段要解决的问题，`lead` 解释准备怎么验证。`links` 每行是 `[本阶段卡片ID, 栏目名, 一句导读, 可选状态条件]`。例如 `[s2, 下一站, 沿 DeepInfer 源码走完一次推理请求, next]`。条件与卡片的 `is-…` 不符、卡片不在该阶段，链接就会消失。文字不会自动改写。若下一站已开工，主动检查标签和目标。“最近验收”也是手选。`cards` 只给需要缩写的卡片配置 `[短标题, 可选问题]`。
 6. **双向点一遍。** 从阶段首屏进入卡片，再从 `/roadmap/#matrix` 点击同一主项，核对状态、数字、原文链接和限定词。直接刷新 `/roadmap/#s1-mamba` 等旧链接，确认定位正确。展开“阶段目标、依赖与完整进度记录”查看原始进度条。不要只看增强后的漂亮界面。
 
 ### 3.2 为什么有时数字对，颜色却错了

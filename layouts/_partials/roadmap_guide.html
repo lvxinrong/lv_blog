@@ -24,7 +24,7 @@
         <path opacity=".15" d="M0 {{ add 150 (mul . 2) }} Q80 {{ add 72 (mul . 6) }} 162 {{ add 115 (mul . 3) }} T345 {{ add 104 (mul . 4) }} T530 {{ add 92 (mul . 4) }} T690 {{ add 94 (mul . 5) }}"/>
         {{- end }}
       </g>
-      {{- $ys := slice 128 106 62 88 44 61 37 54 34 }}
+      {{- $ys := slice 128 106 62 88 61 37 54 34 }}
       {{- $stride := div 590.0 (sub (len $map.phases) 1) }}
       {{- range $i, $phase := $map.phases }}
         {{- $x := add 35 (mul $stride $i) }}

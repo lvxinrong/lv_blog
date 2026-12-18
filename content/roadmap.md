@@ -5,14 +5,14 @@ motto = "主干先行，局部进化，持续验收"
 slug = "roadmap"
 aliases = ["/llm/lvchat-roadmap/", "/nanochat/lvchat-roadmap/"]
 date = 2026-10-19T19:10:00+08:00
-lastmod = 2026-12-16T13:23:28+08:00
+lastmod = 2026-12-18T14:53:21+08:00
 draft = false
 series = "llm"
 hiddenInRss = true
 ShowBreadCrumbs = false
 ShowPostNavLinks = false
 tags = ["LLM", "nanochat", "lvchat", "diy-llm", "AI-Infra", "学习笔记"]
-summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LLM，M0～M6）已 7/7 完整交付；第二阶段（已收官，施工 7/7）完成 I0～I6 主线与 CUDA、ModelV4 / Qwen3 两个番外，I6 领域后训练收官但真实 Defects4J 未见缺陷稳定最小修复目标尚未完成、暂缓待复入（后续带着新机制与明确假设在云端或其他合适算力重新打开 4B 微调）；第三阶段（当前阶段，证明系统真的有效，S0～S9（含 S1 架构进阶 Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba 主线必修、S4/S8 版本主线），S2 推理引擎专题以 Squid-Serving 为主线、工业源码对照贯穿 + S3.5 长上下文选修，共 10 个主里程碑，S0 施工中、S1 已验收、S2 施工中、主里程碑验收 1/10）覆盖性能基线、架构进阶（MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba）、从单请求到多请求推理引擎专题（Squid-Serving 主线、工业源码对照贯穿）、算子优化、稀疏架构与低秩表示、分布式训练与稳定性、专家并行、生产 Serving、长上下文记忆与推理协同与综合验收；第四阶段（规划中、未启动）为 CUDA → Ascend 国产异构推理适配与 27B 单卡验收，以 0.6B 探雷与逐层对照渐进放大到约 27B 单卡驻留验收；第五阶段（规划中、未启动）为异构设备池调度与容量规划，以请求级路由对照固定与负载感知策略，用 Goodput 与成本证据指导扩容。后续规划用 Java 缺陷复验后训练，手搓可审计的 Agent Runtime。第八阶段用博客原文验证信息检索与表示学习，第九阶段用软件交付与长期交互验证记忆和多模型协作。"
+summary = "八个阶段，从手搓 LLM 到多模型协作。前两阶段已收官，I6 未见缺陷修复仍待复验。当前在第三阶段用 Squid-Serving 做推理系统，S0、S2 施工中，S1 已验收（1/10）。第四阶段规划手搓 Squid-Training（0/10），两阶段都从单卡走到单机多卡和多机实测，分别验证线上请求与训练作业的故障恢复，再做异构适配。第五至第八阶段依次研究后训练与能力形成、Agent 运行时、信息检索、长期记忆与多模型协作。"
 [cover]
     image = "covers/lvchat-roadmap.jpg"
     alt = "手搓世界 · Squid 实现导图"
@@ -22,8 +22,8 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 
 {{< roadmap_overview
     north_star="给我一个真实问题、明确的质量要求和有限的预算，我能否从模型训练、推理部署到工具协作，亲手搭出一套能交付结果的系统？每一步都留下可复现的对照，讲清能力、成本和适用边界。"
-    north_star_evolution="第一阶段｜手搓可对话模型::done::以纯 PyTorch 手搓模型、训练与推理链路，交付一个可对话的 355M 模型，并打通从数据到 WebUI 的完整闭环。::https://github.com/lvxinrong/lv_llms | 第二阶段｜手搓现代架构与白盒实验体系::closed::在手搓主干上实现 RoPE、RMSNorm、SwiGLU、GQA 等现代结构，承接 Qwen2.5 / Qwen3 权重，并补齐数据、训练、推理、后训练与评估链路，形成可复现、可对照、可解释的白盒实验体系。I6 真实 Defects4J 稳定最小修复目标留待后续复入，不影响第二阶段施工收官。::https://github.com/lvxinrong/squid-llms | 第三阶段｜手搓推理系统与性能证据::active::继续手搓关键架构与推理系统，建立可信的性能与资源账本，完成 Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba、Squid-Serving 以及分布式与稳定性实践，使每一代系统可测量、可对照、可解释。::https://github.com/lvxinrong/squid-serving | 第四阶段｜手搓国产异构适配与 27B 单卡验收::planning::以手搓的 0.6B squid-llm 与 squid-serving 为探雷载体，完成 CUDA 到 Ascend / CANN 的单卡适配与 Golden Trace 分层对照；逐步放大至约 27B 模型，目标在 96GB 级昇腾推理卡上完成单卡运行与 Serving 接入，沉淀可复现的兼容矩阵、适配报告与实战教程。 | 第五阶段｜异构设备池调度与容量规划::planning::基于可移植的 Squid-Serving，按请求特征、延迟目标和设备实时状态进行请求级路由；用同一混合流量比较固定路由与负载感知路由，以 Goodput 和成本证据指导扩容与采购。 | 第六阶段｜后训练与模型能力形成::planning::重试 I6 的未见缺陷，分开测量训练、上下文与工具对修复的贡献。 | 第七阶段｜Skill 工程与可审计 Agent Runtime::planning::用系统扫描和生产排查验证工具执行、权限、审计与恢复。 | 第八阶段｜信息检索与表示学习::planning::从博客原文建立检索基线，逐步区分索引、召回、排序、上下文与生成的误差。 | 第九阶段｜长期记忆、多模型协作与 Agent 产品化::planning::用长期交互和软件交付两个场景，比较单模型与团队的质量、成本和人工介入。"
-    phases="phase-01::STAGE 01 · 第一阶段::从零手搓 LLM::done::2026.10.13 → 2026.11.04 (M0～M6 已完成) | phase-02::STAGE 02 · 第二阶段::现代架构与模型承接::done::2026.11.04 → 2026.11.27 · I0～I6 施工收官 (I6 真实修复未验收、暂缓待复入) | phase-03::STAGE 03 · 第三阶段::工业级训练、推理与分布式系统::active::当前阶段 · S0～S9（含 S1 架构进阶、S4/S8 版本主线）+ Squid-Serving + S3.5 · S0 施工中 · S1 已验收 · 主里程碑验收 1/10 | phase-04::STAGE 04 · 第四阶段::CUDA → Ascend 国产异构推理适配与 27B 单卡验收::planning::规划中 · 0.6B 探雷 → 27B 单卡驻留验收 · 未启动 | phase-05::STAGE 05 · 第五阶段::异构设备池调度与容量规划::planning::规划中 · 请求级路由 / Goodput 与成本证据 / 扩容分析 · 未启动 | phase-06::STAGE 06 · 第六阶段::后训练与模型能力形成::planning::T0～T9 · Java 修复与能力迁移 | phase-07::STAGE 07 · 第七阶段::Skill 工程与可审计 Agent Runtime::planning::R0～R9 · 可靠执行与故障恢复 | phase-08::STAGE 08 · 第八阶段::信息检索与表示学习::planning::IR-0～IR-9 · 从倒排索引到 RAG 验收 | phase-09::STAGE 09 · 第九阶段::长期记忆、多模型协作与 Agent 产品化::planning::A0～A8 / B0～B8 / C1～C3 · 两个应用验收场景"
+    north_star_evolution="第一阶段｜手搓可对话模型::done::以纯 PyTorch 手搓模型、训练与推理链路，交付一个可对话的 355M 模型，并打通从数据到 WebUI 的完整闭环。::https://github.com/lvxinrong/lv_llms | 第二阶段｜手搓现代架构与白盒实验体系::closed::在手搓主干上实现 RoPE、RMSNorm、SwiGLU、GQA 等现代结构，承接 Qwen2.5 / Qwen3 权重，并补齐数据、训练、推理、后训练与评估链路，形成可复现、可对照、可解释的白盒实验体系。I6 真实 Defects4J 稳定最小修复目标留待后续复入，不影响第二阶段施工收官。::https://github.com/lvxinrong/squid-llms | 第三阶段｜Squid-Serving · 手搓推理引擎::active::从单请求、组批走到单机多卡和多机推理。固定流量比较副本与切分，实测跨机通信、尾延迟和故障切流，再验证异构设备池的容量与成本。::https://github.com/lvxinrong/squid-serving | 第四阶段｜Squid-Training · 手搓训练框架::planning::从一次参数更新走到单机多卡和多机训练。对齐分片与梯度，演练节点失联和集群恢复，再做异构迁移与作业调度，最后把权重交给推理引擎。 | 第五阶段｜后训练与模型能力形成::planning::重试 I6 的未见缺陷，分开测量训练、上下文与工具对修复的贡献。 | 第六阶段｜Skill 工程与可审计 Agent Runtime::planning::用系统扫描和生产排查验证工具执行、权限、审计与恢复。 | 第七阶段｜信息检索与表示学习::planning::从博客原文建立检索基线，逐步区分索引、召回、排序、上下文与生成的误差。 | 第八阶段｜长期记忆、多模型协作与 Agent 产品化::planning::用长期交互和软件交付两个场景，比较单模型与团队的质量、成本和人工介入。"
+    phases="phase-01::STAGE 01 · 第一阶段::从零手搓 LLM::done::2026.10.13 → 2026.11.04 (M0～M6 已完成) | phase-02::STAGE 02 · 第二阶段::现代架构与模型承接::done::2026.11.04 → 2026.11.27 · I0～I6 施工收官 (I6 真实修复未验收、暂缓待复入) | phase-03::STAGE 03 · 第三阶段::Squid-Serving · 分布式推理系统::active::S0～S9 · S0、S2 施工中 · S1 已验收 · 1/10 | phase-04::STAGE 04 · 第四阶段::Squid-Training · 分布式训练框架::planning::TR0～TR9 · 规划中 · 0/10 | phase-05::STAGE 05 · 第五阶段::后训练与模型能力形成::planning::T0～T9 · Java 修复与能力迁移 | phase-06::STAGE 06 · 第六阶段::Skill 工程与可审计 Agent Runtime::planning::R0～R9 · 可靠执行与故障恢复 | phase-07::STAGE 07 · 第七阶段::信息检索与表示学习::planning::IR-0～IR-9 · 从倒排索引到 RAG 验收 | phase-08::STAGE 08 · 第八阶段::长期记忆、多模型协作与 Agent 产品化::planning::A0～A8 / B0～B8 / C1～C3 · 两个应用验收场景"
 >}}
 
 {{< roadmap_progress
@@ -310,21 +310,23 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 
 ---
 
-## 第三阶段施工流水线：工业级训练、推理与分布式系统（S0 → S9 · 10 个主里程碑）
+## 第三阶段 · Squid-Serving 推理系统与分布式推理（S0 → S9 · 10 个主里程碑）
 
-> **阶段定位**：从会写模型，进阶到理解工业级训练与推理系统；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 MoE / MLA / MTP 接入同口径基线后回填、主里程碑暂不验收；S1 已验收——S1-A～S1-E 五个必修子任务均为教学级最小实现并逐一验收（2026-12-11 S1-E 收官，含 Mac 最新全量回归 319 passed），S1-F N-gram / PLE 候选后续最小实现与验收完成（2026-12-14，含 Mac 最新全量回归 330 passed；掌握程度不如前几项，保留后续回看）；S2 施工中（Squid-Serving 主线的推理引擎专题：S2-0～2 基本完成、S2-3～5 部分完成、S2-6A 待进入；DeepInfer / vLLM / SGLang 源码对照贯穿），S3～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
+> **阶段定位**　沿一条请求追踪 Prefill、Decode 和 KV Cache，再把多请求、多卡与异构设备放到同一套负载下比较；在自己的工程中完成最小机制实现，再对照 [DeepSeek `DeepInfer`](https://github.com/deepseek-ai/DeepInfer) 理解生产级系统设计。**本阶段为当前阶段（2026-11-27 I6 收官后切入；S0 施工中——主干 A～D 已闭环、S0-E 待 MoE / MLA / MTP 接入同口径基线后回填、主里程碑暂不验收；S1 已验收——S1-A～S1-E 五个必修子任务均为教学级最小实现并逐一验收（2026-12-11 S1-E 收官，含 Mac 最新全量回归 319 passed），S1-F N-gram / PLE 候选后续最小实现与验收完成（2026-12-14，含 Mac 最新全量回归 330 passed；掌握程度不如前几项，保留后续回看）；S2 施工中（Squid-Serving 主线的推理引擎专题：S2-0～2 基本完成、S2-3～5 部分完成、S2-6A 待进入；DeepInfer / vLLM / SGLang 源码对照贯穿），S3～S9 尚未启动；不设固定排期，也不承诺学习周期；DeepInfer 尚未在本机部署或跑通）。**
 >
-> **推进顺序**：`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP → Linear Attention / Gated DeltaNet → Mamba / Selective SSM，主线必修）→ S2（Squid-Serving 主线）→ S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 分布式训练与稳定性 → S6 专家并行 → S7 生产 Serving → S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 CUDA → Ascend 国产异构推理适配与 27B 单卡验收 → 第五阶段异构设备池调度与容量规划 → 第六阶段 Agentic 后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP 与 Linear Attention / Gated DeltaNet / Mamba（S1），避免把结构正确、缓存收益和实际性能混为一谈；MTP 改变解码调度与 Token 接受方式，Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算，两类优化相互独立、未来可以组合，S1-A～S1-E 均已验收、S1-F 候选最小实现与验收完成，下一阶段进入 S2；Squid-Serving 是 S2 的实践载体（mini-vllm 为实践证据卡），不另行计数；S3.5 为选修，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
+> **进度口径**　下方 S2 的逐项验收记录截至 2026-12-16。[推理系统系列](/inference-systems/)按篇记录后续实验，主里程碑按验收结果更新。
+>
+> **推进顺序**　`I4 → I5 → I6 领域后训练与可复现打榜（已收官，真实修复暂缓待复入）→ S0 GPU 系统基础与性能基线 → S1 架构进阶（Mini MoE → MLA → MTP → Linear Attention / Gated DeltaNet → Mamba / Selective SSM，主线必修）→ S2（Squid-Serving 主线）→ S3 → S3.5 长上下文（选修）→ S4 稀疏架构与低秩表示 → S5 单机多卡与跨机切分 → S6 多卡专家并行 → S7 多机 Serving 与故障演练 → H 异构推理适配 → P 设备池路由→ S8 长上下文记忆与推理协同 → S9 综合验收 → 第四阶段 Squid-Training → 第五阶段后训练与能力形成`。先建立可信的显存、吞吐与性能测量口径（S0），再验证 MoE / MLA / MTP 与 Linear Attention / Gated DeltaNet / Mamba（S1），避免把结构正确、缓存收益和实际性能混为一谈；MTP 改变解码调度与 Token 接受方式，Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算，两类优化相互独立、未来可以组合，S1-A～S1-E 均已验收、S1-F 候选最小实现与验收完成，当前推进 S2；Squid-Serving 是 S2 的实践载体（mini-vllm 为实践证据卡），不另行计数；S3.5 为选修，不计入主线完成度；S1 计一个主里程碑，S4 / S8 为第三阶段正式版本里程碑，均计入该阶段里程碑总数（共 10 个）。I6 暂缓目标的复入回路：第三阶段学习 → 积累新的机制、工具与实验方法 → 形成可证伪的 I6 训练假设 → 在明确预算下评估云端 4B 微调 → 用真实 Defects4J 做行为验收 → 将证据带回学习与下一轮实验（见 I6 卡片）。
 
 {{< roadmap_progress
     id="phase-03"
     season="STAGE 03 · 第三阶段（当前阶段）"
-    title="工业级训练、推理与分布式系统（S0 ～ S9）"
+    title="Squid-Serving · 推理系统与分布式推理（S0 ～ S9）"
     phase_state="active"
-    repo="squid-llms"
+    repo="squid-serving / squid-llms"
     theory_title="DeepSeek DeepInfer"
     theory_url="https://github.com/deepseek-ai/DeepInfer"
-    rules="阶段定位::证明系统真的有效——性能基线、S1 架构进阶（Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba 主线必修，计一个主里程碑，置于 S0 之后）、手搓推理引擎专题（S2 以 Squid-Serving 为主线、工业源码对照贯穿）、分布式训练与稳定性、专家并行与生产 Serving，并以 S4 稀疏架构与低秩表示、S8 长上下文记忆与推理协同完成正式版本演进；在自己的工程中完成最小机制实现，再对照 DeepInfer / vLLM / SGLang 理解生产级系统设计 | 前置依赖::第二阶段 I0～I5 相关基础已完成，具备 Python / PyTorch / Transformer 与训练推理链路知识，Linux GPU 实验环境按阶段需要继续扩展；S1-A Mini MoE 为 S4 与 S6 专家并行的必要前置；S4 承接 S1 与 S0～S3，S8 承接 S7 / Squid-Serving / I3 | 硬件与验收边界::Mac + MPS 不作为 DeepInfer 部署验收环境；DeepInfer 要求 NVIDIA SM100 或 Ascend 950，源码研读不依赖本机部署，官方部署验证仅作匹配硬件后的选修"
+    rules="阶段定位::证明系统真的有效——性能基线、S1 架构进阶（Mini MoE / MLA / MTP / Linear Attention / Gated DeltaNet / Mamba 主线必修，计一个主里程碑，置于 S0 之后）、手搓推理引擎专题（S2 以 Squid-Serving 为主线、工业源码对照贯穿）、单机多卡、跨机推理、专家并行、生产 Serving 与异构设备池路由，并以 S4 稀疏架构与低秩表示、S8 长上下文记忆与推理协同完成正式版本演进；在自己的工程中完成最小机制实现，再对照 DeepInfer / vLLM / SGLang 理解生产级系统设计 | 前置依赖::第二阶段 I0～I5 相关基础已完成，具备 Python / PyTorch / Transformer 与训练推理链路知识，Linux GPU 实验环境按阶段需要继续扩展；S1-A Mini MoE 为 S4 与 S6 专家并行的必要前置；S4 承接 S1 与 S0～S3，S8 承接 S7 / Squid-Serving / I3 | 分布式验收::S5～S7 先用单机双卡和双机各一卡实测同构推理，完成跨机故障演练，再进入 H / P 异构专项。 | 硬件与验收边界::Mac + MPS 不作为 DeepInfer 部署验收环境；DeepInfer 要求 NVIDIA SM100 或 Ascend 950，源码研读不依赖本机部署，官方部署验证仅作匹配硬件后的选修"
     done="1"
     total="10"
     unit="主里程碑已验收"
@@ -332,12 +334,12 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
     delivered="S0 主干 A～D 已闭环：生成测量脚本固化、Qwen3-0.6B / 4B 短长 Prompt 对照、Model V3 / Qwen2.5-0.5B-Instruct 同口径基线与性能 / 显存账本；S0-E 待 MoE / MLA / MTP 接入同口径基线后回填，S0 主里程碑暂不验收；S1-A Mini MoE 已验收（2026-12-03，笔记 33）：Top-2 路由 + Shared Expert + 负载均衡辅助损失、Dense 同数据对照与同 ffn_dim 参数 / 延迟 / 显存账本，MoE 当前更慢如实记录；S1-B MLA 已验收（2026-12-04，笔记 34）：Latent KV + RoPE 兼容 + 显式上投影、GQA / MLA Cache 与显存对照、V5 相关 44 passed；S1-C MTP 已验收（2026-12-09，笔记 35）：h_t 与下一 Token Embedding 融合（enorm / hnorm / eh_proj + 单层 V5TransformerBlock）、主 head 权威 Token + MTP 草稿 + 主模型验证、接受 / 拒绝 / Cache 截断与贪心输出一致，合成 +1 任务 MPS / CUDA 实测 Decode TPS +17.6%～+37.2%、总耗时 -10.2%～-21.6%，TTFT 与 Cache 成本增加；单层单草稿教学级，不外推自然语言或生产，最新完整回归未运行；S1-D Linear Attention / Gated DeltaNet 已验收（2026-12-11，笔记 36 / 37）：最小 Linear Attention 与 Gated DeltaNet 门控 / Delta Rule、V5 接入与固定 State Cache、全量 / 增量一致、训练与 checkpoint，Mac 全量 308 passed、WSL / CUDA 专项 16 passed，MPS / CUDA 对照保留 Decode 收益与顺序 Prefill 成本边界；S1-E Mamba / Selective SSM 已验收（2026-12-11，笔记 38）：标量递推与历史权重展开、离散化、输入相关 Δ / B / C、最小 Selective SSM 核心与 V5 接入、全量 / 增量 Decode 一致、训练梯度与 checkpoint，WSL / CUDA 专项 15 passed、Mac 最新全量回归 319 passed（2 warnings 为 Agg 后端 plt.show() 提示），MPS / CUDA 同协议性能与 Cache 对照；S1-F N-gram / PLE 最小实现与验收完成（2026-12-14，笔记 39）：哈希查表、PLE 门控残差注入、V5 接入与全量 / 增量 Decode 一致、训练梯度与 checkpoint、嵌套 Cache 字节统计，相关 20 passed、tests/attention 与 tests/model 回归 49 passed、Mac 最新全量回归 330 passed（2 warnings 为 Agg 后端 plt.show() 提示），掌握程度不如前几项、边界已记录待回看。S1 主里程碑据此验收（1/10），S1-F 候选最小验收不改变主计数；S2 已重定位为 Squid-Serving 主线的推理引擎专题（施工中）：S2-0～2 基本完成、S2-3～5 部分完成、S2-6～9 未开展，Squid-Serving 真实 Qwen3-0.6B HTTP SSE、跨轮 KV 复用、FIFO 单槽调度、KV 预算与手动释放重算落地（2026-12-15，笔记 02，当时 34 passed 为历史推进）；请求状态机与真实 HTTP 终态、TTL 闲置过期、取消与背压最小闭环落地（2026-12-16，笔记 03），当前全量 60 项单元测试通过；性能验收与生产就绪均未宣称；S3～S9 尚未启动。"
     next="先补完整请求执行超时、分段耗时与可观测性指标、自动淘汰策略（后台巡检 / LRU / 内存压力），再进入 S2-6A 静态 Batch；DeepInfer / vLLM / SGLang 源码对照贯穿各子阶段（版本待固定 / 待研读），不作主线启动前置；把 MoE / MLA / MTP 接入 S0 同口径基线回填 S0-E；S1-C / S1-D / S1-E / S1-F 保留边界（MLA + MTP decode、两个 decode 守卫、Gated Delta + MTP 与 Selective SSM + MTP 组合验收、完整 Block / 并行 Scan、模型质量与长序列泛化、官方完整 PLE 与巨大表内存账本等）后续专项验收"
     planning_note="当前阶段 · 已启动；S0 施工中（A～D 闭环、E 待 MoE / MLA / MTP 接入同口径基线回填，主里程碑暂不验收）；S1 已验收（S1-A～E 必修子任务逐一验收，S1-F 候选最小实现与验收完成、掌握待回看）；S2 施工中（S2-0～2 基本完成、S2-3～5 部分完成、S2-6A 待进入；Squid-Serving 为 S2 实践载体、mini-vllm 为证据卡），S3～S9 尚未启动；按 S0 → S1 → S2（Squid-Serving 主线）→ S3 → S3.5 选修 → S4 → S5 → S6 → S7 → S8 → S9 推进；I6 真实修复目标待本阶段形成可证伪假设后在云端 4B 复入（见 I6 卡片）"
-    steps="s0:S0:性能基线:next, s1:S1:架构进阶:done, s2:S2:推理引擎:next, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:分布式训练:planning, s6:S6:MoE并行:planning, s7:S7:推理调度:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
+    steps="s0:S0:性能基线:next, s1:S1:架构进阶:done, s2:S2:推理引擎:next, s3:S3:算子优化:planning, s4:S4:稀疏架构与低秩表示:planning, s5:S5:多卡与跨机推理:planning, s6:S6:多卡专家并行:planning, s7:S7:多机服务与异构设备池:planning, s8:S8:记忆与推理协同:planning, s9:S9:稳定性验收:planning"
 >}}
 
-{{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 施工中、S1 已验收、S2 施工中） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、S2 推理引擎专题（Squid-Serving 主线与证据卡）、S3.5 长上下文选修与总交付目标（点击上方节点可直接跳转）" >}}
+{{< phase_drawer open="true" variant="planning" summary="施工蓝图（当前阶段 · S0 施工中、S1 已验收、S2 施工中） · 点击收起/展开第三阶段前置依赖、S0～S9 共 10 个主里程碑、S2 推理引擎专题、S3.5 长上下文选修、S7 下的 H1～H5 与 P1～P6 专项及总交付目标（点击上方节点可直接跳转）" >}}
 
-{{< milestone id="s-pre" code="前置条件" title="第三阶段前置依赖与硬件环境边界" status="planning" question="进入工业级训练、推理与分布式系统之前，必须先满足哪些基础与硬件边界？" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="明确 `I0～I5` 前置基础、Linux GPU 实验环境、Mac/MPS 非部署环境边界，以及 DeepInfer 对 SM100 / Ascend 950 的硬件约束。" >}}
+{{< milestone id="s-pre" code="前置条件" title="第三阶段前置依赖与硬件环境边界" status="planning" question="研究推理系统之前，必须先满足哪些基础与硬件边界？" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" summary="明确 `I0～I5` 前置基础、Linux GPU 实验环境、Mac/MPS 非部署环境边界，以及 DeepInfer 对 SM100 / Ascend 950 的硬件约束。" >}}
 1. **第二阶段 `I0～I5` 的相关基础（均已完成）**：
    - 现代模型结构与 Qwen 权重承接（`I0` 已完成）；
    - 数据与流式 IO（`I1` 已完成，见[笔记 18](/llm/llm-18-i1-data-pipeline/)）；
@@ -346,7 +348,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
    - 多轮 SFT、CoT-SFT、DPO、LoRA / 全参对照与 RLVR / GRPO 最小更新（`I4` 已完成，见[笔记 26](/llm/llm-26-i4-post-training-recap/)）；
    - 人工盲评、位置校准、多评委对照、paired bootstrap 与注册范围一键回归报告（`I5` 已完成，见[笔记 27](/llm/llm-27-i5-judge-calibration-regression/)）。
 2. **知识储备**：具备 Python、PyTorch、Transformer 和基础训练/推理链路知识。
-3. **实验环境**：已打通 Windows + WSL2（Ubuntu 24.04）+ RTX 4070 Ti 单卡 CUDA 实验环境（见[笔记 20](/llm/llm-20-i2-windows-cuda/)），真实多卡与底层算子实验按后续阶段需要继续扩展。
+3. **实验环境**：已打通 Windows + WSL2（Ubuntu 24.04）+ RTX 4070 Ti 单卡 CUDA 实验环境（见[笔记 20](/llm/llm-20-i2-windows-cuda/)），作为单卡参考。S5 起按[多卡环境与通信基线](#s5-fabric)准备 Linux 同构 GPU，S7 完成[跨机服务演练](#s7-cluster)后再接入异构设备。
 4. **本地环境边界**：当前 Mac + MPS 环境不作为 [DeepInfer](https://github.com/deepseek-ai/DeepInfer) 部署验收环境。
 5. **DeepInfer 硬件边界说明**：[DeepInfer](https://github.com/deepseek-ai/DeepInfer) 官方目前要求特定的 NVIDIA SM100 或 Ascend 950 环境，因此：
    - **源码研读不依赖本机部署**；
@@ -381,10 +383,10 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
   - Linear Attention / Gated DeltaNet 与 Mamba 都使用递推状态组织历史，但更新规则、训练方式和工程实现不同，不写成同一架构；
   - 固定大小状态是对历史的有损压缩，**不是无损保存全部历史**；
   - 不预设线性注意力或 Mamba 一定比 GQA / MLA 更快、更强。
-- **施工顺序与 MTP 的关系**：MTP 改变解码调度与 Token 接受方式；Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算。两类优化相互独立，未来可以组合。S1-A～S1-E 均已验收，下一阶段进入 S2；S1-D / S1-E 不改变 S0-E 的既有验收范围，也不影响 Loop Transformer 等支线候选。S1-F N-gram / PLE 为候选后续，不改变必修顺序，最小实现与验收完成 2026-12-14。
+- **施工顺序与 MTP 的关系**：MTP 改变解码调度与 Token 接受方式；Linear Attention / Gated DeltaNet / Mamba 改变历史状态的表示与计算。两类优化相互独立，未来可以组合。S1-A～S1-E 均已验收，当前推进 S2；S1-D / S1-E 不改变 S0-E 的既有验收范围，也不影响 Loop Transformer 等支线候选。S1-F N-gram / PLE 为候选后续，不改变必修顺序，最小实现与验收完成 2026-12-14。
 - **前置关系**：S1-A Mini MoE 是 S4 稀疏架构与 S6 专家并行的必要前置；S1-B～E 同样不得默认为可跳过。必修化不意味着先做分布式、生产部署或性能优化。S1-F 为候选后续、非必修，不构成 S1-D / S1-E 的前置依赖，也不被它们依赖。
 - **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 5 章（MoE 混合专家模型）；MLA / MTP 结合官方论文与源码按需调用；Linear Attention / Gated DeltaNet / Mamba 以官方论文、Qwen4 模型卡与参考实现为学习入口。
-- **边界**：本节点只做结构最小验证，不要求小模型提速，不在此引入分布式；第一版只要求最小、正确、可对照，不要求生产级 CUDA / 并行 Kernel；DDP / ZeRO / FSDP 与 Expert Parallel 的详细内容见 `S5` / `S6`，生产部署见 `S7`。
+- **边界**：本节点只做结构最小验证，不要求小模型提速，不在此引入分布式；第一版只要求最小、正确、可对照，不要求生产级 CUDA / 并行 Kernel；推理副本与专家并行见 [S5](#s5) / [S6](#s6)，训练同步与分片见 [TR4](#tr4) / [TR5](#tr5)，生产部署见 `S7`。
 {{< /milestone >}}
 
 {{< milestone id="s1-moe" code="↳ S1-A" title="Mini MoE：从稠密 FFN 到稀疏专家" status="done" status_label="✓ 已验收 · 结构 / 训练 / 同口径性能闭环" sub="true" date="2026-12-03" note1_title="笔记 33：V5 Forge Mini MoE" note1_url="/llm/llm-33-v5-forge-mini-moe/" question="怎样在总参数量放大的同时，让单 token 只激活部分专家？" summary="S1 架构进阶第一步（主线必修，已验收）：Top-2 Router + 4 Routed Experts + Shared Expert 与负载均衡辅助损失落地，最小 GPTModelV5 全量 / 增量前向与 Dense 同数据训练对照跑通，跨层 FFN 共享修复复测；同 ffn_dim 下总参约 Dense 2.41 倍、peak reserved 仅 +4%，MoE 当前更慢如实记录（同宽度对照，非同计算预算）；不引入分布式。" >}}
@@ -666,34 +668,19 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
   - 不直接加载或复刻 DeepSeek 大模型权重。
 {{< /milestone >}}
 
-{{< milestone id="s5" code="S5" title="分布式训练与训练稳定性" status="planning" question="模型和数据变大以后，计算、梯度、参数与 checkpoint 怎样分布到多个设备，训练又怎样保持稳定？" summary="沿 DDP → All-Reduce → FSDP/ZeRO → TP/PP/CP → 分布式 checkpoint 构建最小沙盘，并纳入 FP8 / Activation Storage、Muon / MuonClip、Attention Logit 稳定性与通信 / 重算 / Activation Offload；硬件不支持的内容只做源码或最小实验。" >}}
-- **学习顺序**：
-  1. 数据并行与 DDP；
-  2. Gradient All-Reduce 与通信开销；
-  3. FSDP / ZeRO 参数、梯度、优化器状态分片；
-  4. Tensor Parallelism；
-  5. Pipeline Parallelism；
-  6. Context Parallelism；
-  7. 分布式 checkpoint、保存、恢复与故障处理。
-- **训练稳定性专题**：
-  - FP8 训练或 Activation Storage；
-  - Muon / MuonClip 优化器；
-  - Attention Logit 稳定性；
-  - 通信、重算与 Activation Offload 的取舍。
-- **规划交付物**：
-  - 一个最小分布式训练沙盘；
-  - 单进程与多进程的训练对照；
-  - 参数/梯度分片与通信示意；
-  - 可恢复的分布式 checkpoint 实验；
-  - 一份训练稳定性（FP8 / Muon / Attention Logit）最小实验或源码研读记录。
-- **规划验收标准**：
-  - 在相同数据与初始状态下，分布式结果与单进程保持合理一致；
-  - 能解释通信量、显存和吞吐的变化；
-  - checkpoint 能保存并恢复训练现场；
-  - 硬件不支持的内容只做源码或最小实验，不伪造大规模训练结果；
-  - 不以“启动了多个进程”冒充分布式训练已经掌握。
-- **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 8 章（分布式训练）+ 作业 4
-- **参考入口**：[训练稳定性参考论文](https://arxiv.org/html/2507.20534v1)。
+{{< milestone id="s5" code="S5" title="分布式推理 · 副本与模型切分" status="planning" question="手上多了一张卡，应该多起一个副本，还是把同一个模型拆到两张卡上？" summary="先在一台机器上比较两个副本与 TP=2，再换成双机各一张同型号卡，测清跨机通信对 Prefill 和 Decode 的不同影响。" >}}
+- **单卡基线**　沿用 [S0](#s0) 的测量口径，扣除权重、工作区和运行时开销。按上下文长度分桶估算 KV 容量，用并发压测找出预估与实际的差距。
+- **两卡对照**　模型能放进单卡时，在同样两张卡上比较两个独立副本和一个 TP=2 实例。固定权重、精度与到达序列，逐步增加并发。单卡放不下时，记录容量限制，只比较可运行的切分。
+- **切分验证**　手搓一个线性层的列切分与行切分，对齐单卡 logits，标出集合通信发生在哪一步。再按层拆出两段流水线，记录不同微批数量下的空闲时间。
+- **验收**　分别测量 Prefill 与 Decode 的通信、峰值显存、首 Token 延迟、逐 Token 延迟和延迟达标的请求数。给出副本与切分各自适用的负载。在[两种真实拓扑](#s5-fabric)上分别交付分片输出对照、通信时间线与压力曲线。
+{{< /milestone >}}
+
+{{< milestone id="s5-fabric" code="↳ S5-A" title="多卡环境与通信基线" status="planning" sub="true" question="同样两张卡，放在一台机器和两台机器里，相差的时间花在哪里？" summary="固定总卡数，先测链路，再测同一份模型。训练侧 TR4 复用这份环境清单，按自己的消息大小重新测量。" >}}
+- **部署矩阵**　先在目标机重跑单卡基线，再跑单机双卡（1 × 2）、双机各一卡（2 × 1）。优先选同型号 GPU 和相同软件镜像。双机各两卡（2 × 2）扩展为机内 TP=2、机间双副本，对照四卡 TP=4 单实例。按节点数 × 每节点卡数标记每次实验。
+- **启动与拓扑**　记录驱动、CUDA、PyTorch、NCCL 版本和启动命令。逐个核对 rank、GPU、CPU 亲和性与网卡绑定，画出 PCIe、NVLink 和跨机网络路径。记录实际启用的传输方式，区分 TCP 与 RDMA。
+- **通信基线**　先跑两端收发与集合通信自测。按 Decode 小消息、Prefill 大消息和专家路由的实际张量大小扫描 All-Reduce、All-Gather 与 All-to-All，保存延迟分位数、带宽和最慢 rank 的时间线。
+- **模型复验**　固定请求序列和精度，两种拓扑都跑双副本与跨卡 TP=2，核对 logits 与贪心序列。记录每步通信等待和队列时间，分开解释网络、算力和 KV 容量的影响。硬件差异无法控制时列明混杂因素。
+- **证据边界**　两种拓扑都列入实测清单，缺设备时保留待测。单卡多进程可排查分片逻辑，吞吐和扩展效率只报告真实配置。每次租用前估算时长和费用，保存原始日志后释放资源。
 {{< /milestone >}}
 
 {{< milestone id="s6" code="S6" title="MoE 与专家并行" status="planning" question="会写 MoE 层之后，怎样把专家分布到多个设备并控制通信与负载？" summary="以 S1-A Mini MoE 为前置，先会写 MoE 层再学习其分布式系统：保留 Expert Parallel、All-to-All、Capacity 与负载均衡，加入 DeepEP / EPLB，理解专家并行的通信成本与稳定性。" >}}
@@ -701,22 +688,24 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **学习内容**：
   - Expert Parallelism 与 All-to-All 通信；
   - Capacity Factor、Token Dropping 与负载均衡；
-  - expert collapse 与路由稳定性；
+  - 推理流量倾斜、热点专家与路由稳定性；
   - DeepEP、EPLB 与专家负载均衡；
-  - MoE 的训练稳定性、通信成本与评估方法。
+  - MoE 推理的尾延迟、通信成本与评估方法。
 - **规划交付物**：
   - 基于 S1-A MoE 层的分布式专家并行沙盘；
   - 路由与负载均衡指标；
   - All-to-All 通信量与单机模拟对照；
-  - 单机模拟与分布式专家并行示意。
+  - 两张真实 GPU 上的 EP=2 与单卡参考对照。固定路由输入，分别构造均匀分布与热点专家，记录每个 rank 的 Token 数、收发字节、最慢专家耗时与丢弃量。跨机重放同一份路由，核对输出顺序和 P99 延迟。
 - **规划验收标准**：
   - 能证明 token 被路由到正确专家；
   - 能观察专家负载是否失衡；
-  - 同时报告模型质量、训练稳定性、通信与资源成本；
+  - 同时报告输出一致性、尾延迟、通信与资源成本；
   - 不把“参数量变大”直接写成“能力必然提升”。
 {{< /milestone >}}
 
 {{< milestone id="s7" code="S7" title="生产推理与 Serving" status="planning" question="当一个请求变成成千上万个请求，推理系统怎样保持吞吐、延迟与隔离？" summary="搭建最小生产 Serving 沙盘：保留 Paged KV Cache、Continuous Batching 与 TP / EP，加入 MTP 生产部署、量化 Kernel、背压 / 超时 / 多会话隔离，实测 TTFT / TPOT / 吞吐 / P95；区分 S1-C 的结构正确与本阶段的部署有效。" >}}
+- **从请求到设备池**　先完成[同构多机部署与故障演练](#s7-cluster)，再进入异构专项。[H1～H5](#h1) 负责 CUDA → Ascend 的推理适配和约 27B 单卡验收。[P1～P6](#p1) 负责请求路由、容量规划与 4 + 4 对照。两组专项沿用各自的验收标准，单独记录硬件缺口，不增加主里程碑计数。
+- **两层背压**　单条流的缓冲区满了，谁暂停生成？所有请求一起变慢，谁限制排队长度、在途 Token 与 KV 占用？用慢客户端、突发流量和取消请求验证资源能回收，其他会话仍可继续。
 - **学习内容**：
   - continuous batching；
   - 异步调度与 CPU/device 工作重叠；
@@ -740,6 +729,100 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
   - 区分 S1-C 的“结构正确”和本阶段的“部署有效”，不把结构跑通当成生产可用；
   - 与生产级 vLLM / SGLang 对照，分析 Continuous Batching / Paged KV / Prefix Cache / 背压与生产实现的差距，不用 `Squid-Serving` 教学实现冒充生产能力；
   - 性能结论必须来自实测（TTFT / TPOT / 吞吐 / P95），不照抄官方数字。
+{{< /milestone >}}
+
+{{< milestone id="s7-cluster" code="↳ S7-A" title="多机 Serving 与故障切流" status="planning" sub="true" question="一台机器失联时，哪些请求可以重试，哪些流已经不能重新发一遍？" summary="同构双机先跑独立副本，再跑跨机切分。对照一个副本退出和一个并行组失去成员时的影响范围。" >}}
+- **服务部署**　用同一份配置启动网关、调度器和两台 Worker。完成模型预热后再接流量。记录实例、并行组、权重版本和可用 KV 块，沿请求 ID 串起排队、Prefill、首 Token、Decode 与释放事件。
+- **负载与目标**　压测前约定各类请求的 TTFT、TPOT 与错误率目标。固定到达轨迹，比较轮询、按排队 Token 数路由和前缀亲和策略。逐步加压、突发、长时间运行再降载，报告 P50 / P95 / P99、每秒达标请求数、超时与拒绝率、KV 水位和恢复时间。
+- **拆分实验**　双机各一卡分别承担 Prefill 和 Decode，对照两台各自完整运行的副本。追踪 KV 传输字节、交接等待、取消后的释放与失败回收，找出输入长度和输出长度如何改变收益。
+- **故障与升级**　在隔离环境中分别注入慢节点、Worker 退出与通信超时。摘除失效副本或整个受损 TP 组。只有满足重试条件且尚未发出内容的请求才在预算内重试，已出流请求显式中断，检查重复输出、泄漏和串会话。再演练停止接单、排空、灰度切换与版本回退。
+- **验收**　交付部署脚本、可重放负载、监控图和一次故障时间线。对照故障前后成功请求与在途请求的去向，记录发现、隔离、恢复耗时和剩余容量。整组不可用时验证可控拒绝，并保留失败样本。
+{{< /milestone >}}
+
+{{< milestone id="h1" code="H1" title="环境与算子探雷" status="planning" sub="true" question="昇腾单卡上，哪些算子与计时口径可以直接信任，哪些必须回退或自实现？" summary="确认具体昇腾 SKU、实际可用显存、驱动、CANN、PyTorch 与 torch_npu 版本；验证 MatMul、RMSNorm、RoPE、Attention、KV Cache、采样与同步计时；建立算子兼容矩阵和回退清单。设备与版本在实验开始时确认，不预设未核实参数。" >}}
+- **起点**　从 S7-A 已验证的同构集群中抽取单请求作为跨后端对照。按 H1～H5 从 0.6B 逐层对照放大到约 27B，目标为 96GB 级昇腾推理卡，启动时核实型号与可用容量。
+- **环境确认**：具体昇腾 SKU、实际可用显存、驱动、CANN、PyTorch、torch_npu 版本逐项记录，形成环境清单。
+- **算子验证**：MatMul、RMSNorm、RoPE、Attention、KV Cache、采样与同步计时逐项最小验证。
+- **交付**：算子兼容矩阵与回退清单；探雷结论只写实测，不写推测。
+{{< /milestone >}}
+
+{{< milestone id="h2" code="H2" title="0.6B 数值对齐" status="planning" sub="true" question="同一套模型语义在 CUDA 与 Ascend 上，逐层观测能否对齐到可解释的误差范围？" summary="固定权重、输入 IDs、dtype、position_offset 与贪心策略；在 Embedding、Attention、FFN、Norm、Logits、KV 写入处设置 Golden Trace 观测点；先 FP32 对齐语义，再分析 BF16 / FP16 误差。不要求跨设备逐 bit 相等，不把完整生成文本逐字一致作为唯一判据。" >}}
+- **受控条件**：固定权重、输入 IDs、dtype、position_offset 与贪心策略，两侧同口径。
+- **观测点**：Embedding、Attention、FFN、Norm、Logits、KV 写入处设 Golden Trace，逐层对照。
+- **误差口径**：先 FP32 对齐语义，再分析 BF16 / FP16 误差；不要求逐 bit 相等，不以生成文本逐字一致为唯一判据。
+{{< /milestone >}}
+
+{{< milestone id="h3" code="H3" title="0.6B 推理与 Serving" status="planning" sub="true" question="0.6B 在昇腾单卡上能否跑通完整推理链路并接入 Squid-Serving 单请求主干？" summary="完成单步前向、Prefill、KV Cache、固定长度 Decode；接入 Squid-Serving 单请求主干，再评估批处理；保持设备、同步与内存统计接口清晰，不在第一版引入 TP / PP / EP。" >}}
+- **推理链路**：单步前向 → Prefill → KV Cache → 固定长度 Decode，逐步验收。
+- **Serving 接入**：先单请求主干，再评估批处理；设备、同步与内存统计接口保持清晰。
+- **边界**：第一版不引入 TP / PP / EP，与 Squid-Serving 既有边界一致。
+{{< /milestone >}}
+
+{{< milestone id="h4" code="H4" title="27B 渐进放大" status="planning" sub="true" question="约 27B 模型能否以纯单卡驻留方式在昇腾上完成推理与 Serving 接入验收？" summary="先加载与前向，再单请求生成，再接入 Serving；按较短上下文逐步扩大，L=8192 可作为后续正式测量点之一，不预设原生最大上下文必须跑通。27B BF16 权重理论约 54GB 仅作显存预算起点；实际验收记录权重、KV、激活、临时工作区与运行时占用；使用量化必须与 BF16 / FP16 结果分报告。" >}}
+- **放大顺序**：加载与前向 → 单请求生成 → Serving 接入；上下文由短到长渐进。
+- **显存账本**：BF16 权重理论约 54GB 只是预算起点；验收记录权重、KV、激活、临时工作区与运行时占用。
+- **驻留口径**：默认目标权重驻留该昇腾卡；CPU / SSD Offload 单独标注，不冒充纯单卡驻留验收。
+- **精度口径**：量化结果与 BF16 / FP16 分报告，不混为同精度对照；候选模型为 Qwen3.5-27B 或启动时选定的约 27B 模型。
+{{< /milestone >}}
+
+{{< milestone id="h5" code="H5" title="稳定性、成本与教程" status="planning" sub="true" question="异构适配的真实成本、稳定性与工作量能否用可复现证据说清楚？" summary="记录 TTFT、TPOT、tokens/s、峰值显存、长 run 稳定性与失败恢复；对比 CUDA 与 Ascend 的兼容差异和适配工作量；成本只根据真实硬件价格或云端账单与实测吞吐计算，不预设 1/10 成本；产出《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》及可复现脚本、环境清单和兼容矩阵。" >}}
+- **多卡复验**　单卡数值对齐后，在各自后端内重跑双副本与 TP=2，核对集合通信、输出误差、吞吐和故障恢复。按后端各自记录支持矩阵和缺测项，跨后端的请求路由放到 P 系列。
+- **实测指标**：TTFT、TPOT、tokens/s、峰值显存、长 run 稳定性与失败恢复。
+- **对照与成本**：CUDA vs Ascend 兼容差异与适配工作量；成本只按真实硬件价格或云端账单与实测吞吐计算，不预设 1/10 成本，不把大显存等同更低总成本。
+- **交付**：《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》教程 + 可复现脚本、环境清单、兼容矩阵。
+{{< /milestone >}}
+
+{{< milestone id="h-ref" code="↳ 官方参考" title="DeepSeek DeepInfer：昇腾离线推理开源实现" status="planning" sub="true" status_label="官方一手参考 · H 系列研读" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" question="Ascend / CANN 上的离线推理与底层适配实现长什么样，哪些机制值得我们的适配与测量借鉴？" summary="作为第三阶段 H 系列研究 Ascend / CANN 离线推理与底层适配的官方一手资料，重点阅读核心算子、通信、内存管理、离线推理流程与模型执行，为算子兼容矩阵、Golden Trace 观测点、后端适配和性能测量提供参考。官方开源范围为离线推理部分，不包含完整在线服务栈；参考实现不等于我们的代码已达生产级。" >}}
+- **阅读重点**：核心算子、通信、内存管理、离线推理流程与模型执行；对照产出算子兼容矩阵、Golden Trace 观测点、后端适配与性能测量的参考依据。
+- **开源范围**：官方开源范围为离线推理部分，不包含完整在线服务栈；网关、请求路由、动态批处理、队列及其他在线控制面不属于本次开源范围；线上生产环境承接流量，不代表完整线上系统全部开源。
+- **数据口径**：公告中的线上性能与经济数据对应完整生产系统及特定硬件、模型和流量，不能直接视为开源离线部分独立运行的可复现结果。
+- **使用边界**：H 系列只将 DeepInfer 用于离线推理与昇腾底层适配参考；Squid-Serving 的网关、请求路由、动态批处理与在线控制面仍由项目自行设计、实现与验收；P 系列异构请求路由不将 DeepInfer 开源仓库作为直接控制面参考，继续以 vLLM / SGLang 和自研对照实验为主要依据。
+- **公告案例（归因口径）**：DeepSeek 官方公告称，其 DeepInfer 昇腾版本已在生产环境承接 DeepSeek V4.1 Flash 流量；公告数据对应昇腾 950DT-PC16 UBL128、平均 98K Tokens 输入等特定条件。
+- **引用纪律**：如引用 P50 首字时延、单流速度或每卡收入，必须同时注明硬件、模型、输入长度与“官方公告”来源，不单独抽出来做宣传。
+- **边界**：官方模型、硬件和流量与我们的 0.6B 探雷及约 27B 验收不同，不直接外推性能；昇腾 950DT 的支持不代表 Atlas 300I 或其他昇腾设备天然兼容；官方收入数据不等于成本、利润或我们的预期收益；该资料是参考实现，不表示我们的代码已经达到生产级。
+- **范围**：本参考不改变H 系列的渐进路线、设备目标与未启动状态。
+{{< /milestone >}}
+
+{{< milestone id="p1" code="P1" title="混合流量与重放工具" status="planning" sub="true" question="能否用一份固定、可重放的混合流量轨迹，公平比较不同路由策略？" summary="建立至少覆盖短请求、长上下文请求与离线批量任务的混合流量；固定并保存请求内容或输入 IDs、到达时间、Prompt 长度、最大输出预算、延迟目标、突发与空闲周期；固定路由与负载感知路由必须重放同一份轨迹，不能各跑一组不同随机请求后直接比较。" >}}
+- **前置**　先在至少两类设备池完成同口径推理验收，首选 CUDA 与 Ascend。按 P1～P5 做路由、测量与容量规划，有硬件与预算后再做 P6。
+- **负载覆盖**：短请求、长上下文请求、离线批量任务至少三类。
+- **固定字段**：请求内容或输入 IDs、到达时间、Prompt 长度、最大输出预算、延迟目标、突发与空闲周期。
+- **重放铁律**：所有策略重放同一份流量轨迹；轨迹与重放工具可复现、可保存。
+{{< /milestone >}}
+
+{{< milestone id="p2" code="P2" title="路由策略对照" status="planning" sub="true" question="在只用到请求到达时信息的前提下，负载感知路由相对固定路由的真实收益是什么？" summary="至少对照固定路由与按实时负载和请求特征的路由；可补充轮询或最短队列等简单基线，但不预设负载感知路由一定更好。路由可用信息：Prompt 长度、最大输出预算、请求延迟目标、设备剩余显存与 KV 可用量、当前队列与预计排队时间、设备在相似负载下的历史性能；不得使用真实输出长度。" >}}
+- **请求边界**　路由只用到达时可见的信息，禁止偷看实际输出长度。每条请求在选定的池内跑完，第一版不跨池迁移，也不把异构卡拼成一个并行组。
+- **对照策略**：固定路由 vs 负载感知路由；可选轮询 / 最短队列基线。
+- **可用信息**：Prompt 长度、最大输出预算、延迟目标、剩余显存与 KV 可用量、队列与预计排队时间、相似负载历史性能。
+- **边界**：不用真实输出长度；不做执行中跨设备迁移；不预设负载感知一定更好。
+{{< /milestone >}}
+
+{{< milestone id="p3" code="P3" title="统一测量口径" status="planning" sub="true" question="不同负载下的有效吞吐、尾延迟与资源占用能否在同口径下分别说清？" summary="核心指标：Goodput（延迟目标内完成的请求数 / 时间）、TTFT / TPOT / 排队时间 / 端到端延迟的 P50 / P95、超时 / 失败 / 被拒绝请求数、每个达标请求成本、各设备显存 / 利用率 / 队列长度 / KV 使用。短请求、长上下文、离线任务分别出结果，不用总平均值掩盖差异；同模型 / 同权重 / 同输出预算 / 同延迟目标对照；dtype / 量化 / 后端差异单独标注；保留重复测量与环境波动。" >}}
+- **核心指标**：Goodput、TTFT / TPOT / 排队 / 端到端 P50 / P95、超时 / 失败 / 拒绝数、达标请求成本、显存 / 利用率 / 队列 / KV。
+- **分负载报告**：三类负载分别出结果，不用总平均掩盖差异。
+- **同口径要求**：同模型 / 权重 / 输出预算 / 延迟目标；精度与后端差异单独标注；保留重复与波动。
+{{< /milestone >}}
+
+{{< milestone id="p4" code="P4" title="成本与扩容分析" status="planning" sub="true" question="在实验限定范围内，固定与负载路由谁更有效、下一张卡加什么、加卡后新瓶颈在哪？" summary="使用真实云端账单、采购价格或明确披露的摊销假设，计算 Goodput / 成本、每个达标请求成本、每百万 Token 成本（适用时）。回答：当前模型 / 流量 / 延迟目标 / 设备价格下哪种路由更有效；预算只够加一张卡时加哪类卡收益更大；加卡后最先出现的新瓶颈是显存、设备队列、调度器、Host、网络还是尾延迟。所有采购结论注明适用负载与成本边界，不推广成普遍硬件排名。" >}}
+- **成本口径**：真实账单 / 采购价 / 明确披露的摊销假设；Goodput / 成本、达标请求成本、每百万 Token 成本（适用时）。
+- **三问**：路由谁更有效；加一张卡加哪类；加卡后新瓶颈（显存 / 队列 / 调度器 / Host / 网络 / 尾延迟）。
+- **结论边界**：注明适用负载与成本边界，不推广成普遍硬件排名，不用单次结果做采购结论。
+{{< /milestone >}}
+
+{{< milestone id="p5" code="P5" title="交付物与教程" status="planning" sub="true" question="能否把路由对照与容量规划沉淀为他人可复现的工具、报告与教程？" summary="交付可复现的混合流量与重放工具、设备能力画像与兼容矩阵、固定路由和负载感知路由的最小实现、同流量同延迟目标下的 Goodput 与成本对照报告、加卡收益与新瓶颈分析，以及一份“从请求路由到容量规划”的可复现实战教程。" >}}
+- **工具与实现**：混合流量重放工具；两类路由最小实现。
+- **证据产物**：设备能力画像与兼容矩阵；Goodput 与成本对照报告；加卡收益与新瓶颈分析。
+- **教程**：《从请求路由到容量规划》可复现实战教程。
+{{< /milestone >}}
+
+{{< milestone id="p6" code="P6" title="设备池收官实验 · 4 + 4 异构推理系统客观对照" status="planning" sub="true" status_label="规划中 · 收官客观对照" question="同一模型、同一流量与明确成本口径下，成熟 vLLM 系统与 Squid-Serving 异构设备池的真实差距与适用边界是什么？" summary="在设备适配、请求级路由与混合流量基线完成后，对成熟 vLLM 系统与 Squid-Serving 异构设备池做客观对照，验证设计收益、性能差距、任务正确性、稳定性与成本边界。不以击败 vLLM 为目标，不预设自研更快 / 更便宜 / 更准确；成熟系统领先、自研落后或仅特定负载占优都是有效结果。分同设备引擎对照与 4 + 4 系统级对照两层，规划中、未启动。" >}}
+- **第一层 · 同设备同模型对照**：相同设备、模型权重、dtype、输入与输出预算下对比 vLLM 与 Squid-Serving，隔离引擎调度 / KV 管理 / 模型执行差异，避免把硬件差异误判为自研收益；固定输入 + Golden Trace + 固定长度生成检查数值与输出差异；某后端缺成熟 vLLM 支持时如实记录，不虚构对照结果。
+- **第二层 · 4 + 4 系统级对照**：A 组 4 服务器 4 卡 + 成熟 vLLM + 通用请求路由；B 组 4 服务器 4 异构卡 + Squid-Serving + 异构设备池负载感知路由。模型可完整放入单卡时两边都用请求级路由；确需 TP / PP 另立实验组，不与请求级路由结果混算；vLLM 用官方推荐配置与合理调优，不故意设弱基线；完整记录设备型号、拓扑、网络、驱动、框架版本、模型、dtype、量化与关键配置，异构卡组成完整披露。
+- **统一流量与测量**：两组重放完全相同的混合流量（短请求 / 长上下文 / 离线批量 / 突发与空闲 / 不同延迟目标）；固定请求内容或输入 IDs、到达时间、Prompt 长度、最大输出预算、延迟目标、warmup、重复次数与统计方法；不得用两组不同随机流量比较，不得只挑对自研有利的请求。
+- **正确性三类记录**：数值一致性（固定输入 logits、Golden Trace、误差范围）；输出稳定性（贪心、固定长度生成、Token 分歧位置）；任务能力（同一任务集正确率 / 通过率 / 修复率，不只凭少量生成文本人工判断）。
+- **系统与成本指标**：TTFT / TPOT / 端到端 P50 / P95 / P99、延迟目标内 Goodput、tokens/s、完成 / 超时 / 失败率、长 run 稳定性 / 内存趋势 / 失败恢复、调度器 / Host / 网络 / 显存 / 队列瓶颈；成本含云主机 / 网络 / 存储 / 实例小时、每百万 Token、每个达标请求成本；部署与适配工作量单独记录，不与云账单混项。
+- **交付物**：两组完整配置 / 流量轨迹 / 可复现脚本；原始数据与统计口径；同设备引擎对照报告；4 + 4 正确性 / 性能 / 稳定性 / 成本报告；自研设计说明（架构选择、路由依据、适用场景、实现代价）；瓶颈分析与下一轮优化建议；明确回答“哪些负载适合哪套系统、结论在什么条件下失效”。不得只展示自研占优数据，不得隐藏失败、退化或不支持项。
+- **执行边界**：正式 4 + 4 前先完成小规模同设备与单请求验证；云端设预算上限并在完成后释放资源；不预设性能提升百分比或成本降低比例；保持“请求完整运行在一个设备池内”的第一版边界；不将跨异构设备 TP / PP / EP 纳入本次收官实验。
 {{< /milestone >}}
 
 {{< milestone id="s8" code="S8" title="长上下文、记忆与推理协同" status="planning" question="怎样把长上下文、记忆与推理调度协同起来，并让草稿—验证链路可验证、可对照？" summary="第三阶段正式版本里程碑（规划中）：同时依赖模型结构、KV 管理、缓存复用、推理调度与验证机制；首选 DSpark 方向（衔接 I3 Draft / Target、Squid-Serving、GRPO 与缓存验证链路），第一版做草稿—目标验证、Markov 顺序依赖、置信度调度与接受率 / 错误处理对照；Engram / 压缩 / 索引留作后续可选扩展。" >}}
@@ -772,8 +855,9 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
   - 压测、故障注入、超时、重试与恢复；
   - 官方参考实现对照与结论边界。
 - **规划交付物**：
+  - S5～S7 的多卡拓扑、扩展曲线、跨机故障与版本回退记录，单列 H / P 异构复验结果。实测未完成的项目保留待验收状态。
   - 第三阶段完整测试与评估报告；
-  - 一张训练/推理系统全景图；
+  - 一张从请求入口、模型副本到设备池的推理系统全景图；
   - 一份 Dense V4 与各新架构的同口径对照报告；
   - 一份 [DeepInfer](https://github.com/deepseek-ai/DeepInfer) 对照学习总结；
   - 一篇完整的第三阶段收官笔记。
@@ -788,10 +872,10 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 
 {{< milestone id="s-goal" code="总目标" title="第三阶段总交付目标与“六不追求”边界" status="planning" question="第三阶段收官时应当能够回答什么问题？明确不追求哪些事情？" summary="收官需能回答测量、引擎链路、算子误差、多设备分担、并发隔离与可靠性 6 个核心问题，并守住“六不追求”边界。" >}}
 - **阶段结束时应当能够回答的 6 个核心问题**：
-  1. 一个模型的训练和推理性能瓶颈如何测量？
+  1. 怎样分开测量 Prefill 和 Decode 的瓶颈？
   2. 一个请求如何穿过推理引擎？
   3. 一个算子为什么可能同时改变性能与浮点误差？
-  4. 多设备如何分担数据、参数、梯度和专家？
+  4. 什么时候增加副本，什么时候切分模型或专家？
   5. 多请求如何调度、隔离并控制 KV Cache？
   6. 系统如何通过测试、指标和故障恢复证明自身可靠？
 - **第三阶段明确不追求的 6 件事**：
@@ -807,156 +891,122 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 
 ---
 
-## 第四阶段规划蓝图：CUDA → Ascend 国产异构推理适配与 27B 单卡验收（规划中）
+## 第四阶段规划蓝图 · Squid-Training 手搓训练框架（TR0 → TR9）
 
-> **阶段定位**：以已经验证的 squid-llm 与 squid-serving 为基础，先使用 0.6B 模型完成昇腾单卡探雷和逐层对照，再逐步扩大到约 27B 模型，验证同一套模型语义与 Serving 主干在 CUDA 和 Ascend / CANN 上的可迁移性、兼容性、性能、成本与边界。**本阶段规划中、未启动；前置为第三阶段完成与 Squid-Serving 最小主干验收；不改变第三阶段 S0～S9 的数量、状态与施工顺序，不提前开始环境搭建、编码或模型下载。**
+> 过去写训练循环，看到 Loss 往下走就很开心。现在我想把进程在第 100 步杀掉。重新启动后，第 101 步读到哪些样本？学习率是多少？最后交给 Squid-Serving 的权重，跟一路跑完的那份差多少？
 >
-> **最终目标**：在明确的 96GB 级昇腾推理卡上，运行约 27B 的目标模型，完成单卡推理与 Squid-Serving 接入验收；0.6B 只作为前期探雷和对照工具，不作为最终能力上限。候选模型为 Qwen3.5-27B 或启动时选定的约 27B 模型，不锁定未经核实的具体型号。
+> `squid-training` 复用 `squid-llms` 的模型与数据，从一次更新追到整个作业。第三阶段按请求分配算力，这里要为一个作业同时找到合适的设备，还要在中断后找回训练现场。
 
 {{< roadmap_progress
     id="phase-04"
     season="STAGE 04 · 第四阶段（规划中）"
-    title="CUDA → Ascend：国产异构推理适配与 27B 单卡验收"
+    title="Squid-Training · 训练框架与分布式训练"
     phase_state="planning"
-    repo="squid-llms / squid-serving"
-    theory_title="DeepSeek DeepInfer（昇腾参考）"
-    theory_url="https://github.com/deepseek-ai/DeepInfer"
-    rules="阶段定位::国产异构推理适配与实测——0.6B 探雷 → 数值对齐 → 推理与 Serving → 27B 渐进放大 → 稳定性 / 成本 / 教程 | 前置依赖::第三阶段完成与 Squid-Serving 最小主干验收；不改变 S0～S9 的数量、状态与施工顺序 | 验收边界::只承诺推理适配与实测，不承诺 27B 训练或微调能在 96GB 单卡完成；单卡运行 27B 默认指目标权重驻留该昇腾卡，CPU / SSD Offload 必须单独标注，不冒充纯单卡驻留验收；不承诺超过 CUDA 的性能，只报告同口径实测；昇腾是 NPU / AI 加速卡，不写成 GPU；大显存不等同更低总成本；0.6B 探雷成功不等于 27B 已验收"
+    repo="squid-training"
+    rules="前置依赖::复用 I1 数据管线、I2 训练基线和已有模型。TR0 可在单设备启动。 | 实验顺序::单卡更新与续训 → 单机多卡 → 多机训练、分片与故障恢复 → 异构训练适配 → 作业调度与交付。 | 验收边界::每项记录环境、基线、误差与成本。模拟和硬件实测分列，模型能力收益留给第五阶段验证。"
     done="0"
-    total="5"
-    unit="规划里程碑（尚未启动）"
-    delivered="尚未交付；H1～H5 均为规划里程碑"
-    next="H1 · 环境与算子探雷（规划起点，未启动）"
-    planning_note="规划中 · 独立第四阶段（不再作为 S9 后番外）；按 H1 → H2 → H3 → H4 → H5 推进；96GB 为目标显存级别，具体 SKU 与可用显存实验开始时确认"
-    steps="h1:H1:环境探雷:planning, h2:H2:0.6B数值对齐:planning, h3:H3:0.6B推理Serving:planning, h4:H4:27B渐进放大:planning, h5:H5:稳定性成本教程:planning"
+    total="10"
+    unit="主里程碑已验收"
+    delivered="尚未启动，TR0～TR9 均为规划项"
+    next="TR0 · 对齐一次参数更新"
+    planning_note="TR4～TR6 用单机双卡和双机各一卡验收分布式训练与恢复，双机四卡扩展混合并行。TR7 再换后端，TR9 由 Squid-Serving 验证导出的权重。"
+    steps="tr0:TR0:单步更新:planning, tr1:TR1:批次与梯度累积:planning, tr2:TR2:精度与显存:planning, tr3:TR3:断点续训:planning, tr4:TR4:多卡与跨机训练:planning, tr5:TR5:分片与检查点:planning, tr6:TR6:混合并行与故障恢复:planning, tr7:TR7:异构训练适配:planning, tr8:TR8:训练作业调度:planning, tr9:TR9:训练到推理:planning"
 >}}
 
-{{< milestone id="h1" code="H1" title="环境与算子探雷" status="planning" question="昇腾单卡上，哪些算子与计时口径可以直接信任，哪些必须回退或自实现？" summary="确认具体昇腾 SKU、实际可用显存、驱动、CANN、PyTorch 与 torch_npu 版本；验证 MatMul、RMSNorm、RoPE、Attention、KV Cache、采样与同步计时；建立算子兼容矩阵和回退清单。设备与版本在实验开始时确认，不预设未核实参数。" >}}
-- **环境确认**：具体昇腾 SKU、实际可用显存、驱动、CANN、PyTorch、torch_npu 版本逐项记录，形成环境清单。
-- **算子验证**：MatMul、RMSNorm、RoPE、Attention、KV Cache、采样与同步计时逐项最小验证。
-- **交付**：算子兼容矩阵与回退清单；探雷结论只写实测，不写推测。
+{{< phase_drawer variant="planning" summary="训练框架 · TR0～TR9 共 10 个主里程碑，规划中" >}}
+
+{{< milestone id="tr0" code="TR0" title="单步更新" status="planning" question="一次 optimizer.step() 究竟改了哪些参数？" summary="复用 squid-llms 的小模型，固定一批输入，在单设备上建立可以逐项核对的 FP32 基线。" >}}
+- **从外往里读**　把取样、前向、标签移位、Loss、反向、梯度裁剪、参数更新和清梯度写成最小循环。先打印一个参数在更新前后的值，再把它收进 Trainer。
+- **验收**　同一份初始权重和数据，对照朴素 PyTorch 循环，检查有效 Token 数、Loss、逐层梯度和参数增量。再用一个小批次反复训练，确认模型能拟合。
 {{< /milestone >}}
 
-{{< milestone id="h2" code="H2" title="0.6B 数值对齐" status="planning" question="同一套模型语义在 CUDA 与 Ascend 上，逐层观测能否对齐到可解释的误差范围？" summary="固定权重、输入 IDs、dtype、position_offset 与贪心策略；在 Embedding、Attention、FFN、Norm、Logits、KV 写入处设置 Golden Trace 观测点；先 FP32 对齐语义，再分析 BF16 / FP16 误差。不要求跨设备逐 bit 相等，不把完整生成文本逐字一致作为唯一判据。" >}}
-- **受控条件**：固定权重、输入 IDs、dtype、position_offset 与贪心策略，两侧同口径。
-- **观测点**：Embedding、Attention、FFN、Norm、Logits、KV 写入处设 Golden Trace，逐层对照。
-- **误差口径**：先 FP32 对齐语义，再分析 BF16 / FP16 误差；不要求逐 bit 相等，不以生成文本逐字一致为唯一判据。
+{{< milestone id="tr1" code="TR1" title="批次与梯度累积" status="planning" question="把一次大批次拆成几次反向，最后那一步还一样吗？" summary="区分样本数、有效 Token 数、微批次数和实际更新次数。用变长序列和不足一组的尾批验证。" >}}
+- **数据路径**　复用 I1 的数据管线，记录样本 ID、切片边界、Padding 和标签掩码。让两组微批的有效 Token 数明显不同，比较直接平均各批 Loss 和按有效 Token 加权的差异。
+- **验收**　关闭随机扰动，对齐一次整批更新与多次累积的参数增量。检查梯度裁剪、学习率推进和清零时机，单测最后一个不完整的累积窗口。
 {{< /milestone >}}
 
-{{< milestone id="h3" code="H3" title="0.6B 推理与 Serving" status="planning" question="0.6B 在昇腾单卡上能否跑通完整推理链路并接入 Squid-Serving 单请求主干？" summary="完成单步前向、Prefill、KV Cache、固定长度 Decode；接入 Squid-Serving 单请求主干，再评估批处理；保持设备、同步与内存统计接口清晰，不在第一版引入 TP / PP / EP。" >}}
-- **推理链路**：单步前向 → Prefill → KV Cache → 固定长度 Decode，逐步验收。
-- **Serving 接入**：先单请求主干，再评估批处理；设备、同步与内存统计接口保持清晰。
-- **边界**：第一版不引入 TP / PP / EP，与 Squid-Serving 既有边界一致。
+{{< milestone id="tr2" code="TR2" title="精度与显存" status="planning" question="一张卡装不下时，哪部分显存值得拿计算或通信来换？" summary="沿用 I2 的资源账本，拆开参数、梯度、优化器状态、激活与临时空间，逐项核算训练开销。" >}}
+- **精度对照**　以 TR0 为基准，分别验证 BF16、FP16 与动态缩放。注入非有限梯度，核对跳过更新时的参数、步数和学习率。
+- **显存对照**　固定有效 Token 预算，比较激活重算、Activation Offload 和低精度激活存储。记录峰值显存、搬运时间与每步耗时。
+- **稳定性专项**　记录梯度范数和 Attention Logit 峰值，按条件对照 FP8、Muon / MuonClip。硬件不支持时保留源码研读与最小数值实验。
+- **参考入口**：[训练稳定性参考论文](https://arxiv.org/html/2507.20534v1)。
 {{< /milestone >}}
 
-{{< milestone id="h4" code="H4" title="27B 渐进放大" status="planning" question="约 27B 模型能否以纯单卡驻留方式在昇腾上完成推理与 Serving 接入验收？" summary="先加载与前向，再单请求生成，再接入 Serving；按较短上下文逐步扩大，L=8192 可作为后续正式测量点之一，不预设原生最大上下文必须跑通。27B BF16 权重理论约 54GB 仅作显存预算起点；实际验收记录权重、KV、激活、临时工作区与运行时占用；使用量化必须与 BF16 / FP16 结果分报告。" >}}
-- **放大顺序**：加载与前向 → 单请求生成 → Serving 接入；上下文由短到长渐进。
-- **显存账本**：BF16 权重理论约 54GB 只是预算起点；验收记录权重、KV、激活、临时工作区与运行时占用。
-- **驻留口径**：默认目标权重驻留该昇腾卡；CPU / SSD Offload 单独标注，不冒充纯单卡驻留验收。
-- **精度口径**：量化结果与 BF16 / FP16 分报告，不混为同精度对照；候选模型为 Qwen3.5-27B 或启动时选定的约 27B 模型。
+{{< milestone id="tr3" code="TR3" title="断点续训" status="planning" question="第 K 步突然中断，重启后拿到的下一批数据还对吗？" summary="先定义一步何时算完成，再比较连续训练 N 步与训练 K 步后恢复到 N 步的两条轨迹。" >}}
+- **保存边界**　在完成更新、清空累积梯度后保存模型、优化器、学习率计划、混合精度状态、随机数状态、数据版本与已消费的样本游标。
+- **故障注入**　在写入中断和提交完成后分别重启。检查能否回退到最近完整版本，对照后续样本 ID、学习率、Loss 与最终参数，记录允许误差和重做步数。
 {{< /milestone >}}
 
-{{< milestone id="h5" code="H5" title="稳定性、成本与教程" status="planning" question="异构适配的真实成本、稳定性与工作量能否用可复现证据说清楚？" summary="记录 TTFT、TPOT、tokens/s、峰值显存、长 run 稳定性与失败恢复；对比 CUDA 与 Ascend 的兼容差异和适配工作量；成本只根据真实硬件价格或云端账单与实测吞吐计算，不预设 1/10 成本；产出《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》及可复现脚本、环境清单和兼容矩阵。" >}}
-- **实测指标**：TTFT、TPOT、tokens/s、峰值显存、长 run 稳定性与失败恢复。
-- **对照与成本**：CUDA vs Ascend 兼容差异与适配工作量；成本只按真实硬件价格或云端账单与实测吞吐计算，不预设 1/10 成本，不把大显存等同更低总成本。
-- **交付**：《从 CUDA 到 CANN：单卡异构推理引擎底层适配实战》教程 + 可复现脚本、环境清单、兼容矩阵。
+{{< milestone id="tr4" code="TR4" title="数据并行" status="planning" question="两份模型各算一半样本，怎样得到与单进程一致的一次更新？" summary="先手动聚合各进程的梯度，再与 DDP 对照。单机双卡和双机各一卡都要核对更新与耗时。用一次更新解释 All-Reduce 的代价。" >}}
+- **等价实验**　固定全局批次，检查各进程样本分配。构造两边有效 Token 数不同的反例，按全局有效 Token 总数归一化，并核对框架对梯度的平均规则。
+- **通信实验**　比较每个微批同步和仅在累积末尾同步，测通信量与未被计算覆盖的等待时间。先在单机双卡对齐更新，再用[双机训练](#tr4-scale)实测同步开销。
+- **diy-llm 结合**：[diy-llm](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html) 第 8 章（分布式训练）+ 作业 4
 {{< /milestone >}}
 
-{{< milestone id="h-ref" code="↳ 官方参考" title="DeepSeek DeepInfer：昇腾离线推理开源实现" status="planning" status_label="官方一手参考 · 第四阶段期间研读" sub="true" note1_title="DeepInfer 仓库" note1_url="https://github.com/deepseek-ai/DeepInfer" question="Ascend / CANN 上的离线推理与底层适配实现长什么样，哪些机制值得我们的适配与测量借鉴？" summary="作为第四阶段研究 Ascend / CANN 离线推理与底层适配的官方一手资料，重点阅读核心算子、通信、内存管理、离线推理流程与模型执行，为算子兼容矩阵、Golden Trace 观测点、后端适配和性能测量提供参考。官方开源范围为离线推理部分，不包含完整在线服务栈；参考实现不等于我们的代码已达生产级。" >}}
-- **阅读重点**：核心算子、通信、内存管理、离线推理流程与模型执行；对照产出算子兼容矩阵、Golden Trace 观测点、后端适配与性能测量的参考依据。
-- **开源范围**：官方开源范围为离线推理部分，不包含完整在线服务栈；网关、请求路由、动态批处理、队列及其他在线控制面不属于本次开源范围；线上生产环境承接流量，不代表完整线上系统全部开源。
-- **数据口径**：公告中的线上性能与经济数据对应完整生产系统及特定硬件、模型和流量，不能直接视为开源离线部分独立运行的可复现结果。
-- **使用边界**：第四阶段只将 DeepInfer 用于离线推理与昇腾底层适配参考；Squid-Serving 的网关、请求路由、动态批处理与在线控制面仍由项目自行设计、实现与验收；第五阶段异构请求路由不将 DeepInfer 开源仓库作为直接控制面参考，继续以 vLLM / SGLang 和自研对照实验为主要依据。
-- **公告案例（归因口径）**：DeepSeek 官方公告称，其 DeepInfer 昇腾版本已在生产环境承接 DeepSeek V4.1 Flash 流量；公告数据对应昇腾 950DT-PC16 UBL128、平均 98K Tokens 输入等特定条件。
-- **引用纪律**：如引用 P50 首字时延、单流速度或每卡收入，必须同时注明硬件、模型、输入长度与“官方公告”来源，不单独抽出来做宣传。
-- **边界**：官方模型、硬件和流量与我们的 0.6B 探雷及约 27B 验收不同，不直接外推性能；昇腾 950DT 的支持不代表 Atlas 300I 或其他昇腾设备天然兼容；官方收入数据不等于成本、利润或我们的预期收益；该资料是参考实现，不表示我们的代码已经达到生产级。
-- **范围**：本参考不改变第四阶段的渐进路线、设备目标与未启动状态。
+{{< milestone id="tr4-scale" code="↳ TR4-A" title="多机训练与扩展效率" status="planning" sub="true" question="同样一次参数更新，把两张卡分到两台机器上，时间多花在了哪里？" summary="用同一份数据和模型，沿单卡、单机双卡、双机各一卡逐级运行。检查更新等价性，再测训练速度与每步成本。" >}}
+- **多机环境**　复用 [S5-A](#s5-fabric) 的拓扑清单，独立维护训练镜像与启动脚本。用 torchrun 启动每卡一个进程，记录 rendezvous 地址、全局与本地 rank、进程组、设备绑定、共享存储和数据分片。先做集合通信自检，再运行 DDP。
+- **正确性**　固定初始权重、随机性、全局样本顺序和每次更新的有效 Token 数。按数据并行度调整微批和累积步数，核对每张卡消费的样本 ID、归约后的梯度、参数增量和短程 Loss 曲线。TP / PP 组内共享的样本只计一次。
+- **两组扩展实验**　第一组固定全局工作量，用单卡步时除以多卡步时得到加速比，再除以卡数得到扩展效率。第二组固定每个数据副本的负载，比较有效 Token/s、每卡吞吐和成本，单列全局批次变化。
+- **定位慢卡**　采集各 rank 的取数、前向、反向、梯度同步、优化器与落盘时间线。给一个进程注入取数延迟，区分数据等待和通信等待。改变梯度桶大小与累积同步时机，报告中位和 P95 步时、暴露在关键路径上的通信时间与峰值显存。
 {{< /milestone >}}
+
+{{< milestone id="tr5" code="TR5" title="状态分片" status="planning" question="优化器状态、梯度和参数分别分给谁，恢复时又去哪里找？" summary="按 ZeRO 的分片思路逐步拆状态，再对照 FSDP。记录显存省在何处，通信增加在哪一步。" >}}
+- **多卡对照**　在 TR4 的两种双卡拓扑上对照 DDP 和分片训练，固定全局批次与精度，记录峰值显存、通信量和步时。用两进程标出一个参数的持有者，追踪 All-Gather、Reduce-Scatter 与更新。对照 TR4 的完整参数和峰值显存。
+- **分布式 checkpoint**　保存分片、版本与清单，全部分片完整后再发布。模拟丢失一个分片，验证拒绝不完整版本，回退后能接续训练并导出完整权重。
+{{< /milestone >}}
+
+{{< milestone id="tr6" code="TR6" title="模型并行" status="planning" question="训练时切开一层、几层或一段上下文，反向传播怎样接回来？" summary="沿用 S5、S6 的前向对照，依次验证单机多卡反向传播、多机并行组合与作业恢复。" >}}
+- **分开验证**　用一个线性层验证 TP，用两段网络和微批验证 PP，用短序列验证 CP 的因果掩码与跨段依赖。分别对照单设备的输出、输入梯度、参数梯度与更新。
+- **成本与稳定性**　画出每种切分的通信时序，核算流水线空闲与重算。扩展到 MoE 时记录专家负载、路由变化与 expert collapse，区分训练失衡和推理请求倾斜。
+{{< /milestone >}}
+
+{{< milestone id="tr6-recovery" code="↳ TR6-A" title="混合并行与多机恢复演练" status="planning" sub="true" question="一个 rank 在写分片时掉线，整组怎样回到最近一次完整更新？" summary="先完成同构双机的运行与故障演练，再进入 TR7。每次恢复都跟连续训练到同一步的对照组核对。" >}}
+- **并行组**　两张卡先分别实测 TP=2 和 PP=2，核对前向、反向和更新。双机各两卡时，机内 TP=2、机间 DP=2，对照四卡纯数据并行。画出各 rank 所持权重、数据、通信组与同步顺序，按相同全局工作量比较吞吐、显存与等待。
+- **故障注入**　在双机训练中分别中断一个 Worker、延迟一个 rank、打断一次分片写入。为进程组设置超时，收集首个错误与其余 rank 的等待位置，验证作业能退出、释放设备并有限次重启。
+- **恢复核对**　从最近一次完整提交的 checkpoint 重建进程组，检查所有 rank 的步号与分片版本。比对下一批样本、有效 Token、随机数状态、学习率、优化器状态与恢复后的参数。允许重新计算未提交的步骤，核查已经提交的更新未被重复计入。
+- **交付**　保留一次不中断的对照、故障时间线和恢复手册。记录 checkpoint 大小、写入暂停时间、发现故障到首个成功更新的时间、丢失的计算量和重算费用。再比较不同保存间隔下的总训练成本。
+{{< /milestone >}}
+
+{{< milestone id="tr7" code="TR7" title="异构训练适配" status="planning" question="同一个训练步从 CUDA 换到 Ascend，最先出现偏差的是哪一层？" summary="先完成 TR4～TR6 的同构多机实测与恢复演练，再复用 H 系列的逐层对照方法验证训练后端。" >}}
+- **逐级验收**　从小模型和固定批次开始，两种后端独立跑单步，再跑短程训练。逐层核对激活、梯度和参数增量，记录精度、算子回退、峰值显存和有效 Token 吞吐。
+- **后端内扩展**　分别在 CUDA 与 Ascend 设备池内重跑双卡梯度同步、分片保存和故障恢复。对齐进程组、精度与全局负载，对照 NCCL 与 HCCL 的通信时间线。首轮每个并行组只用同类设备，跨后端迁移单独验证。
+- **迁移测试**　先验证同后端恢复，再用 TR3 的完整状态尝试跨后端续训，明确哪些状态能迁移、哪些要重建。单卡、同构多卡与跨后端迁移分别报告，未取得的设备保留为待测。
+{{< /milestone >}}
+
+{{< milestone id="tr8" code="TR8" title="训练作业调度" status="planning" question="四个作业争两张卡，先跑谁，抢占之后损失多少训练进度？" summary="沿用 P 系列的设备画像和轨迹重放，调度单位换成一份需要持续占用一组设备的训练作业。" >}}
+- **放置与排队**　重放同一批长短作业。按后端、显存与互联筛选资源，先保证一个作业需要的卡能同时到位。对照 FIFO 与允许短作业回填的策略，观察长作业等待。
+- **调度故障**　注入部分节点不可用、设备不足和启动超时，验证整组资源预留、失败回收和重新排队。用作业 ID 和尝试编号隔离日志与检查点，验证旧进程无法覆盖新进度。
+- **抢占与容量**　在可保存边界暂停、释放设备并恢复，统计排队时间、完工时间、保存与重算开销、有效训练 Token 和每百万有效 Token 成本。先模拟调度，再用真实作业校准，按负载说明增加一张卡的收益。
+{{< /milestone >}}
+
+{{< milestone id="tr9" code="TR9" title="训练到推理" status="planning" question="训练中断又恢复，最后导出的模型还能由 Squid-Serving 正确接管吗？" summary="从固定数据跑一次可复现的训练任务，主动中断、恢复、导出，再由第三阶段的推理引擎加载。" >}}
+- **分布式验收**　提交单机双卡与双机各一卡的训练轨迹、扩展效率、分片恢复演练和失败样本。分别标注同构基线、四卡扩展与异构复验的实测范围，单卡模拟只验证逻辑。
+- **两份产物**　续训保存完整现场，推理导出模型配置、分词器、权重、精度与版本清单。固定输入，先比较恢复前后的训练轨迹，再用评估模式对齐导出前后首步 logits 与逐步贪心生成结果。
+- **交付**　留下复现命令、配置、原始指标、故障记录和训练成本报告。单设备实测、进程模拟、多卡与异构硬件分别列明覆盖范围。把可复验的训练配置交给[第五阶段](#t0)，再回答训练是否改善了任务表现。
+{{< /milestone >}}
+
+{{< /phase_drawer >}}
 
 ---
 
-## 第五阶段规划蓝图：异构设备池调度与容量规划（规划中）
+## 后续演进阶段（第五至第八阶段 · 方向与依赖） {#后续演进阶段第六至第八阶段--方向与依赖}
 
-> **阶段定位**：在第四阶段已经证明 squid-llm 与 squid-serving 能够跨设备运行的基础上，进一步研究不同负载应该如何分配到不同设备池。以请求级路由为第一版边界，让每条请求完整运行在一个设备池内，用可复现的混合流量与成本数据，回答“什么请求该交给谁、为什么交给它、下一张卡应该加什么”。**本阶段规划中、未启动；前置为第四阶段完成与至少两类设备池完成同口径推理验收；首批对照设备以 CUDA 与 Ascend 为候选，具体型号以当时真实环境为准；不提前开始环境搭建、编码、采购或流量测试。**
+> 我想带着四个问题往下走。多花一笔训练费，能多修好几个缺陷？工具执行到一半断了，能不能放心接着跑？翻遍自己的博客，能找出当初做决定的那几段原文吗？把任务分给多个模型，最后能省下多少返工？
 >
-> **演进关系**：第四阶段解决“同一套引擎能否跨设备运行”，本阶段解决“每种设备应该承担什么负载”。不把设备品牌当成静态快慢结论，只根据具体模型、请求形态、延迟目标和成本实测设备价值。
+> 这四个阶段都在规划中。编号用来定位问题，相关实验可以合并。沿用 I4～I6 的任务评估、第三阶段的推理测量和第四阶段的训练记录，按需查阅[DataWhale `diy-llm` 教程](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html)。等待异构设备时，可以先做能力诊断和运行时小实验，硬件与成本结论留到有实测数据时再写。
 
 {{< roadmap_progress
     id="phase-05"
     season="STAGE 05 · 第五阶段（规划中）"
-    title="异构设备池调度与容量规划"
-    phase_state="planning"
-    repo="squid-serving"
-    rules="阶段定位::异构设备池之间的请求级路由与容量规划——混合流量重放 → 路由策略对照 → 统一测量 → 成本与扩容分析 → 交付与教程 → 4 + 4 收官客观对照 | 前置依赖::第四阶段完成与至少两类设备池同口径推理验收；首批对照以 CUDA 与 Ascend 为候选，型号以当时真实环境为准 | 第一版边界::每条请求完整运行在一个设备池内；不做跨异构设备 TP / PP / EP；不做请求执行中的跨设备迁移；跨设备共同计算一个模型不作为验收目标；路由只使用请求到达时可获得的信息，不使用真实输出长度 | 测量口径::同模型、同权重、同输出预算、同延迟目标对照；dtype / 量化 / 后端差异单独标注，不声称完全同口径；短请求 / 长上下文 / 离线任务分别出结果；保留重复测量与环境波动，不用单次结果做采购结论"
-    done="0"
-    total="6"
-    unit="规划里程碑（尚未启动）"
-    delivered="尚未交付；P1～P6 均为规划里程碑"
-    next="P1 · 混合流量与重放工具（规划起点，未启动）"
-    planning_note="规划中 · 独立第五阶段；按 P1 → P2 → P3 → P4 → P5 推进，完成后做 P6 收官客观对照；采购结论必须注明适用负载与成本边界，不推广成普遍硬件排名"
-    steps="p1:P1:混合流量重放:planning, p2:P2:路由策略对照:planning, p3:P3:统一测量口径:planning, p4:P4:成本扩容分析:planning, p5:P5:交付与教程:planning, p6:P6:收官客观对照:planning"
->}}
-
-{{< milestone id="p1" code="P1" title="混合流量与重放工具" status="planning" question="能否用一份固定、可重放的混合流量轨迹，公平比较不同路由策略？" summary="建立至少覆盖短请求、长上下文请求与离线批量任务的混合流量；固定并保存请求内容或输入 IDs、到达时间、Prompt 长度、最大输出预算、延迟目标、突发与空闲周期；固定路由与负载感知路由必须重放同一份轨迹，不能各跑一组不同随机请求后直接比较。" >}}
-- **负载覆盖**：短请求、长上下文请求、离线批量任务至少三类。
-- **固定字段**：请求内容或输入 IDs、到达时间、Prompt 长度、最大输出预算、延迟目标、突发与空闲周期。
-- **重放铁律**：所有策略重放同一份流量轨迹；轨迹与重放工具可复现、可保存。
-{{< /milestone >}}
-
-{{< milestone id="p2" code="P2" title="路由策略对照" status="planning" question="在只用到请求到达时信息的前提下，负载感知路由相对固定路由的真实收益是什么？" summary="至少对照固定路由与按实时负载和请求特征的路由；可补充轮询或最短队列等简单基线，但不预设负载感知路由一定更好。路由可用信息：Prompt 长度、最大输出预算、请求延迟目标、设备剩余显存与 KV 可用量、当前队列与预计排队时间、设备在相似负载下的历史性能；不得使用真实输出长度。" >}}
-- **对照策略**：固定路由 vs 负载感知路由；可选轮询 / 最短队列基线。
-- **可用信息**：Prompt 长度、最大输出预算、延迟目标、剩余显存与 KV 可用量、队列与预计排队时间、相似负载历史性能。
-- **边界**：不用真实输出长度；不做执行中跨设备迁移；不预设负载感知一定更好。
-{{< /milestone >}}
-
-{{< milestone id="p3" code="P3" title="统一测量口径" status="planning" question="不同负载下的有效吞吐、尾延迟与资源占用能否在同口径下分别说清？" summary="核心指标：Goodput（延迟目标内完成的请求数 / 时间）、TTFT / TPOT / 排队时间 / 端到端延迟的 P50 / P95、超时 / 失败 / 被拒绝请求数、每个达标请求成本、各设备显存 / 利用率 / 队列长度 / KV 使用。短请求、长上下文、离线任务分别出结果，不用总平均值掩盖差异；同模型 / 同权重 / 同输出预算 / 同延迟目标对照；dtype / 量化 / 后端差异单独标注；保留重复测量与环境波动。" >}}
-- **核心指标**：Goodput、TTFT / TPOT / 排队 / 端到端 P50 / P95、超时 / 失败 / 拒绝数、达标请求成本、显存 / 利用率 / 队列 / KV。
-- **分负载报告**：三类负载分别出结果，不用总平均掩盖差异。
-- **同口径要求**：同模型 / 权重 / 输出预算 / 延迟目标；精度与后端差异单独标注；保留重复与波动。
-{{< /milestone >}}
-
-{{< milestone id="p4" code="P4" title="成本与扩容分析" status="planning" question="在实验限定范围内，固定与负载路由谁更有效、下一张卡加什么、加卡后新瓶颈在哪？" summary="使用真实云端账单、采购价格或明确披露的摊销假设，计算 Goodput / 成本、每个达标请求成本、每百万 Token 成本（适用时）。回答：当前模型 / 流量 / 延迟目标 / 设备价格下哪种路由更有效；预算只够加一张卡时加哪类卡收益更大；加卡后最先出现的新瓶颈是显存、设备队列、调度器、Host、网络还是尾延迟。所有采购结论注明适用负载与成本边界，不推广成普遍硬件排名。" >}}
-- **成本口径**：真实账单 / 采购价 / 明确披露的摊销假设；Goodput / 成本、达标请求成本、每百万 Token 成本（适用时）。
-- **三问**：路由谁更有效；加一张卡加哪类；加卡后新瓶颈（显存 / 队列 / 调度器 / Host / 网络 / 尾延迟）。
-- **结论边界**：注明适用负载与成本边界，不推广成普遍硬件排名，不用单次结果做采购结论。
-{{< /milestone >}}
-
-{{< milestone id="p5" code="P5" title="交付物与教程" status="planning" question="能否把路由对照与容量规划沉淀为他人可复现的工具、报告与教程？" summary="交付可复现的混合流量与重放工具、设备能力画像与兼容矩阵、固定路由和负载感知路由的最小实现、同流量同延迟目标下的 Goodput 与成本对照报告、加卡收益与新瓶颈分析，以及一份“从请求路由到容量规划”的可复现实战教程。" >}}
-- **工具与实现**：混合流量重放工具；两类路由最小实现。
-- **证据产物**：设备能力画像与兼容矩阵；Goodput 与成本对照报告；加卡收益与新瓶颈分析。
-- **教程**：《从请求路由到容量规划》可复现实战教程。
-{{< /milestone >}}
-
-{{< milestone id="p6" code="P6" title="第五阶段收官实验：4 + 4 异构推理系统客观对照" status="planning" status_label="规划中 · 收官客观对照" question="同一模型、同一流量与明确成本口径下，成熟 vLLM 系统与 Squid-Serving 异构设备池的真实差距与适用边界是什么？" summary="在设备适配、请求级路由与混合流量基线完成后，对成熟 vLLM 系统与 Squid-Serving 异构设备池做客观对照，验证设计收益、性能差距、任务正确性、稳定性与成本边界。不以击败 vLLM 为目标，不预设自研更快 / 更便宜 / 更准确；成熟系统领先、自研落后或仅特定负载占优都是有效结果。分同设备引擎对照与 4 + 4 系统级对照两层，规划中、未启动。" >}}
-- **第一层 · 同设备同模型对照**：相同设备、模型权重、dtype、输入与输出预算下对比 vLLM 与 Squid-Serving，隔离引擎调度 / KV 管理 / 模型执行差异，避免把硬件差异误判为自研收益；固定输入 + Golden Trace + 固定长度生成检查数值与输出差异；某后端缺成熟 vLLM 支持时如实记录，不虚构对照结果。
-- **第二层 · 4 + 4 系统级对照**：A 组 4 服务器 4 卡 + 成熟 vLLM + 通用请求路由；B 组 4 服务器 4 异构卡 + Squid-Serving + 异构设备池负载感知路由。模型可完整放入单卡时两边都用请求级路由；确需 TP / PP 另立实验组，不与请求级路由结果混算；vLLM 用官方推荐配置与合理调优，不故意设弱基线；完整记录设备型号、拓扑、网络、驱动、框架版本、模型、dtype、量化与关键配置，异构卡组成完整披露。
-- **统一流量与测量**：两组重放完全相同的混合流量（短请求 / 长上下文 / 离线批量 / 突发与空闲 / 不同延迟目标）；固定请求内容或输入 IDs、到达时间、Prompt 长度、最大输出预算、延迟目标、warmup、重复次数与统计方法；不得用两组不同随机流量比较，不得只挑对自研有利的请求。
-- **正确性三类记录**：数值一致性（固定输入 logits、Golden Trace、误差范围）；输出稳定性（贪心、固定长度生成、Token 分歧位置）；任务能力（同一任务集正确率 / 通过率 / 修复率，不只凭少量生成文本人工判断）。
-- **系统与成本指标**：TTFT / TPOT / 端到端 P50 / P95 / P99、延迟目标内 Goodput、tokens/s、完成 / 超时 / 失败率、长 run 稳定性 / 内存趋势 / 失败恢复、调度器 / Host / 网络 / 显存 / 队列瓶颈；成本含云主机 / 网络 / 存储 / 实例小时、每百万 Token、每个达标请求成本；部署与适配工作量单独记录，不与云账单混项。
-- **交付物**：两组完整配置 / 流量轨迹 / 可复现脚本；原始数据与统计口径；同设备引擎对照报告；4 + 4 正确性 / 性能 / 稳定性 / 成本报告；自研设计说明（架构选择、路由依据、适用场景、实现代价）；瓶颈分析与下一轮优化建议；明确回答“哪些负载适合哪套系统、结论在什么条件下失效”。不得只展示自研占优数据，不得隐藏失败、退化或不支持项。
-- **执行边界**：正式 4 + 4 前先完成小规模同设备与单请求验证；云端设预算上限并在完成后释放资源；不预设性能提升百分比或成本降低比例；保持“请求完整运行在一个设备池内”的第一版边界；不将跨异构设备 TP / PP / EP 纳入本次收官实验。
-{{< /milestone >}}
-
----
-
-## 后续演进阶段（第六至第九阶段 · 方向与依赖） {#后续演进阶段第六至第八阶段--方向与依赖}
-
-> 我想带着四个问题往下走。多花一笔训练费，能多修好几个缺陷？工具执行到一半断了，能不能放心接着跑？翻遍自己的博客，能找出当初做决定的那几段原文吗？把任务分给多个模型，最后能省下多少返工？
->
-> 这四个阶段都在规划中。编号用来定位问题，相关实验可以合并。先沿用 I4～I6 和第三阶段的评估方法，按需查阅[DataWhale `diy-llm` 教程](https://datawhalechina.github.io/diy-llm/%E5%89%8D%E8%A8%80.html)。等待异构设备时，可以先做能力诊断和运行时小实验，硬件与成本结论留到有实测数据时再写。
-
-{{< roadmap_progress
-    id="phase-06"
-    season="STAGE 06 · 第六阶段（规划中）"
     title="后训练与模型能力形成"
     phase_state="planning"
     hide_bar="true"
     repo="squid-llms"
-    rules="起点::I6 的 0.6B 与 4B 对照已经留下失败样本，真实未见缺陷的稳定最小修复仍待验证。 | 依赖::沿用 I4 后训练、I5 评委校准与第三阶段训练基础。T6 只搭最小工具环境。 | 交付::训练与评估脚本、数据配方对照记录、未见缺陷复验报告、训练和工具选型依据。"
+    rules="起点::I6 的 0.6B 与 4B 对照已经留下失败样本，真实未见缺陷的稳定最小修复仍待验证。 | 依赖::沿用 I4 后训练、I5 评委校准与第四阶段的训练与恢复基线。T6 只搭最小工具环境。 | 交付::训练与评估脚本、数据配方对照记录、未见缺陷复验报告、训练和工具选型依据。"
     steps="t0:T0–2:能力诊断与数据:planning,t3:T3–5:行为学习与奖励:planning,t6:T6–7:交互训练与泛化:planning,t8:T8:重试 I6:planning,t9:T9:训练收益与选型:planning"
 >}}
 
-{{< milestone id="t0" code="T0–2" title="能力诊断与数据" status="planning" question="同一个 Java 缺陷，模型在哪一步卡住了？" summary="从 I6 的失败补丁倒推训练假设。围绕训练数据留下六个问题，先用小样本做对照，跨规模复验留给毕业设计。" >}}
+{{< milestone id="t0" code="T0–2" title="能力诊断与数据" status="planning" question="同一个 Java 缺陷，模型在哪一步卡住了？" summary="从 I6 的失败补丁倒推训练假设。围绕训练数据留下六个问题，先用小样本做对照，预算允许时再做跨规模复验。" >}}
 - **T0 失败归因**　重放 0.6B 和 4B 的同题样本，逐步补充位置、上下文和编译反馈。把定位错、格式错、编译失败和行为错误分开记，写下能推翻训练假设的结果。
 - **T1 数据工程与训练数据研究**　先按项目或缺陷划分训练集、开发集和最终留出集。同一缺陷的补丁、改写和纠错轨迹放在同一组。记录来源、版本、去重规则和实际训练 Token 数。
 - **T2 领域中间训练**　按需比较直接 SFT、Midtrain 和两者组合。记录训练 Token、领域任务表现和通用能力回归。
@@ -970,7 +1020,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 5. **分数上涨，怎么排除训练集污染？** 在 [T7](#t6) 检查重复代码、相似补丁和答案泄漏，比较熟题与未见项目的表现。
 6. **能力不够，下一笔钱花在哪？** 在 [T9](#t9) 比较增大模型、增加独立样本和调整数据分布三种方案，按同一预算看能多修好几个缺陷。
 
-第六阶段先选一个能用现有算力检验的假设，记录逐题变化和不确定性。六个问题可以共用一组实验。重复次数、领域配比和模型规模的结论只限于实测条件，等多卡训练和预算就绪，再在毕业设计里挑关键结论复验。
+第五阶段先选一个能用现有算力检验的假设，记录逐题变化和不确定性。六个问题可以共用一组实验。重复次数、领域配比和模型规模的结论只限于实测条件，等多卡训练和预算就绪，再挑关键结论做跨规模复验。
 {{< /milestone >}}
 
 {{< milestone id="t3" code="T3–5" title="行为学习与奖励" status="planning" question="补丁能编译，奖励就该给满吗？" summary="从结构化编辑走到可执行的奖励。每次只换一个训练条件，保留同一批独立测试。" >}}
@@ -995,14 +1045,14 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 {{< milestone id="t9" code="T9" title="训练收益与选型" status="planning" question="下一笔预算，花在训练、换模型还是接工具上？" summary="按同一质量目标核算每个有效修复的成本，写清什么调用规模下值得训练。" >}}
 把数据构建、训练和评估的一次性投入，与每次推理、工具执行、人工复核和维护的费用分开。比较扩大基座、补上下文、接工具和后训练四条路径。没有有效修复时直接报告失败数和总支出。
 
-**毕业设计复验**　从 [T1](#t0) 选出最可能影响预算决策的假设。以当前方案为基线，在同一总费用上限下分别尝试更大的同系列基座、更多不重复的训练样本、不同的领域配比。固定验收题、工具权限和推理预算，记录实际支出、有效修复数与通用能力回退。若基座的预训练数据也不同，只比较方案收益，保留对参数规模作用的疑问。
+**跨规模复验**　从 [T1](#t0) 选出最可能影响预算决策的假设。以当前方案为基线，在同一总费用上限下分别尝试更大的同系列基座、更多不重复的训练样本、不同的领域配比。固定验收题、工具权限和推理预算，记录实际支出、有效修复数与通用能力回退。若基座的预训练数据也不同，只比较方案收益，保留对参数规模作用的疑问。
 
 交付可重放的训练与评估流程、失败样本分类、I6 复验报告和选型依据，保留没有收益的结果。
 {{< /milestone >}}
 
 **延伸研究**　保留 V4 Pro / Flash 架构选型和 M7 个人语料实验。模型扩层可参考 Net2Net、LLaMA Pro 与 SOLAR，在 `final_norm` 前插入少量新层，从恒等初始化和逐步解冻入手，再与 LoRA、全参数训练做同数据对照。另见[权重空间编程](/llm/llm-15-weight-space-arithmetic/)和文末的循环层设想。多模态保持选修。
 
-{{< milestone id="v4-pro-flash-comparison" code="V4 Pro / Flash" title="V4 Pro vs Flash：不同资源约束下的架构取舍" status="planning" question="当资源不再那么紧张时，哪些压缩可以放松、哪些稀疏机制即使面对更高成本仍然值得保留，为什么？" summary="第六阶段正式架构选型研究（规划中，非番外 / 追新）：主线是不同资源约束下的架构取舍——逐项机制回答它节省什么资源、放松需要什么条件、增加资源买到什么、是硬件适配还是能力形成的一部分；对照覆盖参数 / 激活、Attention / KV / RoPE、长上下文、稀疏机制、量化、部署成本与任务适配，不只比参数规模。Flash 侧已有 text_config 解读，Pro 侧待官方核对；具备部署条件后再做同口径对照，不提前断言谁更强更快。" >}}
+{{< milestone id="v4-pro-flash-comparison" code="V4 Pro / Flash" title="V4 Pro vs Flash：不同资源约束下的架构取舍" status="planning" question="当资源不再那么紧张时，哪些压缩可以放松、哪些稀疏机制即使面对更高成本仍然值得保留，为什么？" summary="第五阶段正式架构选型研究（规划中，非番外 / 追新）：主线是不同资源约束下的架构取舍——逐项机制回答它节省什么资源、放松需要什么条件、增加资源买到什么、是硬件适配还是能力形成的一部分；对照覆盖参数 / 激活、Attention / KV / RoPE、长上下文、稀疏机制、量化、部署成本与任务适配，不只比参数规模。Flash 侧已有 text_config 解读，Pro 侧待官方核对；具备部署条件后再做同口径对照，不提前断言谁更强更快。" >}}
 - **定位说明**：正式研究方向（非番外、非临时追新），研究同一模型家族中 Pro 与 Flash 在不同资源约束下的架构取舍及其各自适合的任务与部署环境；服务于模型谱系、架构选型与场景适配。
 - **逐项机制四问**（对照每项机制时回答）：
   1. 它节省的是什么资源：显存、访存带宽、计算量，还是通信与调度成本？
@@ -1029,8 +1079,8 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **暂无部署条件时**：只写配置与架构差异，不提前声称 Pro 一定更强或 Flash 一定更快；没有同口径实验不写性能 / 质量 / 成本结论。
 {{< /milestone >}}
 
-{{< milestone id="m7" code="M7" title="第六阶段独立彩蛋：个人中文语料中间训练（Midtrain）" status="optional" summary="第六阶段独立彩蛋（尚未开始训练，仅完成语料盘点）：基于已就绪的 Qwen 底座与个人中文语料开展 midtrain 与评估对照。" >}}
-- **定位与当前状态**：属于第六阶段独立彩蛋（不计入第一或第二阶段主线完成度），**目前尚未开始训练**（仅完成个人语料盘点，尚未产生 midtrain loss 或新 checkpoint）。
+{{< milestone id="m7" code="M7" title="第五阶段独立彩蛋：个人中文语料中间训练（Midtrain）" status="optional" summary="第五阶段独立彩蛋（尚未开始训练，仅完成语料盘点）：基于已就绪的 Qwen 底座与个人中文语料开展 midtrain 与评估对照。" >}}
+- **定位与当前状态**：属于第五阶段独立彩蛋（不计入第一或第二阶段主线完成度），**目前尚未开始训练**（仅完成个人语料盘点，尚未产生 midtrain loss 或新 checkpoint）。
 - **底座边界说明**：第一阶段 GPT-2 355M 底座偏英文，不适合直接承接全中文个人语料；现 `I0` 现代架构改造与 Qwen 权重加载已就绪，后续将在 Qwen 底座上启动。
 - **前置依赖**：
   1. 已就绪：完成现代架构改造（`I0`）并能正确加载运行 Qwen 权重；
@@ -1039,12 +1089,12 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 {{< /milestone >}}
 
 {{< roadmap_progress
-    id="phase-07"
-    season="STAGE 07 · 第七阶段（规划中）"
+    id="phase-06"
+    season="STAGE 06 · 第六阶段（规划中）"
     title="Skill 工程与可审计 Agent Runtime"
     phase_state="planning"
     hide_bar="true"
-    rules="主干::手搓 Squid-Agent Runtime，模型接入、Skill 加载、工具执行、权限、状态和审计各自可测。 | 依赖::先用现有模型跑通任务，第六阶段的领域模型可在后续替换。 | 源码研读::选取固定版本的 LangGraph、Agents SDK 等实现，对照工具调用、人工审批和恢复机制，保留复现实例与开源说明。"
+    rules="主干::手搓 Squid-Agent Runtime，模型接入、Skill 加载、工具执行、权限、状态和审计各自可测。 | 依赖::先用现有模型跑通任务，第五阶段的领域模型可在后续替换。 | 源码研读::选取固定版本的 LangGraph、Agents SDK 等实现，对照工具调用、人工审批和恢复机制，保留复现实例与开源说明。"
     steps="r0:R0–2:最小运行时与 Skill:planning,r3:R3–4:上下文与授权:planning,r5:R5–6:中断恢复与补偿:planning,r7:R7–8:审计与回归:planning,r9:R9:工程现场验收:planning"
 >}}
 
@@ -1058,7 +1108,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 {{< /milestone >}}
 
 {{< milestone id="r3" code="R3–4" title="上下文与授权" status="planning" sub="true" question="工具返回的文字里夹了一条指令，谁决定能不能执行？" summary="把任务指令、参考材料、工具观测和授权分开处理。模型提出操作，执行层核对权限。" >}}
-- **R3 上下文管理**　固定窗口预算，比较截断、摘要和检索。记录哪些证据进入本轮、哪些被丢弃，复查它们对任务结果的影响。第八阶段单独评估检索质量，第九阶段再验证跨会话记忆。
+- **R3 上下文管理**　固定窗口预算，比较截断、摘要和检索。记录哪些证据进入本轮、哪些被丢弃，复查它们对任务结果的影响。第七阶段单独评估检索质量，第八阶段再验证跨会话记忆。
 - **R4 权限与隔离**　限定工作目录、读写能力和审批有效期。验证只读任务、用户拒绝、授权过期和工具返回无关指令时，执行层能否阻止越权并留下记录。
 {{< /milestone >}}
 
@@ -1085,12 +1135,12 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 {{< /milestone >}}
 
 {{< roadmap_progress
-    id="phase-08"
-    season="STAGE 08 · 第八阶段（规划中）"
+    id="phase-07"
+    season="STAGE 07 · 第七阶段（规划中）"
     title="信息检索与表示学习"
     phase_state="planning"
     hide_bar="true"
-    rules="实验材料::从自己的博客挑问题，标注能支持答案的原文。先用一小批题跑通，再按需要扩大语料。 | 前置依赖::复用 I1 的数据版本记录和 I5 的评估方法。前面的 T8、R3 可先用固定材料或简单检索。 | 交付::可重建的索引、带证据的测试集、检索增强生成（RAG）对照报告，以及供第九阶段使用的检索接口。"
+    rules="实验材料::从自己的博客挑问题，标注能支持答案的原文。先用一小批题跑通，再按需要扩大语料。 | 前置依赖::复用 I1 的数据版本记录和 I5 的评估方法。前面的 T8、R3 可先用固定材料或简单检索。 | 交付::可重建的索引、带证据的测试集、检索增强生成（RAG）对照报告，以及供第八阶段使用的检索接口。"
     steps="ir-0:IR-0:倒排索引与 BM25:planning,ir-1:IR-1:语义表示:planning,ir-2:IR-2:对比学习:planning,ir-3:IR-3:距离与精确搜索:planning,ir-4:IR-4:近似近邻索引:planning,ir-5:IR-5:向量压缩:planning,ir-6:IR-6:混合召回:planning,ir-7:IR-7:候选重排:planning,ir-8:IR-8:上下文组装:planning,ir-9:IR-9:RAG 综合验收:planning"
 >}}
 
@@ -1135,16 +1185,16 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 {{< milestone id="ir-9" code="IR-9" title="RAG 综合验收" status="planning" question="回答错了，怎样证明问题出在检索、组装还是生成？" summary="在同一批留出题上，对照不给材料、自动检索和人工给定证据三条路径。固定生成模型、提示模板与输出预算。" >}}
 - **检索与排序**　用人工标注计算证据 Recall@K、MRR、nDCG@K。跨篇题另查必要证据是否齐全。无答案题单独报告。
 - **生成与引用**　检查回答是否正确，每个关键判断能否在引用原文中找到支持。材料不足时，记录模型是否明确说明缺口。给足证据仍答错的题，继续查生成环节。
-- **更新与交付**　修改一篇笔记再删除一段旧结论，验证索引更新、旧引用与访问范围。交付可重建的博客索引、标注集、逐题失败记录，以及按质量、延迟、内存与费用比较的报告。第九阶段复用这套检索接口和证据追踪方法。
+- **更新与交付**　修改一篇笔记再删除一段旧结论，验证索引更新、旧引用与访问范围。交付可重建的博客索引、标注集、逐题失败记录，以及按质量、延迟、内存与费用比较的报告。第八阶段复用这套检索接口和证据追踪方法。
 {{< /milestone >}}
 
 {{< roadmap_progress
-    id="phase-09"
-    season="STAGE 09 · 第九阶段（规划中）"
+    id="phase-08"
+    season="STAGE 08 · 第八阶段（规划中）"
     title="长期记忆、多模型协作与 Agent 产品化"
     phase_state="planning"
     hide_bar="true"
-    rules="A · 长期记忆::接入第八阶段的检索与证据追踪，在跨会话交流中验证记忆保留、纠错和删除。 | B · 多模型协作::复用第七阶段的工具与状态管理，在同一任务上测量协作收益。 | C · 应用验收::用软件交付和长期交互两个场景验证。按需接入领域模型和第五阶段的成本数据。"
+    rules="A · 长期记忆::接入第七阶段的检索与证据追踪，在跨会话交流中验证记忆保留、纠错和删除。 | B · 多模型协作::复用第六阶段的工具与状态管理，在同一任务上测量协作收益。 | C · 应用验收::用软件交付和长期交互两个场景验证。按需接入领域模型和第三阶段 P 系列的推理成本数据。"
     steps="a0:A0–2:记忆基线与事实:planning,a3:A3–5:情景与对话风格:planning,a6:A6–8:纠错与跨模型迁移:planning,b0:B0–2:基线与模型路由:planning,b3:B3–5:任务拆分与交接:planning,b6:B6–8:审查与协作收益:planning,agent-team-stock-delivery:C1:软件交付沙盘:planning,c2:C2:长期交互应用:planning,c3:C3:产品验收与成本:planning"
 >}}
 
@@ -1168,7 +1218,7 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
 - **A8 综合评估**　分别报告事实、情景、风格盲评、错误记忆和成本。若 M7 有可用权重，再让基座和个人语料模型各自开关外部记忆，对照知识更新与风格变化。只用获准语料，公开案例另行脱敏。
 {{< /milestone >}}
 
-{{< milestone id="b0" code="B0–2" title="基线与模型路由" status="planning" question="一条请求来了，怎么决定交给哪个模型？" summary="第五阶段选设备池，这里选模型。先量出单个模型在真实任务上的能力和成本。" >}}
+{{< milestone id="b0" code="B0–2" title="基线与模型路由" status="planning" question="一条请求来了，怎么决定交给哪个模型？" summary="第三阶段 P 系列选设备池，这里选模型。先量出单个模型在真实任务上的能力和成本。" >}}
 - **B0 单 Agent 基线**　固定输入、可用工具和预算，保存一条完整执行轨迹。
 - **B1 能力画像**　按任务类型统计成功率、延迟、费用与可用上下文，随模型版本更新。
 - **B2 路由**　用请求到达时已有的信息，对照固定模型、规则路由和能力感知路由。检查误分配和升级到强模型的额外成本。
@@ -1243,5 +1293,5 @@ summary = "按能力层级划分为九个阶段：第一阶段（从零手搓 LL
     - **渐进实验顺序**：A 静态基线——所有 Token 固定执行一次或两次，先回答“共享层循环本身是否有价值”；B 人工跳层探针——固定跳过指定层，观察隐藏状态变化、逐层 logits、置信度、任务 loss、生成分歧与最终质量，中间层 logits 改善只作为观察信号，不能直接证明某层具有因果关键性；C 因果 Observer——为每个 Token 输出跳过、执行一次、继续循环或进入下一层的决策，同时记录任务损失与平均执行深度，可探索“任务损失 + λ × 平均执行层数”的计算成本约束，λ 与路由规则必须记录。不要一开始就直接训练 Observer，先完成 A / B，确认循环收益和可观察现象。
     - **测量与验收**：至少报告平均每个 Token 执行层数；不同 Token、位置、任务的路由分布；是否出现全部选最浅或全部选最深的路由塌缩；任务质量 / 平均计算量；端到端延迟、吞吐与显存；动态跳层后的 KV 与生成语义边界；与固定一次、固定两次及人工跳层基线的对照。不预设 Observer 一定优于静态 Loop，不把路由到更多层直接解释为“更聪明的 Token”，也不把减少 FLOPs 直接写成实际提速。
 - **默写与回炉（2026-10-29 增补）**：`GPTModel` 每两周在 A4 纸脱稿默写一次（首次记录见[《手搓 LLM 番外：四张 A4 纸，默写 GPTModel》](/llm/llm-handwriting-gptmodel/)），`MHA` / `FFN` / `LayerNorm` 单独补漏；两周后对照进步。
-- **nanochat 与官方参考实现对照**：第一阶段 `M0～M6` 与第二阶段 `I0`（`model_v3` 承接 Qwen2.5）、`I1`（工业数据工程与流式 IO）、`I2`（训练加速与显存压榨，含 RTX 4070 Ti CUDA 对照番外）、`I3`（高性能推理与服务引擎）、`I4`（后训练深水区）、`I5`（评估校准与回归基准自动化）已交付，`I6` 已收官（真实修复暂缓待复入）；第三阶段推进继续以 `nanochat` 与 Hugging Face 官方参考实现作为对照基线，按实际依赖验证工业级训练、推理与分布式理解。
+- **nanochat 与官方参考实现对照**：第一阶段 `M0～M6` 与第二阶段 `I0`（`model_v3` 承接 Qwen2.5）、`I1`（工业数据工程与流式 IO）、`I2`（训练加速与显存压榨，含 RTX 4070 Ti CUDA 对照番外）、`I3`（高性能推理与服务引擎）、`I4`（后训练深水区）、`I5`（评估校准与回归基准自动化）已交付，`I6` 已收官（真实修复暂缓待复入）；第三阶段推进继续以 `nanochat` 与 Hugging Face 官方参考实现作为对照基线，验证推理实现与分布式推理的边界。
 - **博客与掘金专栏输出**：每个里程碑（M0～M6、I0～I6、S0～S9、M7）产出一篇实录笔记；实验数据直接整理成可复现报告。

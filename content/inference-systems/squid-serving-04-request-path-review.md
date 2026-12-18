@@ -2,7 +2,7 @@
 title = "手搓推理系统 04：暂停推进，重读一次请求的生命周期"
 slug = "squid-serving-04-request-path-review"
 date = 2026-12-16T18:40:20+08:00
-lastmod = 2026-12-17
+lastmod = 2026-12-18
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "代码复习", "HTTP", "Scheduler", "手搓推理系统"]
 summary = "Squid-Serving 第一周的代码复习记录。实现走到 65 项测试后，暂停可观测性、自动淘汰与静态 Batch，从启动装配和正常请求路径开始，重新理解 HTTP、Scheduler、Worker、SSE、超时、背压与提交边界。本文随实际复习持续追加，不记作新功能验收。"
@@ -1421,5 +1421,96 @@ CANCELLING → CANCELLED 与执行槽释放
 ```
 
 自问：为什么 Timer 不能强杀模型线程？为什么进入 COMMITTING 后，后来的超时不能再改变正常提交结果？
+
+## 2026-12-18 · 三道自测的回答与修正
+
+今天早上按昨晚留下的题目进行复述。目标不是一次性得到标准答案，而是暴露顺序、口径和边界上的误解，再回到源码修正。
+
+### 1. 无缓存正常请求：组件知道以后，还要把顺序讲准
+
+第一次复述已经覆盖 HTTP、Scheduler、Prefill / Decode、SSE、预算和提交，但出现了四处关键顺序错误：
+
+- 不是先创建 Session 再进入 Scheduler，而是先 submit / acquire，再由 prepare_turn 创建候选 Session；
+- 不是先申请预算再进入队列，而是先获得执行槽，再准备上下文、判断缓存并预留预算；
+- 预算不能只用 max_new_tokens 计算，必须包含复用旧 KV 数、本次输入 Token 数，以及最多进入 KV 的生成 Token 数；
+- Session 保存、KV 保存、内存入账与 FINISHED 都不在 finally 中，finally 只负责清理。
+
+修正后的关键顺序是：
+
+```text
+ScheduleRequest
+→ submit / acquire
+→ prepare_turn
+→ Tokenization 与缓存复用判断
+→ reserve
+→ Prefill / Decode
+→ 提交前取消检查
+→ begin_commit
+→ commit_turn / 保存 CacheEntry / commit_session
+→ 投递 done
+→ finish
+→ finally 清理
+```
+
+Session 的建立是成功路径上的业务提交，不是 finally 中的无条件留痕。取消、超时或生成异常不提交半轮文本；当前 finish_reason=length 仍被视为可提交的正常结束。
+
+### 2. 第二轮缓存复用：节省的是 Forward，不是 Tokenization
+
+第二次复述确认了增量 Prefill 和 position_offset 的方向，同时补齐了执行顺序与公式：
+
+```text
+acquire
+→ prepare_turn
+→ 生成 full_input_list
+→ 按 session_id 取 CacheEntry
+→ resolve_cache_reuse
+→ 计算预算
+→ 增量 Prefill
+```
+
+比较的是 Token 前缀，不是直接比较原文。原文仍保存在 SessionStore 中，每轮仍会经过 Chat Template 和 Tokenization；CacheEntry 中的 Token IDs 用于验证缓存匹配，past_kv 用于真正跳过前缀的模型 Forward。
+
+因此，当前架构主要节省的是模型计算，并没有省去历史文本的编码工作。
+
+预算口径重新确认为：
+
+```text
+estimated_final_tokens
+= 旧 KV 覆盖数 + 增量输入数 + max_new_tokens - 1
+
+additional_bytes
+= max(0, estimated_final_bytes - previous_bytes)
+```
+
+完整输入用于逻辑序列和缓存校验，Prefill 只计算 delta_input_ids。最后还要区分逻辑 Token 总数与真实 KV 覆盖数，最后一个采样 Token 可能只属于前者。
+
+### 3. 主动取消与超时：用 interrupt 理解协同停止
+
+第三次复述已经抓住了当前取消设计的核心：所有取消都是申请，不是取消线程直接强杀执行线程。
+
+这个模型与 Java interrupt 很像：通知已经发出，但是否响应、何时响应，要由执行线程在安全点决定。当前 Serving 的安全观察点包括：
+
+```text
+acquire 前与 Condition.wait 醒来后
+→ 处理等待阶段的取消
+
+next(stream) 前
+→ 已取消则不再开始下一次 Forward
+
+next(stream) 后
+→ Forward 期间收到取消，则不再处理新 Token
+
+生成结束、begin_commit 前
+→ 最后一次显式取消检查
+
+begin_commit
+→ 通过 Scheduler 锁最终裁决取消与提交谁先被接受
+```
+
+进入 COMMITTING 后，后来的取消与超时失效，正常提交继续完成。Timer 到期也只是调用 cancel_request，无法中断正在执行的模型 Forward。
+
+取消被接受后，RequestCancelledError 把流程带到取消分支，Monitor.expired 用来区分 timeout 与 cancelled。随后不提交本轮 Session / KV，释放未结算预算，关闭输出链路，并由 release 将 CANCELLING 落成 CANCELLED、归还执行槽。
+
+三道自测的价值不在于首次复述完全正确，而在于把“知道组件”继续推进到“能说明执行顺序和不变式”。本轮仍是学习复盘，没有新增实现或重新执行全量测试。
 
 > 先把一条请求讲明白，再让很多请求一起进来。
