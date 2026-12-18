@@ -23,8 +23,8 @@ phases:
     lead: 从 Squid-Serving 的单请求、组批与背压走到单机多卡和多机推理。先测同构集群的通信、尾延迟和故障切流，再把相同流量交给异构设备池。
     links:
       - [s1-ngram-ple, 最近验收, N-gram / PLE 最小实现、V5 接入与全量回归完成，掌握边界已记录，后续回看, done]
-      - [s2, 当前主线, 追踪一批请求如何共享前向计算、分别结束和释放 KV, next]
-      - [mini-vllm, 实践证据, 复查真实 HTTP 请求的取消、TTL 与背压, next]
+      - [s2, 当前主线, S2-6A 静态 Batch 施工中，下一步验证真实模型逐行 EOS, next]
+      - [mini-vllm, 实践证据, 请求超时与固定长度组批已验证，最近全量 69 项、随后定向 5 项通过, next]
       - [s0, 待回填, 将 MoE、MLA、MTP 接回 S0 的性能基线, next]
       - [s5, 多卡推理, 增加一个副本还是切分同一个模型？]
       - [s5-fabric, 跨机对照, 同样两张卡，跨机后慢在哪一步？]
@@ -123,8 +123,10 @@ history_notes:
   - [squid-serving-03-request-state-ttl, S2-3, 请求状态机与终态验证]
   - [squid-serving-03-request-state-ttl, S2-4, TTL 惰性淘汰验证]
   - [squid-serving-03-request-state-ttl, S2-5, 取消与背压最小闭环]
+  - [squid-serving-04-request-path-review, S2-5, 请求超时与提交保护]
   - [squid-serving-04-request-path-review, 复习, 重读单请求生命周期]
-  - [squid-serving-05-static-batch, 实验, B=2 固定长度组批对照]
+  - [squid-serving-05-static-batch, S2-6A, B=2 固定长度组批对照]
+  - [squid-serving-05-static-batch, S2-6A, FakeModel 逐行 EOS 验证]
 # 仅缩短展示文案，状态和时间始终取自验收卡。
 history_titles:
   i2-windows: RTX 4070 Ti 实测

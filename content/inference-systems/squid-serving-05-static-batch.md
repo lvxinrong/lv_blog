@@ -5,7 +5,7 @@ date = 2026-12-18T13:32:33+08:00
 lastmod = 2026-12-18
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "Static Batch", "KV Cache", "手搓推理系统"]
-summary = "完成单请求主干复习后，以真实 Qwen3-0.6B 验证 B=2 的共享 Prefill 与固定长度 Decode。两次串行 Forward 与一次 Batch Forward 在 Prefill 中逐值一致，完整生成中逐步 Token IDs 一致，Forward 次数由 8 次降为 4 次；全量回归达到 69 项。逐行 EOS、Session 组批、变长 Batch 与 HTTP 接入仍未完成。"
+summary = "完成单请求主干复习后，以真实 Qwen3-0.6B 验证 B=2 的共享 Prefill 与固定长度 Decode。两次串行 Forward 与一次 Batch Forward 在 Prefill 中逐值一致，完整生成中逐步 Token IDs 一致，Forward 次数由 8 次降为 4 次。最近一次全量回归 69 项通过。新增 FakeModel 逐行 EOS 后，静态 Batch 定向测试 5 项通过，尚未重跑全量。真实模型逐行 EOS、Session 组批、变长 Batch 与 HTTP 接入仍待完成。"
 [cover]
     image = "covers/squid-serving-05-static-batch.jpg"
     alt = "手搓推理系统 05：从 B=1 到 B=2，第一次静态 Batch"
