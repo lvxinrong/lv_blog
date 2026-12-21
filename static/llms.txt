@@ -4,6 +4,8 @@
 
 说明：llms.txt 是新兴的社区约定，用于帮助大语言模型了解站点结构。它不保证被任何 AI 产品收录，不替代 robots.txt 与 sitemap.xml，也不构成内容使用授权声明。本文件只列出已公开发布、可验证的页面。
 
+本站原创文章、图表和代码采用 [MIT + NO CLAUDE License（MITNC-1.0）](https://blog.lvxinrong.com/license.txt)。第三方引文、图片、代码和 PaperMod 主题保留各自的版权与许可。
+
 ## 作者与站点
 
 - [关于我](https://blog.lvxinrong.com/about/): 作者吕炘嵘的公开介绍与联系方式

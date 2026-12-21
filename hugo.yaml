@@ -5,6 +5,11 @@ theme: PaperMod
 # 保留原文的静态图片地址，同时让 Hugo 为陈列馆生成轻量预览图。
 module:
   mounts:
+    # 保留原有静态资源，直接发布仓库根目录的许可原文。
+    - source: static
+      target: static
+    - source: LICENSE
+      target: static/license.txt
     - source: assets
       target: assets
     - source: static/llm
@@ -76,6 +81,8 @@ languages:
 
 params:
   env: production
+  footer:
+    text: "[原创内容许可 MITNC-1.0](/license.txt)"
   # 默认深色；顶栏按钮允许覆盖并记住选择。
   defaultTheme: dark
   disableThemeToggle: false
