@@ -10,7 +10,7 @@ featured = 2
 
 **这里讨论的是 LLM Inference / Serving，不是 Chain-of-Thought 或逻辑推理能力。**
 
-**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)、[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)、[第 03 篇：请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/)、[第 04 篇：重读一次请求的生命周期](/inference-systems/squid-serving-04-request-path-review/)、[第 05 篇：第一次静态 Batch](/inference-systems/squid-serving-05-static-batch/)、[第 06 篇：变长 Batch 的第一块拼图](/inference-systems/squid-serving-06-variable-batch-padding/)、[第 07 篇：Batch HTTP](/inference-systems/squid-serving-07-batch-http/)和[第 08 篇：单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/)。等长与变长 Batch、Batch HTTP 首轮与跨轮请求均已闭环；Continuous Batching 已实现调度轨迹、单步状态和真实 Qwen 中 C 动态加入共享 Decode，单线程动态 submit 与真实 Qwen 串行对照也已通过。Squid-Serving 最近一次全量 91 项通过，Qwen3 定向 11 项通过。Runner 尚不支持线程安全提交，后台调度、Batch SSE、取消、超时、预算和性能验收仍未完成。
+**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)、[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)、[第 03 篇：请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/)、[第 04 篇：重读一次请求的生命周期](/inference-systems/squid-serving-04-request-path-review/)、[第 05 篇：第一次静态 Batch](/inference-systems/squid-serving-05-static-batch/)、[第 06 篇：变长 Batch 的第一块拼图](/inference-systems/squid-serving-06-variable-batch-padding/)、[第 07 篇：Batch HTTP](/inference-systems/squid-serving-07-batch-http/)、[第 08 篇：单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/)和[第 09 篇：Continuous Runner 动态化](/inference-systems/squid-serving-09-continuous-runner-runtime/)。等长与变长 Batch、Batch HTTP 首轮与跨轮请求均已闭环；Continuous Batching 已实现动态加入、后台 Worker、取消、每请求有界输出和新 Session HTTP SSE。真实 Qwen 单请求与双客户端动态组批、共享 Forward、SSE 隔离及 Session / KV 写回均已通过。Squid-Serving 最近一次全量 104 项通过，Qwen3 定向 11 项通过；已有 Session 复用、超时、预算和性能验收仍未完成。
 
 {{< series_status >}}
 
@@ -36,7 +36,8 @@ featured = 2
 | [Squid-Serving 静态 Batch 最小实验](/inference-systems/squid-serving-05-static-batch/) | 第三阶段主干实践 | 等长静态 Batch 基线已闭环；全量 79 项通过 |
 | [Squid-Serving 变长 Batch 基础](/inference-systems/squid-serving-06-variable-batch-padding/) | 第三阶段主干实践 | 不同历史长度与新增输入长度均已接入 Executor；全量 81 项 |
 | [Squid-Serving Batch HTTP](/inference-systems/squid-serving-07-batch-http/) | 第三阶段主干实践 | JSON 接口、真实两轮请求与异常无副作用已闭环；全量 85 项 |
-| [Squid-Serving 单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/) | 第三阶段主干实践 | 手工 / 自动动态加入、单线程 submit 与真实 Qwen 对照均已通过；全量 91 项，后台调度与 HTTP / SSE 待接入 |
+| [Squid-Serving 单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/) | 第三阶段主干实践 | 调度轨迹、手工 / 自动动态加入与真实 Qwen 对照均已通过；全量 87 项，运行时改造见第 09 篇 |
+| [Squid-Serving Continuous Runner 动态化](/inference-systems/squid-serving-09-continuous-runner-runtime/) | 第三阶段主干实践 | 动态运行时、有界输出、断连取消及真实 Qwen 单请求 / 双客户端 HTTP SSE 均已通过；全量 104 项 |
 | Prefill / Decode、KV Cache 与 Paged KV | 第三阶段 S0～S9 与主干实践 | 规划中 |
 | Continuous Batching 与 Radix 前缀复用 | 第三阶段主干实践内部迭代 | 施工中 · 单步执行与动态加入已验证 |
 | 单机多卡、跨机切分与专家并行 | 第三阶段 [S5](/roadmap/#s5-fabric)～[S6](/roadmap/#s6) | 规划中 |

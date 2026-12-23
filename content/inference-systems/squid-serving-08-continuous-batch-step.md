@@ -5,7 +5,7 @@ date = 2026-12-22T11:44:28+08:00
 lastmod = 2026-12-23
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "Continuous Batching", "Scheduler", "手搓推理系统"]
-summary = "从固定 Batch 走向动态调度：实现可断言的调度轨迹、BatchStepState、start / merge / decode / finalize，再把新请求 C 合并进运行中的 A、B。自动 Continuous Runner 已通过定向测试、87 项全量回归和真实 Qwen 串行对照：A、B、C 的 Token 与 KV 一致，串行 10 次 Forward、Runner 5 次。后加入请求当步 Decode 的语义暂保留并记录长度边界；真实动态 submit、连续 Batch HTTP / SSE 和性能验收仍待完成。"
+summary = "从固定 Batch 走向动态调度：实现可断言的调度轨迹、BatchStepState、start / merge / decode / finalize，再把新请求 C 合并进运行中的 A、B。自动 Continuous Runner 初版通过定向测试、87 项全量回归和真实 Qwen 串行对照：A、B、C 的 Token 与 KV 一致，串行 10 次 Forward、Runner 5 次。后加入请求当步 Decode 的语义暂保留并记录长度边界；run_step、动态 submit、结果消费和逐 Token 事件见第 09 篇。"
 [cover]
     image = "covers/squid-serving-08-continuous-batch-step.jpg"
     alt = "手搓推理系统 08：单步执行与动态加入"
@@ -435,108 +435,18 @@ Automatic continuous runner matches serial Qwen generation
 
 这组数字证明当前有限场景中的执行正确性和 Forward 复用，不是吞吐或时延基准。
 
-## 十一、动态 `submit()`：不再依赖预设到达时间
+## 十一、本篇边界与下一篇
 
-### 先分离局部执行下标与全局请求身份
-
-动态提交暴露出此前一个隐藏限制：旧请求全部结束后，新请求的全局下标不应被迫再从 0 开始，但 `merge` 和 `_remove_finished()` 原先都依赖连续下标。
-
-现在明确：
-
-```text
-active_indices：当前 BatchStepState 内的局部位置
-context.original_index：Runner 分配的全局请求身份，可以非连续
-```
-
-`merge_batch_step_states()` 将全局身份映射为合并后的局部位置；`_remove_finished()` 也先把全局结束名单转换为当前 state 的局部位置，再保存 KV 和过滤活跃行。新增测试分别覆盖非连续身份合并、非连续身份退出，保证 Decode、Finalize 和结果归位不依赖 0 开始的连续编号。
-
-### 一次性 `run()` 拆成可暂停的 `run_step()`
-
-原先 `run()` 的局部现场全部提升为 Runner 字段：
-
-```text
-pending / waiting / state
-events / finished / all_results / step
-```
-
-`run_step()` 只执行原调度循环的一轮，保存现场并返回本步事件；`run()` 变成不断调用 `run_step()`、直到 `_has_work()` 为假的外壳。原有事件轨迹和真实结果保持不变，全量回归在重构后继续通过。
-
-这一变化让外部可以在两次 Step 之间观察现场、提交请求，而不丢失 KV、位置、Mask 或结果对象。
-
-### `submit()` 直接进入等待队列
-
-新的单线程接口由 Runner 分配全局身份，并将请求直接追加到 `waiting`：
-
-```text
-submit(request_id, session_id, input_ids, num_tokens)
-→ original_index = 当前 requests 数量
-→ arrival_step = 当前 step，仅用于记录到达时刻
-→ 加入 waiting，下一次 run_step 准入
-```
-
-调用 `submit()` 本身就表示请求已经到达，因此不再由调用方预设 `arrival_step`。Runner 也允许以空 `requests` 启动。
-
-定向测试覆盖了两种场景：
-
-```text
-A、B 已执行两个 Step
-→ 外部提交 C
-→ C 在下一 Step Prefill 并加入共享 Decode
-
-A 全部结束、state 回到 None
-→ 空闲后提交 B
-→ B 运行途中再提交 C
-→ 非连续全局身份 1、2 合并
-→ C 先退出，B 继续
-```
-
-验收结果：
-
-```text
-tests/test_continuous_runner.py：5 passed in 0.39s
-全量回归：91 passed in 5.39s
-```
-
-### 真实 Qwen 动态提交对照
-
-真实 Smoke 也改为空 Runner 启动：先提交 A、B，执行两次 `run_step()`，再调用 `submit()` 提交 C，最后由 `run()` 排空剩余工作。C 不再携带预设到达时间。
-
-真实结果与预设到达版本完全一致：
-
-```text
-auto_request_0_generated=[1096, 374, 264]
-auto_request_1_generated=[82, 6, 323, 364]
-auto_request_2_generated=[691, 14, 16]
-auto_serial_calls=10
-auto_runner_calls=5
-Automatic continuous runner matches serial Qwen generation
-```
-
-三者的计算数量、结束原因和去 Padding 后 KV 也继续与独立串行结果一致。这里完成的是**单线程、可复用 Runner 的动态 submit 最小闭环**；外部提交只能发生在两次 `run_step()` 之间，尚不支持在模型 Forward 期间从另一个线程安全提交。
-
-## 十二、当前完成边界
-
-已经完成：
+本篇已经完成：
 
 - 可断言的连续调度轨迹；
 - 可暂停与恢复的 BatchStepState；
 - start / merge / decode / finalize 的真实模型验证；
 - 真实 Qwen 中 C 手工动态加入并共享 Decode；
-- 自动 Continuous Runner 主流程与 batch_step 单步函数逐行复查；
-- 局部执行下标与全局请求身份解耦；
-- `run_step()` 单步推进、空 Runner 启动、动态 `submit()` 与空闲后复用；
-- Runner 5 项定向测试及全量 91 项回归；
-- 真实 Qwen 动态提交与三个独立串行生成结果对照。
+- 自动 Continuous Runner 初版及主流程、单步函数逐行复查；
+- Runner 初版定向测试与全量 87 项回归；
+- 真实 Qwen 自动 Runner 与三个独立串行生成结果对照。
 
-尚未完成：
-
-- 新请求 Decode 语义统一，以及严格 `max_new_tokens=1` 的加入边界；
-- 后台调度循环、线程安全提交与并发生命周期；
-- 自动 Runner 对已有 Session 缓存和不等长初始输入的支持；
-- 动态加入过程中的 Session 提交、HTTP 输出与资源清理；
-- 逐 Token Batch 事件、Batch SSE、取消、超时、预算与背压；
-- 性能、吞吐、TTFT 与 Decode 时延验收。
-
-当前 Runner 已不再是只能处理预设请求的有限一次性执行器：同一个实例可以空启动、逐步推进、动态提交并在空闲后复用。但它仍不是在线服务；下一步需要明确后台循环、线程安全边界和结果消费方式。SSE 也不能直接复用最终结果接口，必须先暴露逐 Token 事件。
+本篇停在“有限请求、预设 `arrival_step`、一次 `run()` 执行到底”的自动 Runner。后续运行时改造单独记录在[第 09 篇：Continuous Runner 动态化](/inference-systems/squid-serving-09-continuous-runner-runtime/)：局部与全局下标解耦、`run_step()`、动态 `submit()`、完成结果消费、逐 Token 事件，以及后台 Worker 的单写者设计。
 
 > **Continuous Batching 的第一步，不是让请求永远同时开始，而是让它们能在正确边界加入、独立结束。**
