@@ -2,10 +2,10 @@
 title = "手搓推理系统 08：Continuous Batching 的第一步——单步执行与动态加入"
 slug = "squid-serving-08-continuous-batch-step"
 date = 2026-12-22T11:44:28+08:00
-lastmod = 2026-12-22
+lastmod = 2026-12-23
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "Continuous Batching", "Scheduler", "手搓推理系统"]
-summary = "从固定 Batch 走向动态调度：实现可断言的调度轨迹、BatchStepState、start_batch_step 与 decode_one_step，再把新请求 C 的状态合并进正在运行的 A、B。真实 Qwen 中三者随后共享一次 Decode，输出与各自串行结果一致，全量回归 86 项通过。自动 Continuous Runner 初版已实现并在逐行复查，已识别新 Batch 与运行途中加入请求的不同 Decode 语义；HTTP 接入和性能验收仍待完成。"
+summary = "从固定 Batch 走向动态调度：实现可断言的调度轨迹、BatchStepState、start / merge / decode / finalize，再把新请求 C 合并进运行中的 A、B。自动 Continuous Runner 已通过定向测试、87 项全量回归和真实 Qwen 串行对照：A、B、C 的 Token 与 KV 一致，串行 10 次 Forward、Runner 5 次。后加入请求当步 Decode 的语义暂保留并记录长度边界；真实动态 submit、连续 Batch HTTP / SSE 和性能验收仍待完成。"
 [cover]
     image = "covers/squid-serving-08-continuous-batch-step.jpg"
     alt = "手搓推理系统 08：单步执行与动态加入"
@@ -348,28 +348,113 @@ existing_padding = physical_length - num_computed_tokens
 
 这一步只完成了合并前的标准化：**拆行、去旧 Padding、记录身份**。不同请求如何重新左 Padding、重建 Mask 并拼回一个 state，留给下一次继续阅读。
 
-## 十、当前完成边界
+## 十、次日复查：合并、结果拆分与自动 Runner 验收
+
+### `merge` 的本质是身份与张量的双重对齐
+
+`context_map` 用字典推导式建立全局身份到上下文的映射：
+
+```python
+context_map = {
+    context.original_index: context
+    for context in left.contexts + right.contexts
+}
+```
+
+它等价于逐项执行 `context_map[context.original_index] = context`，因此后续可以不依赖当前 Batch 行号，直接通过 `original_index` 找回请求上下文。重复的全局下标会覆盖旧值，所以身份唯一性是前提。
+
+整个合并可以概括为：把两个 state 整理成一个新的、可以统一 Decode 的 state。普通字段解决“这一行是谁”，张量字段解决“怎样组成相同形状”，位置和计算数量则继续保持真实逻辑进度。无论字段怎样处理，同一个 Batch 行在所有字段中都必须对应同一个请求。
+
+### `finalize` 只负责拆回每请求结果
+
+复杂的状态推进已经在 start、decode 和 merge 中完成，finalize 不再调用模型，只把批次 KV 拆回各请求结果：
+
+```text
+original_index：决定写入 results 中的哪个请求
+row：决定从当前 state.past_kv 中取哪一行
+```
+
+活跃请求每次取得当前最新 KV；已经因 EOS 退出的请求保留退出时的快照，不被后续状态覆盖。
+
+这里进一步明确：finalize 拆出的单请求 KV 仍可能保留执行态左 Padding，真正提交 Session 时才按 `pad_lengths` 剔除。因此自动 Runner Smoke 使用 `physical_length - num_computed_tokens` 动态求出对照时需要跳过的 Padding，而没有假设 finalize 后一定为零。
+
+### Runner 定向与全量回归
+
+次日首先执行自动 Runner 的新增测试：
+
+```text
+tests/test_continuous_runner.py：1 passed in 0.73s
+```
+
+随后执行全量回归：
+
+```text
+87 passed in 5.40s
+```
+
+相比前一日的 86 项，新增 Runner 测试已经纳入全量，且既有静态 Batch、变长 Batch 和 HTTP 测试保持通过。
+
+本轮决定暂时保留“后加入请求在 Prefill 当步继续参与合并 Decode”的语义，把 `step` 视为一次调度循环，而不是每个请求相同的 Token 配额。严格 TTFT / Decode 测量时再统一语义。
+
+保留语义不等于边界消失：如果把 `num_tokens` 当作严格 `max_new_tokens`，后加入请求设置 `num_tokens=1` 时，仍可能在 Prefill 首 Token 后再 Decode 一个 Token，然后才检查长度结束。因此这既是未来指标测量的前提，也是尚待处理的生成长度边界。
+
+### 真实 Qwen 自动 Runner 对照
+
+当前自动 Runner 只接收无缓存新请求，不能直接复用手工 Smoke 中已经带有 `past_a / past_b` 的 A、B。为保持实现不变，新增一组全新输入：
+
+```text
+A=[1, 2]，step 0 到达，生成 3 个 Token
+B=[5, 6]，step 0 到达，生成 4 个 Token
+C=[13, 14]，step 2 到达，生成 3 个 Token
+```
+
+A、B 初始输入等长，C 在已有 Batch 运行途中加入。三者分别与独立 `run_generation()` 对照 Token IDs、计算数量、结束原因和 KV。
+
+真实输出：
+
+```text
+auto_request_0_generated=[1096, 374, 264]
+auto_request_0_pad_length=0
+auto_request_0_max_kv_diff=0.0002288818359375
+
+auto_request_1_generated=[82, 6, 323, 364]
+auto_request_1_pad_length=0
+auto_request_1_max_kv_diff=0.0002593994140625
+
+auto_request_2_generated=[691, 14, 16]
+auto_request_2_pad_length=1
+auto_request_2_max_kv_diff=0.0002899169921875
+
+auto_serial_calls=10
+auto_runner_calls=5
+Automatic continuous runner matches serial Qwen generation
+```
+
+串行执行为 A 3 次、B 4 次、C 3 次 Forward，共 10 次；自动 Runner 通过初始组批和两次共享 Decode 合计 5 次。C 的 `pad_length=1` 说明它退出时仍携带合并阶段留下的执行态 Padding，去除该位置后 KV 与串行结果一致。
+
+这组数字证明当前有限场景中的执行正确性和 Forward 复用，不是吞吐或时延基准。
+
+## 十一、当前完成边界
 
 已经完成：
 
 - 可断言的连续调度轨迹；
 - 可暂停与恢复的 BatchStepState；
 - start / merge / decode / finalize 的真实模型验证；
-- 真实 Qwen 中 C 动态加入并共享 Decode；
-- 自动 Continuous Runner 初版及主流程逐行审查；
-- `_sample_and_filter()`、`start_batch_step()` 和 `decode_one_step()` 的本轮逐行复查；
-- `_active_entries()` 的拆行、去 Padding 与全局身份映射复查；
-- 最近一次全量回归 86 项通过。
+- 真实 Qwen 中 C 手工动态加入并共享 Decode；
+- 自动 Continuous Runner 主流程与 batch_step 单步函数逐行复查；
+- Runner 定向测试及全量 87 项回归；
+- 真实 Qwen 自动 Runner 与三个独立串行生成结果对照。
 
 尚未完成：
 
-- `merge_batch_step_states()` 主体与 `finalize_batch_step()` 的本轮逐行复查；
-- Runner 初版新增测试的执行与验收；
-- 新请求 Decode 语义的统一决策；
+- 新请求 Decode 语义统一，以及严格 `max_new_tokens=1` 的加入边界；
 - 等待队列、线程、真实到达时间与动态 submit；
+- 自动 Runner 对已有 Session 缓存和不等长初始输入的支持；
 - 动态加入过程中的 Session 提交、HTTP 输出与资源清理；
-- 取消、超时、预算、背压和性能验收。
+- 逐 Token Batch 事件、Batch SSE、取消、超时、预算与背压；
+- 性能、吞吐、TTFT 与 Decode 时延验收。
 
-明天从 `merge_batch_step_states()` 主体继续，随后阅读 `finalize_batch_step()`。代码复习结束后，先执行 `tests/test_continuous_runner.py` 和全量 `pytest`，再决定是否统一后加入请求的 Decode 语义，并用真实 Qwen 验证自动 Runner。当前自动 Runner 仍是复查中的初版，不能替代已经通过的真实手工 Smoke 证据。
+当前自动 Runner 已经通过真实 Qwen 对照，但仍是“有限请求、预设 `arrival_step`、一次 `run()` 执行到底”的实验执行器。下一步若要进入真实在线服务，需要长生命周期 Runner 和动态 submit；SSE 也不能直接复用最终结果接口，必须先暴露逐 Token 事件。
 
 > **Continuous Batching 的第一步，不是让请求永远同时开始，而是让它们能在正确边界加入、独立结束。**
