@@ -25,7 +25,8 @@
     .footer-line { font-size: 11px; }
 
     /* 不打断外部分享的问题锚点。无 :has 的旧浏览器仍可在笔记下方看到问题。 */
-    .home-page .main > :is(.home-intro,.lab-now,.lab-letter,.home-grid,.home-end),
+    .home-page .home-intro:target { display: block; scroll-margin-top: 55px; }
+    .home-page .main > :is(.home-intro:not(:target),.lab-now,.lab-letter,.home-grid,.home-end),
     .home-page .lab-questions:not(:target):not(:has(.lab-panel:target)) { display: none; }
     .home-page .main { padding-top: 16px; }
     .reading-list { display: block; }

@@ -1,7 +1,47 @@
 {{- /* 固定实验快照独立于自动更新的连载。保留数值，图形只作对照。 */ -}}
+{{- $trace := hugo.Data.lab.serving_trace }}
 {{- $fig := hugo.Data.lab.figure }}
+{{- $source := index .pages $trace.slug }}
+<div class="lab-snapshots">
+  {{ if and $source (index .pages $fig.slug) }}
+  <div class="lab-switch" role="group" aria-label="选择实测记录">
+    <button type="button" aria-controls="trace-serving" aria-pressed="true">推理调度</button>
+    <button type="button" aria-controls="trace-model" aria-pressed="false">模型性能</button>
+  </div>
+  {{ end }}
+  {{ with $source }}
+  {{ $url := printf "%s#%s" .RelPermalink $trace.anchor }}
+  <figure class="lab-figure" id="trace-serving" aria-labelledby="trace-title">
+    <figcaption>
+      <a class="lab-ink" href="{{ $url }}">Squid-Serving · {{ .Date.Format "2006.01.02" }} ↗</a>
+      <h2 id="trace-title">{{ $trace.title }}</h2>
+    </figcaption>
+    <table class="lab-trace" aria-label="每个调度步生成的 Token 数量">
+      <thead><tr><th scope="col">调度步</th>
+        {{ range $trace.steps }}<th scope="col">{{ . }}</th>{{ end }}
+      </tr></thead>
+      {{ range $run := $trace.runs }}
+      <tbody>
+        {{ range $key := slice "a" "b" }}
+        <tr>
+          <th scope="row">{{ $run.label }} · {{ upper $key }}</th>
+          {{ range $step := $trace.steps }}
+            {{ $hits := slice }}
+            {{ range index $run $key }}{{ if eq . $step }}{{ $hits = $hits | append . }}{{ end }}{{ end }}
+            <td aria-label="{{ len $hits }} 个 Token">{{ range $hits }}<i aria-hidden="true"></i>{{ end }}</td>
+          {{ end }}
+        </tr>
+        {{ end }}
+      </tbody>
+      {{ end }}
+    </table>
+    <p class="trace-key">A 正在生成，B 中途加入。每个圆点代表一个输出 Token。</p>
+    <p class="trace-caption">{{ $trace.caption }}</p>
+    <div class="lab-method">{{ $trace.setup }} · <a href="{{ $url }}">原始记录 ↗</a></div>
+  </figure>
+  {{ end }}
 {{- with index .pages $fig.slug }}
-<figure class="lab-figure" aria-labelledby="figure-title">
+<figure class="lab-figure" id="trace-model" aria-labelledby="figure-title">
   <figcaption>
     <a class="lab-ink" href="{{ .RelPermalink }}#{{ $fig.anchor }}">V5 实测 · {{ .Date.Format "2006.01.02" }} ↗</a>
     <h2 id="figure-title">{{ $fig.title }}</h2>
@@ -33,10 +73,11 @@
   {{ end }}
   <div class="lab-method">{{ $fig.setup }} · <a href="{{ .RelPermalink }}#{{ $fig.anchor }}">原始记录 ↗</a></div>
 </figure>
+{{- end }}
+</div>
 <script>
-(function () {
-    var fig = document.querySelector('.lab-figure');
-    var keys = fig.querySelectorAll('button');
+document.querySelectorAll('.lab-snapshots .lab-switch').forEach(function (group) {
+    var keys = group.querySelectorAll('button');
     function show(button) {
         keys.forEach(function (key) {
             key.setAttribute('aria-pressed', String(key === button));
@@ -47,7 +88,6 @@
         key.addEventListener('click', function () { show(key); });
     });
     show(keys[0]);
-    fig.classList.add('ready');
-})();
+    group.parentElement.classList.add('ready');
+});
 </script>
-{{- end }}

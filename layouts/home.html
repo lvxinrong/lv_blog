@@ -32,11 +32,12 @@
       {{- end }}
     {{- end }}
   {{- end }}
+  <a class="lab-ink" href="#lab">个人实验室与实测图 ↘</a>
 </div>
 
 {{- $lab := partialCached "lab_index.html" . }}
 {{- with site.Params.homeInfoParams }}
-<header class="home-intro">
+<header class="home-intro" id="lab">
   <div class="home-profile">
     <h1>{{ .Title }} <span>个人实验室</span></h1>
     <p class="lab-declaration">写了十一年代码，<br>重新做个<span>学徒。</span></p>

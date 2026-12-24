@@ -2,6 +2,78 @@
 # status 是这一次观察的边界。添加新问题时给它一个稳定的英文 id，旧链接依赖它。
 # experiment 指向手搓实验室中的独立记录，在文章时间线显示同一状态。
 questions:
+  - id: chunked-prefill
+    title: 把长 Prompt 拆开，推理就更快了吗？
+    status: 部分验证
+    tone: partial
+    subject: A 还在生成，B 发来了长 Prompt
+    steps:
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 二token-预算限制的是模型输入量
+        label: 一步能送进多少个 Token？
+        text: A 每做一次 Decode 也要占用输入预算。给 B 分块之前，先给正在生成的请求留出位置。
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 五与活跃-decode-交替执行
+        label: 把 B 的输入拆成 2 + 2 + 1
+        text: B 分三步读完 5 个 Token。前两步只积累缓存，最后一步才给出首个 Token。A 每一步都在继续生成。
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 六真实-qwen-三路径对照
+        label: 和整段输入对照
+        text: 两条路径生成的 Token 和 KV 都能对上。分块后单次最多输入 2 个 Token，前向计算从 5 次增至 8 次。
+    boundary: B 的首个 Token 晚了两个调度步。这两步要等多少毫秒？还得在 GPU 上测。
+  - id: runner-step
+    title: 一个调度步能生成几个 Token？
+    status: 实测对照
+    tone: verified
+    subject: 为什么一个请求在同一步里输出了两个 Token？
+    steps:
+      - slug: squid-serving-08-continuous-batch-step
+        anchor: 新-batch-与运行途中加入的语义并不完全相同
+        label: 先看请求什么时候加入
+        text: 新批次启动时只采样一次。中途加入的请求做完 Prefill，还可能赶上同一步里的 Decode。
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 四把分块进度接入-runner
+        label: 再看有没有读完整段输入
+        text: 长输入只读完第一块时，KV 已经有了，输出还没有。只数 Token 会漏掉这一步的工作。
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 六真实-qwen-三路径对照
+        label: 对照真实 Qwen 的输出步号
+        text: 分块实验里，B 的三个输出落在第 3、3、4 步。前两个 Token 来自同一步里的两次采样。
+    boundary: 当前 Runner 里，调度步数、前向计算次数、输出 Token 数要分开记。
+  - id: cancel-kv
+    title: 请求取消了，KV 就能马上回收吗？
+    status: 部分验证
+    tone: partial
+    subject: 从一次断连追到最后一份 KV
+    steps:
+      - slug: squid-serving-09-continuous-runner-runtime
+        anchor: 断连失败暴露的不是-error-event而是取消传播时序
+        label: 浏览器断开，模型还在算
+        text: 写入失败时立刻通知 Worker。已经开始的前向计算会跑完，Worker 在调度边界处理取消。
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 四把分块进度接入-runner
+        label: 取消结果里还有什么？
+        text: 另一次测试在第一块读完后取消。Runner 清掉等待项，把已算出的 KV 和进度交给调用方，没有再做前向计算。
+    boundary: 停止生成和释放显存是两件事。缓存交出去后，谁还握着最后一个引用？
+  - id: paged-kv
+    title: Token 顺序连续，KV 也得在显存里挨着放吗？
+    status: 待验证
+    tone: open
+    subject: 能不能像操作系统那样，给 KV 做一张页表？
+    steps:
+      - slug: squid-serving-08-continuous-batch-step
+        anchor: _active_entries合并前先拆行去旧-padding
+        label: 先看今天怎样合批
+        text: 一行 KV 占了 8 个位置，实际只算了 5 个。合批前先去掉左边 3 个填充位，再按新批次对齐。
+      - slug: squid-serving-00-runtime
+        anchor: 施工顺序每一次只替换一个局部
+        label: 回到最初的分页设想
+        text: 给每个请求留一张块表，让逻辑上相邻的 Token 可以落在不同的物理块里。读写 KV 时再按表找位置。
+      - slug: squid-serving-10-chunked-prefill
+        anchor: 八当前边界与下一步
+        label: 分块读入后，缓存怎么存？
+        text: 目前分块的是输入，KV 仍然连续存放。下一步才轮到 Paged KV 和块管理器。
+    boundary: 待验证的是只靠块表能否完成读写和回收，全程不另存一份完整的连续 KV。
   - id: state
     title: 历史压进固定状态，还能记住多少？
     status: 部分验证
@@ -143,6 +215,22 @@ questions:
         anchor: metrics
         text: 逐 Token 核对输出，比较同一延迟和失败率要求下的并发与有效吞吐。
     boundary: 仅有实验大纲。待第一版收官后定位瓶颈，尚无跨语言性能数据。
+
+# 推理系统 10 §六。每个数是该 Token 的生成步号，同一步可以出现两次。
+serving_trace:
+  slug: squid-serving-10-chunked-prefill
+  anchor: 六真实-qwen-三路径对照
+  title: 长输入拆成三块，谁多等了两步？
+  steps: [0, 1, 2, 3, 4]
+  runs:
+    - label: 整段
+      a: [0, 1, 2, 3]
+      b: [1, 1, 2]
+    - label: 分块
+      a: [0, 1, 2, 3]
+      b: [3, 3, 4]
+  caption: A 的输出步号没变，B 的首个 Token 从第 1 步推迟到第 3 步。单次最大输入量从 5 个 Token 降到 2 个，前向计算从 5 次增至 8 次。
+  setup: Qwen · B 输入 5 个 Token · 步号不代表耗时
 
 # 图表是笔记 38 §13.4–13.5 的固定快照，与自动更新的最新进展分开。
 # 每行依次为模型、MPS 中位数、CUDA 中位数。上限仅供从零起绘制刻度。

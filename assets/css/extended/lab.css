@@ -31,8 +31,26 @@
 .lab-intro { margin-top: 12px; color: var(--secondary); font-size: 13px; }
 .lab-intro summary { cursor: pointer; width: fit-content; }
 .lab-intro .home-intro-copy { margin: 12px 0; text-wrap: pretty; }
+.lab-intro .home-intro-copy a { color: var(--accent); }
 .lab-intro summary:hover, .lab-now a:hover, .lab-panel a:hover, .lab-return a:hover { color: var(--accent); }
 .lab-figure a:hover, .lab-heading a:hover, .lab-now a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 首屏可在两份原始记录之间切换。无脚本时两份图表顺序展示。 */
+.lab-snapshots { position: relative; min-width: 0; }
+.lab-snapshots.ready > .lab-switch { position: absolute; right: 22px; top: 19px; z-index: 1; }
+.lab-snapshots:not(.ready) .lab-figure + .lab-figure { margin-top: 16px; }
+.lab-figure[hidden] { display: none; }
+.lab-trace { display: table; width: 100%; table-layout: fixed; border-spacing: 0; margin: 9px 0 0; }
+.lab-trace :is(th,td) { padding: 0; height: 29px; font-size: 13px; text-align: center; font-weight: 500; }
+.lab-trace th:first-child { text-align: left; width: 5.5em; }
+.lab-trace thead, .trace-key { color: var(--secondary); }
+.lab-trace tbody tr:first-child > * { border-top: 1px solid var(--lab-rule); }
+.lab-trace tbody tr:first-child { color: var(--plot-a); }
+.lab-trace tbody tr:last-child { color: var(--plot-b); }
+.lab-trace td { background: linear-gradient(var(--lab-rule),var(--lab-rule)) center / 1px 100% no-repeat; }
+.lab-trace i { display: inline-block; vertical-align: middle; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin: 0 2px; }
+.trace-key { font-size: 12px; margin-top: 6px; }
+.trace-caption { margin: 12px 0 5px; font-size: 14px; line-height: 1.6; color: var(--content); }
 
 /* 两组柱共用零点和刻度，颜色之外也保留顺序和读数。 */
 .lab-figure {
@@ -45,10 +63,11 @@
 .lab-ink { font-size: 13px; font-weight: 600; }
 .lab-figure h2 { font-size: 21px; margin: 11px 0 6px; line-height: 1.5; }
 .lab-switch { display: none; }
-.lab-figure.ready .lab-switch {
-    display: flex; position: absolute; right: 22px; top: 19px;
+.lab-snapshots.ready > .lab-switch, .lab-figure.ready > .lab-switch {
+    display: flex; width: fit-content;
     background: var(--code-bg); padding: 3px; border-radius: 8px;
 }
+.lab-figure.ready > .lab-switch { margin: 10px 0; }
 .lab-switch button { padding: 5px 9px; border-radius: 6px; font-size: 13px; line-height: 1.25; color: var(--secondary); }
 .lab-switch button[aria-pressed=true] { background: var(--entry); color: var(--accent); box-shadow: var(--shadow-sm); font-weight: 650; }
 .lab-switch button:hover { color: var(--accent); }
@@ -135,10 +154,13 @@
     .lab-panel { scroll-margin-top: 84px; }
 }
 @media (max-width: 600px) {
+    .home-profile .lab-declaration { font-size: min(36px, 9.5vw); }
+    .home-profile .home-slogan { font-size: min(18px, 5vw); }
     .lab-figure { padding: 16px 12px; }
+    .lab-figure .lab-switch button, .lab-snapshots > .lab-switch button { min-height: 36px; }
     .lab-figure:not(.ready) .lab-metric + .lab-metric { margin-top: 16px; }
-    .lab-figure h2 { font-size: 18px; }
-    .lab-figure.ready .lab-switch { position: static; width: fit-content; margin: 10px 0; }
+    .lab-figure h2 { font-size: min(18px, 5vw); text-wrap: balance; }
+    .lab-snapshots.ready > .lab-switch { position: static; margin-bottom: 10px; }
     .lab-metric table { font-size: 11px; }
     .lab-metric td:nth-child(n+3) { font-size: 11px; }
     .lab-metric tr th:first-child { width: 8.2em; }
