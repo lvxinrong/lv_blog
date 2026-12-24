@@ -23,8 +23,8 @@ phases:
     lead: 从 Squid-Serving 的单请求、组批与背压走到单机多卡和多机推理。先测同构集群的通信、尾延迟和故障切流，再把相同流量交给异构设备池。
     links:
       - [s1-ngram-ple, 架构基础, N-gram / PLE 最小实现、V5 接入与全量回归完成，掌握边界已记录，后续回看, done]
-      - [s2, 当前主线, S2-0～5 与 S2-6A/B/C 已验收，下一步进入 S2-6D 调度预算与 Chunked Prefill, next]
-      - [mini-vllm, 最近验收, 集中收官完成，T01～T10 全过，真实 Qwen 双客户端 HTTP SSE 已验证，全量 114 项, next]
+      - [s2, 当前主线, S2-0～6 已验收，下一步进入 S2-7 Paged KV 与 Block Manager, next]
+      - [mini-vllm, 最近验收, Token 预算与 Chunked Prefill 完成，真实 Qwen 整段 / 分块输出一致，全量 121 项, next]
       - [cs349d, 课程对照, Stanford CS349D · 四份 MiniEngine 作业与 Squid 的取舍]
       - [s0, 待回填, 将 MoE、MLA、MTP 接回 S0 的性能基线, next]
       - [s5, 多卡推理, 增加一个副本还是切分同一个模型？]

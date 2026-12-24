@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "inference-systems/squid-serving-09-continuous-runner-runtime.md",
+                "file": "inference-systems/squid-serving-10-chunked-prefill.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "squid-serving-09-continuous-runner-runtime"
+              "title": "squid-serving-10-chunked-prefill"
             }
           }
         ]
@@ -187,8 +187,9 @@
   },
   "active": "e2a2cbfd30648b32",
   "lastOpenFiles": [
-    "ai/AI把技术方案写得这么完美，架构师怎么下手剪枝.md",
     "inference-systems/squid-serving-09-continuous-runner-runtime.md",
+    "inference-systems/squid-serving-10-chunked-prefill.md",
+    "ai/AI把技术方案写得这么完美，架构师怎么下手剪枝.md",
     "ai/AI帮我解决的问题越来越多，我想学的东西反而越来越多了.md",
     "ai/AI时代下程序员何去何从.md",
     "ai/K线即世界.md",
@@ -212,7 +213,6 @@
     "ai/让不同模型给我做一次LLM领域体检.md",
     "ai/企业级 AI 编程的终极形态推演.md",
     "inference-systems/squid-serving-03-request-state-ttl.md",
-    "ai/我眼中的LLM.md",
     "roadmap.md.tmp.33745.1797398565753",
     "roadmap.md.tmp.33745.1797223108597",
     "roadmap.md.tmp.95165.1796989980729",

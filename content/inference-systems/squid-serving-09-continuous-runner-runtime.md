@@ -595,6 +595,6 @@ Real Qwen HTTP clients share batch without mixing SSE
 5. **S2-5（2026-12-24 已验收）**：Continuous timeout / cancelled 原因传递、阻塞 Forward 超时不提交、准备阶段异常保护均已复核；慢 Writer、队列超时、每请求溢出和 TCP RST 取消组成 39 项组合回归，全量 111 项通过。生产级调优与输出队列性能已明确写入 S2-9。
 6. **S2-6A/B/C（2026-12-24 已验收）**：首 Token EOS 与严格 `max_new_tokens=1` 在 Prefill 后直接完成，不合并、不进入当步 Decode；正常 C 保持同轮策略。实际延后路径对照显示两者输出、停止原因和计算数量一致，C 到达步首 Token 相同；同轮 C 调度步 TPOT=0.5、5 次 Forward，延后 TPOT=1.0、6 次 Forward，因此保留同轮策略。全量 114 项及真实 Worker / HTTP Smoke 通过。下一工作包进入 S2-6D 调度预算与 Chunked Prefill。
 
-本轮集中收官已完成：S2-0～5 与 S2-6A/B/C 均已验收，T01～T10 全部完成，实现导图和导读已同步清除“自动 Runner 复查中 / 在线提交待验”等过期描述。下一工作包进入 S2-6D 调度预算与 Chunked Prefill；Paged KV、Prefix Sharing 和 S0-E 性能回填分别按所属阶段推进，不再混作本轮小尾巴。
+本轮集中收官已完成：S2-0～5 与 S2-6A/B/C 均已验收，T01～T10 全部完成。随后 S2-6D 的 Token 预算、跨 Step Chunked Prefill、Decode 交替和取消清理也已通过，见[第 10 篇](/inference-systems/squid-serving-10-chunked-prefill/)。当前 S2-0～6 全部验收，下一工作包进入 S2-7 Paged KV 与 Block Manager。
 
 > **动态 Runner 的关键，不只是能接收请求，还要让提交、执行、输出和结果清理各自拥有清楚的边界。**
