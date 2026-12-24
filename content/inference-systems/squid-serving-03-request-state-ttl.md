@@ -2,10 +2,10 @@
 title = "手搓推理系统 03：请求状态机与 TTL 惰性淘汰"
 slug = "squid-serving-03-request-state-ttl"
 date = 2026-12-16T11:33:45+08:00
-lastmod = 2026-12-16
+lastmod = 2026-12-24
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "Scheduler", "TTL", "KV Cache", "手搓推理系统"]
-summary = "从 RequestStateTracker、真实 HTTP 终态和 TTL 惰性淘汰，继续完成取消与提交的互斥、客户端主动取消、StreamEventBuffer 与 SSEWriter 背压。记录自死锁、测试时序、响应头缺失及异常分支复查，最终 60 项单元测试通过；完整请求超时、后台主动淘汰和 Continuous Batching 尚未实现。"
+summary = "从 RequestStateTracker、真实 HTTP 终态和 TTL 惰性淘汰，继续完成取消与提交互斥、StreamEventBuffer 与 SSEWriter 背压。正文保留第一周 60 项测试的推进记录；2026-12-24 追加 T08 已有 Session 超预算保护、TTL 可启停主动巡检和 S2-4 验收，全量 110 项通过。LRU / 内存压力 / Continuous 容量准入明确归 S2-7。"
 [cover]
     image = "covers/squid-serving-03-request-state-ttl.jpg"
     alt = "手搓推理系统 03：请求状态机与 TTL 惰性淘汰"
@@ -336,5 +336,20 @@ Writer 出错时，生成端下一次 `emit()` 会拿到原始异常，而不是
 - 性能验收。
 
 下一步进入 **S2-6A 静态 Batch**：先让多个等长请求真正共享一次 Forward，再和逐请求串行结果对照。取消与背压保留为后续所有多请求机制的回归基线。
+
+## 2026-12-24 追加：T08 与 TTL 主动巡检验收
+
+S2-4 收尾补齐了已有 Session 的超预算场景：第一轮历史与 KV 已提交后，第二轮完整输入超过预算仍返回 503 / FAILED，历史消息、旧 KV 对象和可用预算保持原样，不留下活动预留。结合新 Session 超预算和 MemoryBudgetManager 回归，T08 定向结果为 `4 passed in 1.46s`。
+
+TTL 生命周期新增 `start_sweeper(interval_seconds)` / `close()`：后台线程通过 `Event.wait(interval)` 等待下一轮，并在关闭时立即唤醒；每轮只调用既有 `evict_expired()`，继续复用同一把生命周期锁和 `_delete_locked()`，因此过期删除与预算归还的语义不变。
+
+`test_background_sweeper_evicts_without_lazy_get` 使用可观察 Event 等待后台真实删除，再直接读取底层 CacheManager，避免误把 `lifecycle.get()` 的惰性淘汰当成主动巡检。结果为：
+
+```text
+生命周期：4 passed in 0.02s
+全量回归：110 passed in 10.28s
+```
+
+`serve.py` 已接入 `SQUID_KV_SWEEP_INTERVAL_SECONDS` 和关闭清理。至此 S2-4 按 V1 预算、释放与 TTL 范围正式验收；LRU、内存压力触发和连续请求容量准入明确移交 S2-7 C，不在本卡继续留下开放式尾巴。
 
 > **释放资源不等于请求完成；过期删除 KV，也不等于删除这段对话。客户端不想等，也必须有一种可验证的退出方式。**

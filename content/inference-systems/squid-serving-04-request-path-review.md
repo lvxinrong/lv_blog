@@ -2,10 +2,10 @@
 title = "手搓推理系统 04：暂停推进，重读一次请求的生命周期"
 slug = "squid-serving-04-request-path-review"
 date = 2026-12-16T18:40:20+08:00
-lastmod = 2026-12-18
+lastmod = 2026-12-24
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "代码复习", "HTTP", "Scheduler", "手搓推理系统"]
-summary = "Squid-Serving 第一周的代码复习记录。实现走到 65 项测试后，暂停可观测性、自动淘汰与静态 Batch，从启动装配和正常请求路径开始，重新理解 HTTP、Scheduler、Worker、SSE、超时、背压与提交边界。本文随实际复习持续追加，不记作新功能验收。"
+summary = "Squid-Serving 的请求生命周期复习与验收记录。前期重读 HTTP、Scheduler、Worker、SSE、超时、背压与提交边界；2026-12-24 追加 V1 FIFO 时间线与分段指标，以及 Continuous timeout / cancelled、准备阶段异常保护、慢 Writer 和每请求溢出组合验收。取消 / 背压组合 39 项、全量 111 项通过；生产级调优与完整性能曲线明确归 S2-9。"
 [cover]
     image = "covers/squid-serving-04-request-path-review.jpg"
     alt = "手搓推理系统 04：暂停推进，重读一次请求的生命周期"
@@ -1512,5 +1512,58 @@ begin_commit
 取消被接受后，RequestCancelledError 把流程带到取消分支，Monitor.expired 用来区分 timeout 与 cancelled。随后不提交本轮 Session / KV，释放未结算预算，关闭输出链路，并由 release 将 CANCELLING 落成 CANCELLED、归还执行槽。
 
 三道自测的价值不在于首次复述完全正确，而在于把“知道组件”继续推进到“能说明执行顺序和不变式”。本轮仍是学习复盘，没有新增实现或重新执行全量测试。
+
+## 2026-12-24 追加：V1 请求时间线与分段指标验收
+
+S2-3 收尾时，在既有 V1 FIFO 单请求 done 事件中补充 `timing_ms`，不改变原 Session、KV、预算和状态提交语义。相对请求到达的时间线包括：
+
+```text
+enqueue：请求进入 Scheduler 前
+start：获得 FIFO 执行槽
+first_token：首个真实采样 Token 返回
+finish：成功提交后准备发送 done
+```
+
+分段指标为：
+
+- `queue`：Scheduler 入队到获得执行槽；
+- `prefill`：第一次 `next(stream)` 的 Prefill + 首 Token 采样；
+- `decode`：后续真实 Decode `next()` 的累计耗时，不把最后的 StopIteration 调用算成 Forward；
+- `ttft`：请求到达到首个真实采样 Token，包括没有可见文本的 EOS；
+- `tpot`：首 Token 到最后 Token 的平均间隔，少于两个输出 Token 时为 `None`；
+- `output_tokens_per_second`：从获得执行槽到最后采样 Token 的输出吞吐。
+
+新增 `test_generate_done_contains_request_timing` 检查字段存在、数值非负、时间线顺序和 TPOT / 吞吐。初次接入把汇总误放在逐 Token `writer.emit()` 前，导致 `result` 尚未由 StopIteration 赋值；修正为生成结束、提交完成后、最终 done 前统一计算。
+
+验收结果：
+
+```text
+HTTP 全组：17 passed in 9.18s
+全量回归：108 passed in 9.76s
+```
+
+本卡按 V1 FIFO 范围验收。Continuous 的逐请求调度指标在 S2-6C 策略对照中扩展，完整并发分布与性能调优留到 S2-9，不因此让 S2-3 永久保持“部分完成”。
+
+## 2026-12-24 追加：Continuous 超时与取消 / 背压组合验收
+
+S2-5 收尾为 Continuous 取消增加 `finish_reason`：主动断连和输出溢出默认仍为 `cancelled`，HTTP Timer 显式传入 `timeout`。Runner 对两种原因使用相同的等待 / 活跃移除和结果发布逻辑，Handler 只对 `length / eos` 提交 Session 与 KV。
+
+`test_continuous_http_timeout_cancels_without_commit` 让首次 Forward 阻塞，确认 Timer 在 Forward 期间已提交 timeout 取消，再释放模型。最终只有一次 Prefill、done 为 timeout、SessionStore 无历史、KV 未写回、Runner 回到空闲。
+
+代码复查还发现 Timer 启动与主 `try/finally` 之间存在响应头 / Writer 初始化窗口。补充准备阶段保护：该阶段异常会取消 Timer、取消 Worker 请求并按需 abort Writer；正常与生成异常路径仍由原 finally 清理。已完成或已 drain 请求拒绝迟到取消，因此正常完成不会被 Timer 改写。
+
+取消与背压组合证据：
+
+```text
+Continuous Runner / Worker
++ Dispatcher
++ StreamEventBuffer
++ SSEWriter
++ HTTP：39 passed in 10.85s
+
+全量回归：111 passed in 10.85s
+```
+
+至此 S2-5 按 V1 + Continuous 最小生命周期验收：主动取消、断连、排队 / 生成超时、提交互斥、慢 Writer、有界队列和每请求溢出取消都有回归。生产级超时 / 背压参数调优、输出队列性能和完整负载曲线明确移交 S2-9，不再作为本卡的开放式“生产级待补”。
 
 > 先把一条请求讲明白，再让很多请求一起进来。

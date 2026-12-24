@@ -2,10 +2,10 @@
 title = "手搓推理系统 09：Continuous Runner 动态化——提交、消费与后台 Worker"
 slug = "squid-serving-09-continuous-runner-runtime"
 date = 2026-12-23T13:13:06+08:00
-lastmod = 2026-12-23
+lastmod = 2026-12-24
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "Continuous Batching", "Scheduler", "SSE", "手搓推理系统"]
-summary = "把一次性 Continuous Runner 改为可暂停、可复用的动态运行时：支持动态 submit、结果 drain、逐 Token 事件、后台 Worker、取消、每请求有界输出和新 Session HTTP SSE。104 项全量回归通过；真实 Qwen 单请求与双客户端 HTTP 已验证动态加入、共享 Decode、SSE 隔离及 Session / KV 写回，串行基线 10 次 Forward、动态执行 5 次。TCP RST 可经 Writer on_error 及时取消生成；已有 Session 复用、预算、超时和性能验收仍待完成。"
+summary = "把一次性 Continuous Runner 改为可暂停、可复用的动态运行时：支持动态 submit、结果 drain、逐 Token 事件、后台 Worker、取消、每请求有界输出和新 Session HTTP SSE。114 项全量回归通过；真实 Qwen 单请求与双客户端 HTTP 已验证动态加入、共享 Decode、SSE 隔离及 Session / KV 写回，串行基线 10 次 Forward、动态执行 5 次。TCP RST 可经 Writer on_error 及时取消生成，Continuous 超时也已闭环；已有 Session 复用、预算和性能验收仍待完成。"
 [cover]
     image = "covers/squid-serving-09-continuous-runner-runtime.jpg"
     alt = "手搓推理系统 09：Continuous Runner 动态化——提交、消费与后台 Worker"
@@ -588,13 +588,13 @@ Real Qwen HTTP clients share batch without mixing SSE
 
 2026-12-23 晚确定后续按以下顺序清理“基本完成 / 部分完成”，不是直接改状态，而是逐项补齐证据或迁移后续工作：
 
-1. **S2-0 / S2-1**：完成 T01 / T02 / T03 / T09 / T10 的测试名、运行条件与结果映射，缺少断言时补最小回归，然后从“基本完成”转为正式验收。
-2. **S2-2**：补 T04～T07 映射和“请求排队期间缓存失效”测试，验证重新读取缓存、完整重算和预算重算，不沿用旧引用。
-3. **S2-3**：补到达 / 入队 / 开始 / 首 Token / 结束时间，以及排队、TTFT、TPOT、Prefill / Decode 分段耗时；完整监控平台和并发分布留到 S2-9。
-4. **S2-4**：补 T08 输入超预算与 TTL 主动巡检；LRU、内存压力触发和连续请求容量准入明确迁移到 S2-7，避免原 V1 预算卡永久处于部分完成。
-5. **S2-5**：补 Continuous 请求超时和慢客户端 / 输出队列压力测试；生产级参数调优与性能曲线明确迁移到 S2-9。
-6. **S2-6A/B/C**：静态与变长 Batch 证据已齐；C 还需首 Token EOS、严格 `max_new_tokens=1`，以及同轮 Decode / 延后一轮 Decode 的输出、停止原因、TTFT 与 Token 间隔对照。完成后收官 A/B/C，再进入 S2-6D 调度预算与 Chunked Prefill。
+1. **S2-0 / S2-1（2026-12-24 已验收）**：T01 / T02 / T03 / T09 / T10 已完成测试名、运行条件与结果映射；新增首步 EOS HTTP 提交测试，8 项定向测试及真实完整重算 / 复用 Smoke 均通过。
+2. **S2-2（2026-12-24 已验收）**：T04～T07 已完成映射，历史裁剪真实 Smoke 通过；“请求排队期间缓存失效”已验证执行时重新读取缓存、完整重算并正确写回，不沿用旧引用。
+3. **S2-3（2026-12-24 已验收）**：V1 FIFO done 已补到达 / 入队 / 开始 / 首 Token / 完成相对时间线，以及 queue、Prefill / Decode、TTFT、TPOT 和输出吞吐；HTTP 17 项、全量 108 项通过。Continuous 指标归 S2-6C，完整并发分布归 S2-9。
+4. **S2-4（2026-12-24 已验收）**：T08 新请求与已有 Session 超预算拒绝、历史 / KV 不变和预算不泄漏均已通过；TTL 可启停后台巡检无需 get 即删除过期 KV 并归还预算。全量 110 项通过；LRU、内存压力和连续容量准入已明确写入 S2-7 C。
+5. **S2-5（2026-12-24 已验收）**：Continuous timeout / cancelled 原因传递、阻塞 Forward 超时不提交、准备阶段异常保护均已复核；慢 Writer、队列超时、每请求溢出和 TCP RST 取消组成 39 项组合回归，全量 111 项通过。生产级调优与输出队列性能已明确写入 S2-9。
+6. **S2-6A/B/C（2026-12-24 已验收）**：首 Token EOS 与严格 `max_new_tokens=1` 在 Prefill 后直接完成，不合并、不进入当步 Decode；正常 C 保持同轮策略。实际延后路径对照显示两者输出、停止原因和计算数量一致，C 到达步首 Token 相同；同轮 C 调度步 TPOT=0.5、5 次 Forward，延后 TPOT=1.0、6 次 Forward，因此保留同轮策略。全量 114 项及真实 Worker / HTTP Smoke 通过。下一工作包进入 S2-6D 调度预算与 Chunked Prefill。
 
-S2-6D、Paged KV、Prefix Sharing 不属于本轮收尾，不开新支线。S0-E 的 MoE / MLA / MTP 同口径性能回填单独安排。完成各项验收后同步更新实现导图，清除“自动 Runner 复查中 / 在线提交待验”等已经过期的状态描述。
+本轮集中收官已完成：S2-0～5 与 S2-6A/B/C 均已验收，T01～T10 全部完成，实现导图和导读已同步清除“自动 Runner 复查中 / 在线提交待验”等过期描述。下一工作包进入 S2-6D 调度预算与 Chunked Prefill；Paged KV、Prefix Sharing 和 S0-E 性能回填分别按所属阶段推进，不再混作本轮小尾巴。
 
 > **动态 Runner 的关键，不只是能接收请求，还要让提交、执行、输出和结果清理各自拥有清楚的边界。**

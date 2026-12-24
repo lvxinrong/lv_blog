@@ -2,10 +2,10 @@
 title = "手搓推理系统 01：第一版推理引擎架构设计"
 slug = "squid-serving-01-architecture"
 date = 2026-12-14T20:13:20+08:00
-lastmod = 2026-12-14
+lastmod = 2026-12-24
 draft = false
 tags = ["LLM", "Squid-Serving", "推理系统", "架构设计", "KV Cache", "手搓推理系统"]
-summary = "从手绘草图到静态模块图与正常数据流图，拆开网关、调度、执行、资源四层职责，明确多轮 Session、batch=1、Prefill / Decode、SSE 与 SessionCommit 的第一版边界。本文只完成架构设计，尚无推理引擎实现、测试或性能结论。"
+summary = "从手绘草图到静态模块图与正常数据流图，拆开网关、调度、执行、资源四层职责，明确多轮 Session、batch=1、Prefill / Decode、SSE 与 SessionCommit 的第一版边界。正文保留设计原稿，后续追加 T01～T10 红队验收映射；2026-12-24 十项用例已全部验收，覆盖停止边界、Session 重算、KV 复用 / 裁剪 / 失效、排队缓存失效和输入超预算。"
 [cover]
     image = "covers/squid-serving-01-architecture.jpg"
     alt = "手搓推理系统 01：第一版推理引擎架构设计"
@@ -491,15 +491,21 @@ Prefill 和 Decode 采样后共用同一套停止判断。首个 Token 可能就
 
 以下用例补充第七节。先固定权重、设备、dtype、模板和贪心参数。停止边界可以用指定采样结果的测试桩验证，多轮复用再用真实权重与完整重算对照。勾选时附上测试名、运行条件和实际结果，遇到分歧保留首次分叉的位置。
 
-- [ ] **T01 · 首步 EOS（R02、R07）**　只做一次 Prefill，零次 Decode，不输出 EOS 文本，成功提交后只发送一次 done。
-- [ ] **T02 · 长度上限为 1（R02、R07）**　指定首个 Token 为普通 Token，确认只采样一次，停止原因为 `length`，记录实际 Forward 次数和 KV 长度。
-- [ ] **T03 · 关闭跨轮复用（R01、R03）**　保留历史、清空 KV，第二轮完整输入包含上一轮问答，结果与直接构造同一完整输入的串行基线一致。
-- [ ] **T04 · 开启跨轮复用（R01、R02）**　复用 T03 的同一份历史，记录实际跳过的 Token 数，逐 Token 对照生成结果。若分叉，比较首次分叉处的 Logits。
-- [ ] **T05 · 前缀中间变化（R01）**　使用 R01 的两条序列，确认不会复用 X 及之后的旧 KV，结果与新序列完整重算一致。
-- [ ] **T06 · 历史裁剪（R01）**　移除最早一轮，按剩余历史完整 Prefill，与独立重建相同 Prompt 的结果对照。
-- [ ] **T07 · 末 Token 尚未进入 KV（R02）**　让上一轮停在采样后，确认下一轮复用前缀与本轮待计算 IDs 拼接后恰好等于本轮完整输入，不漏算、不重复。
-- [ ] **T08 · 输入超预算（R04、R05）**　当前输入单独就超长时拒绝请求，已提交历史保持不变，本轮不遗留预留额度。
-- [ ] **T09 · 两个 Session 交替执行（R04）**　按 A1、B1、A2、B2 发起请求，各自与独立运行对照，检查历史和 KV 归属。
-- [ ] **T10 · 收到 done 立即追问（R06）**　下一轮快照能读到上一轮完整问答，历史只追加一次。
+- [x] **T01 · 首步 EOS（R02、R07）**　`test_first_token_eos_has_no_decode` 验证一次 Prefill、零次 Decode；`test_first_token_eos_http_commits_session_with_single_done` 验证 EOS 不产生可见 Token SSE、只发送一次 done、Session 只提交一次，逻辑 Token 包含 EOS 而 KV 不包含；`test_output_processor_allows_empty_text_and_eos` 覆盖空文本输出。
+- [x] **T02 · 长度上限为 1（R02、R07）**　`test_length_one_does_not_run_extra_decode` 验证普通首 Token 只采样一次、只执行一次 Forward，`finish_reason=length`，Prompt 长度为 3 时真实 KV 为 3；HTTP 的 `max_new_tokens=1` 提交路径由 `test_same_session_concurrent_requests_commit_both_turns` 保留证据。
+- [x] **T03 · 关闭跨轮复用（R01、R03）**　`test_missing_cache_returns_full_input` 覆盖无 KV 时完整输入；2026-12-24 重跑 `scripts/smoke_session_recompute.py`，40 个 Prompt Token 生成 16 个 Token，与独立串行基线逐项一致，`num_computed_tokens=55`、真实 KV 为 55。
+- [x] **T04 · 开启跨轮复用（R01、R02）**　2026-12-24 `scripts/smoke_session_cache_reuse.py` 使用与 T03 相同历史，第一轮 23 个 Token 进入 KV，第二轮复用 23、增量计算 17；复用与完整重算的 16 个输出 Token IDs 完全一致，两条路径计算数量和真实 KV 均为 55，无输出分歧。
+- [x] **T05 · 前缀中间变化（R01）**　`test_prefix_mismatch_fallback_matches_full_recompute` 将旧前缀中间 Token 从 3 改为 9，验证整段旧 KV 失效、`reused_token_count=0`、位置回到 0；回退路径与独立完整重算的 Token、计算数量、KV 和 Forward 输入 / 偏移完全一致。
+- [x] **T06 · 历史裁剪（R01）**　2026-12-24 新增并运行 `scripts/smoke_session_history_trim.py`：删除最早一轮 user / assistant，以剩余两轮消息构造 33 个 Prompt Token，从位置 0 完整 Prefill；16 个输出 Token 与独立串行基线完全一致，计算数量和真实 KV 均为 48。
+- [x] **T07 · 末 Token 尚未进入 KV（R02）**　`test_reuse_only_computed_prefix` 验证逻辑历史中的末 Token 15 尚未进入 KV，下一轮必须连同新输入补算；真实复用 Smoke 中第一轮采样 8 个 Token 但只缓存 23 个，第二轮 40 个完整输入按 23 + 17 拆分，未漏算或重复。
+- [x] **T08 · 输入超预算（R04、R05）**　`test_over_budget_request_is_failed_and_not_committed` 验证新请求输入本身超预算时返回 503、记 FAILED 且不提交；`test_over_budget_existing_session_preserves_history_and_ledger` 验证已有 Session 第二轮完整输入超预算时，已提交历史与旧 KV 对象保持不变；两项均检查无活动预留泄漏，另有 MemoryBudgetManager 拒绝与异常释放回归。2026-12-24 定向 `4 passed in 1.46s`。
+- [x] **T09 · 两个 Session 交替执行（R04）**　`test_two_sessions_keep_history_and_cache_isolated` 按 A1、B1、A2、B2 准备请求，分别断言完整独立历史，并验证相同 Token IDs 下仍取得各自 `past_kv`，没有跨 Session 复用。
+- [x] **T10 · 收到 done 立即追问（R06）**　`test_committed_history_is_used_in_next_turn` 验证下一轮读取完整问答；`test_same_session_concurrent_requests_commit_both_turns` 在 HTTP done 返回后继续请求，验证历史已提交且只追加一次。
+
+**2026-12-24 · S2-0 / S2-1 验收记录**　上述 T01 / T02 / T03 / T09 / T10 及相邻输出、缓存证据共 8 项定向测试，`8 passed in 1.44s`。真实 `smoke_session_recompute.py` 与 `smoke_session_cache_reuse.py` 均通过：复用 23 个 Token、增量输入 17 个，复用与完整重算的 16 个输出 Token IDs 完全一致，两条路径计算数量和真实 KV 均为 55。
+
+**2026-12-24 · S2-2 验收记录**　T04～T07 已完成逐项映射。前缀失配与复用相关 4 项定向测试 `4 passed in 0.43s`；真实历史裁剪 Smoke 的 33 个 Prompt Token 与独立基线输出一致，计算数量和 KV 均为 48；`test_cache_invalidated_while_waiting_recomputes_full_input` 以真实 FIFO 等待和排队删除 KV 验证执行时完整重算，`1 passed in 0.95s`。
+
+**2026-12-24 · S2-4 验收记录**　T08 新请求与已有 Session 超预算路径、历史 / KV 不变和预算不泄漏共 4 项定向测试，`4 passed in 1.46s`；TTL 主动巡检及既有生命周期 4 项测试 `4 passed in 0.02s`；全量 `110 passed in 10.28s`。至此 T01～T10 全部完成验收，LRU / 内存压力 / Continuous 容量准入已明确移交 S2-7 C，不再作为未映射红队用例或 S2-4 的开放式尾巴。
 
 **与实现导图的口径差异。** 审查当天，[实现导图](/roadmap/#mini-vllm) 仍将多轮 Session 放在首版之后。按本文第二节，多轮对话属于 V1 验收范围。施工时可以先跑独立请求，再验收多轮完整重算，最后打开跨轮 KV 复用。三步各自留下证据。
