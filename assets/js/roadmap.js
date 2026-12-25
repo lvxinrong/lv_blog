@@ -61,7 +61,7 @@
     }
 
     const aliases = {
-        's-pre': '前置', 's-goal': '目标', 'mini-vllm': '主干', 's3-long-context': 'S3.5',
+        's-pre': '前置', 's-goal': '目标', 'mini-vllm': '主干',
         'h-ref': '参考', 'i2-windows': 'I2', 'i3-model-v4': 'I3', 'i3-qwen-lineage': '番外',
         'v4-pro-flash-comparison': '对照', 'agent-team-stock-delivery': '支线'
     };

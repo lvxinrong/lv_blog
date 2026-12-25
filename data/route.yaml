@@ -20,7 +20,7 @@ phases:
   - id: phase-03
     name: Squid-Serving · 推理系统
     ask: 模型能生成了，怎样让它成为可靠的推理系统？
-    lead: 从 Squid-Serving 的单请求、组批与背压走到单机多卡和多机推理。先测同构集群的通信、尾延迟和故障切流，再把相同流量交给异构设备池。
+    lead: 从 Squid-Serving 的单请求、组批与背压出发，做单卡算子优化，测长上下文的质量与代价，再走到多卡和多机推理。先测同构集群的通信、尾延迟和故障切流，再把相同流量交给异构设备池。
     links:
       - [s1-ngram-ple, 架构基础, N-gram / PLE 最小实现、V5 接入与全量回归完成，掌握边界已记录，后续回看, done]
       - [s2, 当前主线, S2-0～6 已验收，下一步进入 S2-7 Paged KV 与 Block Manager, next]
@@ -28,6 +28,8 @@ phases:
       - [cs349d, 课程对照, Stanford CS349D · 四份 MiniEngine 作业与 Squid 的取舍]
       - [s0, 待回填, 将 MoE、MLA、MTP 接回 S0 的性能基线, next]
       - [s3, 算子实验, S3-0～S3-9 · 从 RMSNorm 到按页读取 KV，再回放同一批请求]
+      # 锚点沿用原地址，展示编号由 roadmap.md 的 steps 和里程碑卡片指定。
+      - [s3-long-context, 长上下文, S4-0～S4-9 · 同一条证据挪到开头，还能找到吗？]
       - [s5, 多卡推理, 增加一个副本还是切分同一个模型？]
       - [s5-fabric, 跨机对照, 同样两张卡，跨机后慢在哪一步？]
       - [s7-cluster, 线上故障演练, 一个 Worker 退出，哪些请求能安全重试？]
@@ -92,7 +94,6 @@ cards:
   s1-mamba: [Mamba / Selective SSM, 模型能否根据输入决定保留和遗忘什么？]
   s1-ngram-ple: [N-gram / PLE, 哪些信息适合直接查表获取？]
   mini-vllm: [Squid-Serving · 手搓推理引擎]
-  s3-long-context: [长上下文架构]
   i6: [Java 缺陷定位与修复, 训练损失下降，模型就能修复真实缺陷吗？]
 # 时间轴自动读取有日期的 done 卡。以下仅补足没有独立验收卡的立项与已完成实验。
 # 每行 [原文 slug, 编号, 已完成的具体内容, 类型]，日期及地址从 Hugo 原文获取。

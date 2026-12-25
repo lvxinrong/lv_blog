@@ -41,9 +41,10 @@ featured = 2
 | [Squid-Serving Token 预算与 Chunked Prefill](/inference-systems/squid-serving-10-chunked-prefill/) | 第三阶段主干实践 | 活跃上限、Token 预算、跨 Step 分块与 Decode 交替已验收；真实 Qwen 整段 / 分块一致，全量 121 项 |
 | [Squid-Serving Block Manager 与 Paged KV](/inference-systems/squid-serving-11-paged-kv-block-manager/) | 第三阶段主干实践 | S2-7 施工中；Block / Paged KV 8 项定向通过，真实 Qwen 单请求与 Chunked Prefill Smoke 已验证，Continuous Runner 接入待做 |
 | Continuous Batching 与 Radix 前缀复用 | 第三阶段主干实践内部迭代 | Continuous Batching 已验收，Radix 前缀复用待开展 |
-| 单机多卡、跨机切分与专家并行 | 第三阶段 [S5](/roadmap/#s5-fabric)～[S6](/roadmap/#s6) | 规划中 |
-| 双机 Serving、KV 传输与故障切流 | 第三阶段 [S7-A](/roadmap/#s7-cluster) | 规划中 |
-| 异构单卡适配、约 27B 单卡验收与后端内多卡复验 | 第三阶段 S7 · [H1～H5](/roadmap/#h1) | 规划中 |
-| 设备池请求级路由与容量规划 | 第三阶段 S7 · [P1～P6](/roadmap/#p1) | 规划中 |
+| 长上下文与高效注意力架构 | 第三阶段 [S4](/roadmap/#s3-long-context) · [S4-0](/roadmap/#s4-0)～[S4-9](/roadmap/#s4-9) | 规划中 |
+| 单机多卡、跨机切分与专家并行 | 第三阶段 [S6](/roadmap/#s5-fabric)～[S7](/roadmap/#s6) | 规划中 |
+| 双机 Serving、KV 传输与故障切流 | 第三阶段 [S8-A](/roadmap/#s7-cluster) | 规划中 |
+| 异构单卡适配、约 27B 单卡验收与后端内多卡复验 | 第三阶段 S8 · [H1～H5](/roadmap/#h1) | 规划中 |
+| 设备池请求级路由与容量规划 | 第三阶段 S8 · [P1～P6](/roadmap/#p1) | 规划中 |
 
 施工顺序以[实现导图](/roadmap/)为准；本系列笔记只在对应设计、实现或实验真实产生材料后开始写，不提前占坑、不伪造篇数。路线图状态不在发布设计或最小实现笔记时自动升级。

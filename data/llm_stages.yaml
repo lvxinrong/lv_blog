@@ -14,7 +14,7 @@ stages:
   "3":
     word: 推理系统
     color: "#0e8f9c"
-    range: "S0～S9"
+    range: "S0～S10"
   "4":
     word: 训练框架
     color: "#e11d48"
