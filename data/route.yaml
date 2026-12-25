@@ -27,6 +27,7 @@ phases:
       - [mini-vllm, 最近验收, Token 预算与 Chunked Prefill 完成，真实 Qwen 整段 / 分块输出一致，全量 121 项, next]
       - [cs349d, 课程对照, Stanford CS349D · 四份 MiniEngine 作业与 Squid 的取舍]
       - [s0, 待回填, 将 MoE、MLA、MTP 接回 S0 的性能基线, next]
+      - [s3, 算子实验, S3-0～S3-9 · 从 RMSNorm 到按页读取 KV，再回放同一批请求]
       - [s5, 多卡推理, 增加一个副本还是切分同一个模型？]
       - [s5-fabric, 跨机对照, 同样两张卡，跨机后慢在哪一步？]
       - [s7-cluster, 线上故障演练, 一个 Worker 退出，哪些请求能安全重试？]

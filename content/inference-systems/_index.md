@@ -10,7 +10,7 @@ featured = 2
 
 **这里讨论的是 LLM Inference / Serving，不是 Chain-of-Thought 或逻辑推理能力。**
 
-**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)、[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)、[第 03 篇：请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/)、[第 04 篇：重读一次请求的生命周期](/inference-systems/squid-serving-04-request-path-review/)、[第 05 篇：第一次静态 Batch](/inference-systems/squid-serving-05-static-batch/)、[第 06 篇：变长 Batch 的第一块拼图](/inference-systems/squid-serving-06-variable-batch-padding/)、[第 07 篇：Batch HTTP](/inference-systems/squid-serving-07-batch-http/)、[第 08 篇：单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/)、[第 09 篇：Continuous Runner 动态化](/inference-systems/squid-serving-09-continuous-runner-runtime/)和[第 10 篇：Token 预算与 Chunked Prefill](/inference-systems/squid-serving-10-chunked-prefill/)。S2-0～6 已验收；真实 Qwen 已验证动态组批、HTTP SSE、分块 Prefill 与活跃 Decode 交替，整段 / 分块 Token 和 KV 一致。Squid-Serving 最近一次全量 121 项通过，Qwen3 定向 11 项通过；下一步 S2-7 Paged KV，完整 GPU 性能验收仍未完成。
+**当前状态：连载中。** 已发布[第 01 篇：第一版推理引擎架构设计](/inference-systems/squid-serving-01-architecture/)、[第 02 篇：第一条 HTTP SSE](/inference-systems/squid-serving-02-first-sse/)、[第 03 篇：请求状态机与 TTL 惰性淘汰](/inference-systems/squid-serving-03-request-state-ttl/)、[第 04 篇：重读一次请求的生命周期](/inference-systems/squid-serving-04-request-path-review/)、[第 05 篇：第一次静态 Batch](/inference-systems/squid-serving-05-static-batch/)、[第 06 篇：变长 Batch 的第一块拼图](/inference-systems/squid-serving-06-variable-batch-padding/)、[第 07 篇：Batch HTTP](/inference-systems/squid-serving-07-batch-http/)、[第 08 篇：单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/)、[第 09 篇：Continuous Runner 动态化](/inference-systems/squid-serving-09-continuous-runner-runtime/)、[第 10 篇：Token 预算与 Chunked Prefill](/inference-systems/squid-serving-10-chunked-prefill/)和[第 11 篇：Block Manager 与 Paged KV](/inference-systems/squid-serving-11-paged-kv-block-manager/)。S2-0～6 已验收，S2-7 施工中；Block / Paged KV 8 项定向通过，真实 Qwen 单请求与 Chunked Prefill Smoke 已验证，Continuous Runner 接入待做。Squid-Serving 最近一次全量 129 项通过，Qwen3 定向 11 项通过；完整 GPU 性能验收仍未完成。
 
 {{< series_status >}}
 
@@ -39,7 +39,8 @@ featured = 2
 | [Squid-Serving 单步执行与动态加入](/inference-systems/squid-serving-08-continuous-batch-step/) | 第三阶段主干实践 | 调度轨迹、手工 / 自动动态加入与真实 Qwen 对照均已通过；全量 87 项，运行时改造见第 09 篇 |
 | [Squid-Serving Continuous Runner 动态化](/inference-systems/squid-serving-09-continuous-runner-runtime/) | 第三阶段主干实践 | 动态运行时、有界输出、断连取消及真实 Qwen 单请求 / 双客户端 HTTP SSE 均已通过；S2-0～5 与 S2-6A/B/C 已验收，全量 114 项 |
 | [Squid-Serving Token 预算与 Chunked Prefill](/inference-systems/squid-serving-10-chunked-prefill/) | 第三阶段主干实践 | 活跃上限、Token 预算、跨 Step 分块与 Decode 交替已验收；真实 Qwen 整段 / 分块一致，全量 121 项 |
-| Continuous Batching 与 Radix 前缀复用 | 第三阶段主干实践内部迭代 | 施工中 · 单步执行与动态加入已验证 |
+| [Squid-Serving Block Manager 与 Paged KV](/inference-systems/squid-serving-11-paged-kv-block-manager/) | 第三阶段主干实践 | S2-7 施工中；Block / Paged KV 8 项定向通过，真实 Qwen 单请求与 Chunked Prefill Smoke 已验证，Continuous Runner 接入待做 |
+| Continuous Batching 与 Radix 前缀复用 | 第三阶段主干实践内部迭代 | Continuous Batching 已验收，Radix 前缀复用待开展 |
 | 单机多卡、跨机切分与专家并行 | 第三阶段 [S5](/roadmap/#s5-fabric)～[S6](/roadmap/#s6) | 规划中 |
 | 双机 Serving、KV 传输与故障切流 | 第三阶段 [S7-A](/roadmap/#s7-cluster) | 规划中 |
 | 异构单卡适配、约 27B 单卡验收与后端内多卡复验 | 第三阶段 S7 · [H1～H5](/roadmap/#h1) | 规划中 |

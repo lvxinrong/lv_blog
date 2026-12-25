@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "inference-systems/squid-serving-10-chunked-prefill.md",
+                "file": "inference-systems/squid-serving-11-paged-kv-block-manager.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "squid-serving-10-chunked-prefill"
+              "title": "squid-serving-11-paged-kv-block-manager"
             }
           }
         ]
@@ -187,8 +187,15 @@
   },
   "active": "e2a2cbfd30648b32",
   "lastOpenFiles": [
-    "inference-systems/squid-serving-09-continuous-runner-runtime.md",
+    "ai/我把KVCache拆了，为什么还得拼回去.md",
+    "ai/企业级 AI 编程的终极形态推演.md",
+    "ai/硅基董事会：如何构建不内耗的多智能体圆桌会议.md",
+    "ai/给AI配一台手机.md",
+    "ai/当权重也开始需要一种高级语言.md",
+    "ai/从私人AI实验室到家庭异构推理集群.md",
+    "inference-systems/squid-serving-11-paged-kv-block-manager.md",
     "inference-systems/squid-serving-10-chunked-prefill.md",
+    "inference-systems/squid-serving-09-continuous-runner-runtime.md",
     "ai/AI把技术方案写得这么完美，架构师怎么下手剪枝.md",
     "ai/AI帮我解决的问题越来越多，我想学的东西反而越来越多了.md",
     "ai/AI时代下程序员何去何从.md",
@@ -206,13 +213,6 @@
     "inference-systems/squid-serving-04-request-path-review.md",
     "ai/学习计划不该是一张孤零零的清单.md",
     "ai/五个AI六张选票.md",
-    "ai/我想把家里的设备组成一个私人AI实验室.md",
-    "ai/我的AI教我如何学AI.md",
-    "ai/我的脑暴搭子不是人.md",
-    "ai/晚安以后的那个对了.md",
-    "ai/让不同模型给我做一次LLM领域体检.md",
-    "ai/企业级 AI 编程的终极形态推演.md",
-    "inference-systems/squid-serving-03-request-state-ttl.md",
     "roadmap.md.tmp.33745.1797398565753",
     "roadmap.md.tmp.33745.1797223108597",
     "roadmap.md.tmp.95165.1796989980729",
