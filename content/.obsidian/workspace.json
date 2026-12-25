@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "inference-systems/squid-serving-11-paged-kv-block-manager.md",
+                "file": "roadmap.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "squid-serving-11-paged-kv-block-manager"
+              "title": "roadmap"
             }
           }
         ]
@@ -187,13 +187,14 @@
   },
   "active": "e2a2cbfd30648b32",
   "lastOpenFiles": [
+    "ai/七个AI和一间还不会派工的办公室.md",
+    "inference-systems/squid-serving-11-paged-kv-block-manager.md",
     "ai/我把KVCache拆了，为什么还得拼回去.md",
     "ai/企业级 AI 编程的终极形态推演.md",
     "ai/硅基董事会：如何构建不内耗的多智能体圆桌会议.md",
     "ai/给AI配一台手机.md",
     "ai/当权重也开始需要一种高级语言.md",
     "ai/从私人AI实验室到家庭异构推理集群.md",
-    "inference-systems/squid-serving-11-paged-kv-block-manager.md",
     "inference-systems/squid-serving-10-chunked-prefill.md",
     "inference-systems/squid-serving-09-continuous-runner-runtime.md",
     "ai/AI把技术方案写得这么完美，架构师怎么下手剪枝.md",
@@ -212,7 +213,6 @@
     "inference-systems/squid-serving-06-variable-batch-padding.md",
     "inference-systems/squid-serving-04-request-path-review.md",
     "ai/学习计划不该是一张孤零零的清单.md",
-    "ai/五个AI六张选票.md",
     "roadmap.md.tmp.33745.1797398565753",
     "roadmap.md.tmp.33745.1797223108597",
     "roadmap.md.tmp.95165.1796989980729",
