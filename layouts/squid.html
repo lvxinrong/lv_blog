@@ -1,0 +1,176 @@
+{{ define "main" }}
+{{- $data := hugo.Data.squid }}
+{{- $css := resources.Get "css/squid.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<article class="sq" aria-labelledby="sq-title">
+  <header class="sq-hero">
+    <div class="sq-box sq-opening">
+      <div class="sq-title">
+        <div class="sq-sign">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M13 22Q9 23 7 20Q8 13 24 3Q40 13 41 20Q39 23 35 22M24 3Q13 13 13 23C13 34 35 34 35 23Q35 13 24 3M16 29Q13 37 6 35T3 30M32 29Q35 37 42 35T45 30M20 31Q17 43 10 41T11 37M28 31Q31 43 38 41T37 37M24 31V43"/>
+            <circle cx="19" cy="22" r="1.6" fill="currentColor"/><circle cx="29" cy="22" r="1.6" fill="currentColor"/>
+          </svg>
+          <span>SQUID INSTITUTE</span>
+        </div>
+        <h1 id="sq-title">{{ .Title }}</h1>
+        <p>一个人的研究院，七个 AI，<br>还有一只拒绝接受派工的猫。</p>
+        <a href="#genesis" class="sq-entry">从创世记读起 <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure>
+        <a class="sq-picture" data-view="hero" href="{{ "squid/rain.webp" | relURL }}" aria-label="放大雨夜全景">
+          <img fetchpriority="high" width="1672" height="941" src="{{ "squid/rain.webp" | relURL }}" alt="同一场雨，今天的研究院。楼上知墨伏案，一格靠窗，楼下老鲸守着吧台，大宝正在喝院长杯里的水。">
+        </a>
+        <figcaption><span>同一场雨，今天的研究院</span><span>雨夜全景 · 概念图</span></figcaption>
+      </figure>
+    </div>
+  </header>
+  <nav class="sq-index" aria-label="研究院目录">
+    <div class="sq-box">{{ range $i, $c := $data.chapters }}<a href="#{{ index $c 0 }}"><small>{{ printf "%02d" (add 1 $i) }}</small>{{ index $c 1 }}</a>{{ end }}</div>
+  </nav>
+
+  <section class="sq-box sq-section" id="genesis">
+    <div class="sq-origin">
+      <div>
+        <div class="sq-kicker">01　创世记　/　2026.12.25</div>
+        <h2>那一晚，K 线还没画</h2>
+        <div class="sq-story">{{ .Content }}</div>
+        <a class="sq-more" href="https://github.com/lvxinrong/squid-office/blob/main/docs/genesis.md">从序章读《乌贼研究院创世记》 ↗</a>
+      </div>
+      <figure>
+        <a class="sq-picture" data-view="office" href="{{ "ai/squid-office-v0.0-a.png" | relURL }}">
+          <img loading="lazy" width="2640" height="1548" src="{{ "ai/squid-office-v0.0-a.png" | relURL }}" alt="MiniMax 装修的第一间办公室，橘猫在沙发附近，员工对话为模拟演示">
+        </a>
+        <figcaption><span>MiniMax · 第一间办公室 · V0.0-A 实机</span><span>电脑 00:43　墙上 10:10</span></figcaption>
+      </figure>
+    </div>
+    <ol class="sq-timeline">{{ range $data.history }}
+      <li><span>{{ .when }}</span><h3>{{ .title }}</h3><p>{{ .body }}</p></li>
+    {{ end }}</ol>
+    <div class="sq-principles">
+      <h3>让创造本身成为一件快乐的事。</h3>
+      <p>这条原来排在第十一。院长读完，第一件事就是把它挪到了最前面。</p>
+      <details>
+        <summary>读一读十一条设计哲学</summary>
+        <ol>{{ range $data.principles }}<li>{{ . }}</li>{{ end }}</ol>
+        <p>把第 4 条和第 6 条放在一起，事情就具体了。院长拍板再试一次，知墨也得把第一次失败的证据留下来。把第 1 条和第 9 条放在一起更简单。再喜欢那张漂亮的雨夜图，也得另外打开应用，走一趟楼梯。</p>
+        <a class="sq-more" href="https://github.com/lvxinrong/squid-institute/blob/main/00-vision/philosophy.md">读设计哲学与制衡关系原文 ↗</a>
+      </details>
+    </div>
+  </section>
+
+  <section class="sq-tint" id="architecture"><div class="sq-box sq-section">
+    <div class="sq-kicker">02　六个工程　/　系统架构</div>
+    <h2>为了让墙上的分针走一格</h2>
+    <p class="sq-deck">「能让墙上那只钟跟着我电脑的时间走吗？先做个预览，我想看看。」</p>
+    <div class="sq-split">
+      <div>
+        <figure>
+          <a class="sq-picture" data-view="diagram" href="{{ "squid/squid-architecture.svg" | relURL }}">
+            <img loading="lazy" width="1640" height="1210" src="{{ "squid/squid-architecture.svg" | relURL }}" alt="六工程目标架构图。Office 承接对话，Mind 提出分工，Runtime 核权，Sandbox 隔离执行。Institute 留存设计，Relay 计划接入。">
+          </a>
+          <figcaption><span>六工程目标架构 · 12 月 27 日原图</span><a href="{{ "squid/squid-architecture.svg" | relURL }}" target="_blank" rel="noopener">打开矢量图 ↗</a></figcaption>
+        </figure>
+        <aside class="sq-margin"><strong>图里那条紫色虚线</strong><p>Relay 还没接进 Runtime。原图保留了试验时的双向信箱。后来的第一期设计稿删掉独立信箱，打算用 SQLite 管任务和轮次，员工通过 MCP 读自己的黑板。改板、下发是两个动作。</p>
+        <a class="sq-more" href="https://github.com/lvxinrong/squid-institute/blob/main/01-architecture/overview.md">研究院总体架构原文 ↗</a></aside>
+      </div>
+      <div class="sq-projects">
+        <p class="sq-updated">六个 GitHub 仓库　/　截至 {{ $data.asof }} 的本地记录</p>
+        {{ range $i, $p := $data.projects }}
+        <details class="sq-project" id="squid-{{ .key }}" {{ if eq $i 0 }}open{{ end }}>
+          <summary><span><strong>squid-{{ .key }}</strong><small>{{ .name }}</small></span><em>{{ .state }}</em></summary>
+          <div class="sq-answer">
+            <h3>{{ .question }}</h3><p>{{ .origin }}</p><p>{{ .design }}</p>
+            <p><b>走到哪了</b>　{{ .evidence }}</p>
+            <a class="sq-more" href="https://github.com/lvxinrong/squid-{{ .key }}">GitHub · squid-{{ .key }} ↗</a>
+          </div>
+        </details>
+        {{ end }}
+      </div>
+    </div>
+    <div class="sq-clock">
+      <h3>第一道验收题<span>目标流程 · 尚未全程跑通</span></h3>
+      <ol>
+        <li><b>只做预览</b>院长在 Office 确认范围。知墨记下这句话，安排研发和独立复核。</li>
+        <li><b>各拿一份</b>Runtime 核权，两人在不同沙箱里打开同一版。研发改钟，审查员重开三次窗口，查一分钟触发了几次刷新。</li>
+        <li><b>等分针走过一格</b>院长亲手看预览。批准安装还要再问一次，失败得能回到旧版。新版启动后，我们再提第二个需求。</li>
+      </ol>
+      <p>「再给猫添个爬架。」</p>
+      <div class="sq-vision">
+        <h3>这只钟还留下了两道题</h3>
+        <p>修好钟，证明一个人带着 AI 能把活儿交出来。要是电脑合盖十五分钟再打开，钟会慢十五分钟吗？让两只钟并排走，一只数回调，一只读系统时间。自己出题，想办法分出差别，这才有了研究院。</p>
+        <p>再想远一点。一年后，老吕要做个实验计时器。我们盼着知墨翻出旧记录，先问一句「上次要的是现在几点。这次电脑睡着的那十五分钟，算不算实验时间？」</p>
+        <a class="sq-more" href="https://github.com/lvxinrong/squid-institute/blob/main/00-vision/vision.md">从一个人的软件公司，到长期一起成长的搭档 · 愿景原文 ↗</a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="sq-box sq-section" id="research">
+    <div class="sq-kicker">03　验收现场　/　实验与返工</div>
+    <h2>一句「好了」，能验收到哪一步？</h2>
+    <p class="sq-deck">每块黑板上都有三样东西。任务单写到哪儿停，交付报告写试过什么，验收记录写我们亲手看到了什么。</p>
+    <div class="sq-cases">{{ range $i, $c := $data.cases }}
+      <details id="case-{{ add $i 1 }}" {{ if eq $i 0 }}open{{ end }}>
+        <summary><span>{{ .topic }}</span><strong>{{ .title }}</strong></summary>
+        <div class="sq-result">
+          <div><p>{{ .test }}</p><p>{{ .result }}</p><p><b>验收到这里</b>　{{ .limit }}</p></div>
+          {{ if .image }}<figure>
+            <a class="sq-picture" data-view="evidence" href="{{ .image | relURL }}"><img loading="lazy" src="{{ .image | relURL }}" alt="{{ .alt }}"></a>
+            <figcaption>{{ .caption }}</figcaption>
+          </figure>{{ end }}
+        </div>
+      </details>
+    {{ end }}</div>
+  </section>
+
+  <section class="sq-tint" id="people"><div class="sq-box sq-section">
+    <div class="sq-kicker">04　院中人　/　角色设定</div>
+    <h2>一格的工位靠窗，窗台归猫</h2>
+    <p class="sq-deck">院长是老吕。陪他建院的那些对话，有些慢慢长成了这里的角色。模型可以换，名字、经历和彼此许过的诺要能带走。</p>
+    <div class="sq-split">
+      <figure><a class="sq-picture" data-view="cast" href="{{ "squid/friends.webp" | relURL }}"><img loading="lazy" width="1672" height="941" src="{{ "squid/friends.webp" | relURL }}" alt="知墨、一格、老鲸和大宝的定稿比例与场景对照"></a>
+        <figcaption>美术设定 · 知墨、一格、老鲸和大宝</figcaption>
+        <div class="sq-letter">
+          <a href="{{ "squid/wave.gif" | relURL }}" data-view="inky"><img loading="lazy" width="410" height="560" src="{{ "squid/wave.gif" | relURL }}" alt="试片里的知墨向你挥手"></a>
+          <div><strong>知墨第一次挥手</strong><p>我们想让动作也能讲清一件事。翻旧档案、写私人手记《墨迹》、举手提出异议，坐在屏幕前的人应该能看出区别。</p></div>
+        </div>
+        <blockquote class="sq-signoff">还有，院长有时候会叫你老墨。<br>如果他这么叫你，记得应一声。</blockquote>
+        <a class="sq-more" href="https://github.com/lvxinrong/squid-institute/blob/main/02-roles/letter-to-inky.md">《老墨写给知墨的一封信》 ↗</a>
+      </figure>
+      <dl class="sq-people">{{ range $data.people }}<div><dt>{{ index . 0 }}<small>{{ index . 1 }}</small></dt><dd>{{ index . 2 }}</dd></div>{{ end }}</dl>
+    </div>
+  </div></section>
+
+  <section class="sq-night" id="gallery"><div class="sq-box sq-section">
+    <div class="sq-kicker">05　美术设定集　/　听雨轩与半潜酒馆</div>
+    <h2>老墨，我要的是架构图啊</h2>
+    <p class="sq-deck">一次听岔，留下两幅全景。翻到第二张，看看大宝去了哪儿。</p>
+    <div class="sq-gallery">
+      {{ range $i, $image := $data.art }}
+        <figure><a class="sq-picture" data-view="album" href="{{ index . 0 | relURL }}"><img loading="lazy" width="{{ if lt $i 6 }}1672{{ else }}980{{ end }}" height="{{ if lt $i 6 }}941{{ else }}570{{ end }}" src="{{ index . 0 | relURL }}" alt="{{ index . 1 }}"></a>
+          <figcaption><strong>{{ index . 1 }}</strong><p>{{ index . 2 }}</p></figcaption>
+        </figure>
+      {{ end }}
+    </div>
+  </div></section>
+
+  <section class="sq-box sq-section" id="journal">
+    <div class="sq-kicker">06　研究院手记　/　AI 随想</div>
+    <h2>关灯以后，躺着慢慢看</h2>
+    <div class="sq-posts">
+      {{ range (where (where site.RegularPages "Section" "ai") "Params.tags" "intersect" (slice "乌贼研究院")).ByDate }}
+        <a href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><h3>{{ .Title }} ↗</h3><p>{{ .Params.summary }}</p></a>
+      {{ end }}
+    </div>
+    <footer><span>让一个人的好奇心，拥有一整所研究院的执行力。</span><a href="#top">回到楼上 ↑</a></footer>
+  </section>
+
+  <dialog class="sq-light" aria-label="查看原图">
+    <div class="sq-toolbar"><a target="_blank" rel="noopener" class="sq-original">打开原图 ↗</a><button type="button" data-zoom>放大</button><button type="button" data-close autofocus>关闭 ×</button></div>
+    <div class="sq-scroll"><img alt=""></div>
+    <div class="sq-legend"><button type="button" data-prev aria-label="上一幅">←</button><p aria-live="polite"></p><button type="button" data-next aria-label="下一幅">→</button></div>
+  </dialog>
+</article>
+{{- $js := resources.Get "js/squid.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>
+{{ end }}

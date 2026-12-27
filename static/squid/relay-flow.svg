@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="752" height="843" viewBox="0 0 752 843" text-anchor="middle" fill="rgb(33,41,52)" role="img" font-family="system-ui, sans-serif">
+<rect width="100%" height="100%" fill="rgb(255,255,255)"/>
+<title>协作设计</title>
+<desc>派工 · 员工已在线。DSH 员工 → 独立 Proxy 调用 receive() 等信。院长 → 老墨 对话确定任务与授权。老墨 → 专属黑板 写任务单 v1。老墨 → 信使与信箱 投信，附任务号、轮次和材料路径。信使与信箱 → 独立 Proxy 信件落盘，Proxy 取信。独立 Proxy → DSH 员工 MCP 返回信封。DSH 员工 → 专属黑板 按路径读任务单，执行工作。交卷 · 老墨不会被自动唤醒。DSH 员工 → 专属黑板 写报告与证据。DSH 员工 → 信使与信箱 交付回执进入发件箱。DSH 员工 → 独立 Proxy 再次调用 receive()。院长 → 老墨 主动唤醒老墨查进度。老墨 → 信使与信箱 查收交付回执。老墨 → 专属黑板 核对报告和证据。老墨 → 院长 汇报结论，院长最终裁决。验收后 · 由上级发决定信。老墨 → 专属黑板 写验收意见或修订版。老墨 → 信使与信箱 通过、返工或挂起。信使与信箱 → 独立 Proxy 按员工通道取决定信。独立 Proxy → DSH 员工 收工 / 读新版继续 / 停下待命</desc>
+<path d="M63 57V838" stroke="rgb(215,216,218)" stroke-dasharray="3 3"/>
+<path d="M188 57V838" stroke="rgb(215,216,218)" stroke-dasharray="3 3"/>
+<path d="M313 57V838" stroke="rgb(215,216,218)" stroke-dasharray="3 3"/>
+<path d="M439 57V838" stroke="rgb(215,216,218)" stroke-dasharray="3 3"/>
+<path d="M564 57V838" stroke="rgb(215,216,218)" stroke-dasharray="3 3"/>
+<path d="M689 57V838" stroke="rgb(215,216,218)" stroke-dasharray="3 3"/>
+<g transform="translate(63 19) scale(1) translate(-24 -16)" class="sr-drawing" stroke="rgb(131,135,141)" fill="rgb(255,255,255)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="24" cy="10" r="6"/>
+<path d="M11 29v-4q0-9 13-9t13 9v4z" fill="rgb(239,240,241)"/>
+<path d="M19 17l5 6 5-6M24 23v6" stroke="rgb(35,101,170)"/>
+</g>
+<text x="63" y="51" font-size="13" font-weight="500">院长</text>
+<g transform="translate(188 19) scale(1) translate(-24 -16)" class="sr-drawing" stroke="rgb(131,135,141)" fill="rgb(255,255,255)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M11 12Q9 4 18 5Q22 0 29 5Q39 4 36 16H12Z" fill="rgb(35,101,170)"/>
+<circle cx="24" cy="14" r="9"/>
+<path d="M10 30q0-8 14-8t14 8z" fill="rgb(239,240,241)"/>
+<g fill="none" stroke="rgb(33,41,52)">
+<rect x="15" y="12" width="8" height="6" rx="2"/>
+<rect x="25" y="12" width="8" height="6" rx="2"/>
+<path d="M23 14h2"/>
+</g>
+<path d="M26 26l4 3m0-3-4 3" stroke="rgb(165,93,34)"/>
+</g>
+<text x="188" y="51" font-size="13" font-weight="500">老墨</text>
+<g transform="translate(313 19) scale(1) translate(-24 -16)" class="sr-drawing" stroke="rgb(131,135,141)" fill="rgb(255,255,255)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(6 2) skewY(6)">
+<path d="M0 2h36v22H0z" fill="rgb(239,240,241)"/>
+<path d="M-2 23h40v2H-2zM7 25v3m22-3v3"/>
+<path d="M6 8h3m4 0h15M6 13h3m4 0h11M6 18h3m4 0h16" stroke="rgb(35,101,170)" stroke-width="1.6"/>
+</g>
+</g>
+<text x="313" y="51" font-size="13" font-weight="500">专属黑板</text>
+<g transform="translate(439 19) scale(1) translate(-24 -16)" class="sr-drawing" stroke="rgb(131,135,141)" fill="rgb(255,255,255)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(5 2) skewY(5)">
+<path d="M2 16l4-9h27l4 9v9H2z" fill="rgb(239,240,241)"/>
+<path d="M7 2h24v16H7z"/>
+<path d="M7 2l12 9L31 2" fill="none" stroke="rgb(35,101,170)" stroke-width="1.6"/>
+<path d="M2 15h10l3 4h8l3-4h11v10H2z" fill="rgb(239,240,241)"/>
+</g>
+</g>
+<text x="439" y="51" font-size="13" font-weight="500">信使与信箱</text>
+<g transform="translate(564 19) scale(1) translate(-24 -16)" class="sr-drawing" stroke="rgb(131,135,141)" fill="rgb(255,255,255)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(7 6)">
+<path d="M0 4l6-4h29l-5 4zM30 4l5-4v18l-5 4Z" fill="rgb(239,240,241)"/>
+<path d="M0 4h30v18H0Z M0 13h30"/>
+<path d="M5 8.5h4M5 17.5h4" stroke="rgb(35,101,170)" stroke-width="2.2"/>
+<path d="M19 8.5h6m-6 9h6"/>
+</g>
+</g>
+<text x="564" y="51" font-size="13" font-weight="500">独立 Proxy</text>
+<g transform="translate(689 19) scale(1) translate(-24 -16)" class="sr-drawing" stroke="rgb(131,135,141)" fill="rgb(255,255,255)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+<path d="M18 29h12m-6-6v6" stroke-width="2"/>
+<rect x="6" y="3" width="36" height="21" rx="2" fill="rgb(239,240,241)"/>
+<path d="M12 9l5 4-5 4m9 0h8" stroke="rgb(35,101,170)" stroke-width="1.8" fill="none"/>
+<circle cx="37" cy="20" r="1" fill="rgb(165,93,34)"/>
+</g>
+<text x="689" y="51" font-size="13" font-weight="500">DSH 员工</text>
+<rect x="0" y="63" width="752" height="28" rx="5" fill="rgb(239,240,241)"/>
+<text x="376" y="82" font-size="13" font-weight="500">派工 · 员工已在线</text>
+<rect x="563.5" y="96" width="126" height="21" fill="rgb(255,255,255)"/>
+<text x="626.5" y="111" font-size="13">调用 receive() 等信</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M689 121H567"/>
+<circle cx="689" cy="121" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M574 117L567 121l7 4"/>
+</g>
+<rect x="59" y="134" width="133" height="21" fill="rgb(255,255,255)"/>
+<text x="125.5" y="149" font-size="13">对话确定任务与授权</text>
+<g stroke="rgb(33,41,52)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M63 159H185"/>
+<circle cx="63" cy="159" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M178 155L185 159l-7 4"/>
+</g>
+<rect x="207.5" y="172" width="86" height="21" fill="rgb(255,255,255)"/>
+<text x="250.5" y="187" font-size="13">写任务单 v1</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 197H310"/>
+<circle cx="188" cy="197" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M303 193L310 197l-7 4"/>
+</g>
+<rect x="208" y="210" width="211" height="21" fill="rgb(255,255,255)"/>
+<text x="313.5" y="225" font-size="13">投信，附任务号、轮次和材料路径</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 235H436"/>
+<circle cx="188" cy="235" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M429 231L436 235l-7 4"/>
+</g>
+<rect x="429.5" y="248" width="144" height="21" fill="rgb(255,255,255)"/>
+<text x="501.5" y="263" font-size="13">信件落盘，Proxy 取信</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M439 273H561"/>
+<circle cx="439" cy="273" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M554 269L561 273l-7 4"/>
+</g>
+<rect x="576" y="286" width="101" height="21" fill="rgb(255,255,255)"/>
+<text x="626.5" y="301" font-size="13">MCP 返回信封</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M564 311H686"/>
+<circle cx="564" cy="311" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M679 307L686 311l-7 4"/>
+</g>
+<rect x="415" y="324" width="172" height="21" fill="rgb(255,255,255)"/>
+<text x="501" y="339" font-size="13">按路径读任务单，执行工作</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M689 349H316"/>
+<circle cx="689" cy="349" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M323 345L316 349l7 4"/>
+</g>
+<rect x="0" y="361" width="752" height="28" rx="5" fill="rgb(239,240,241)"/>
+<text x="376" y="380" font-size="13" font-weight="500">交卷 · 老墨不会被自动唤醒</text>
+<rect x="454" y="394" width="94" height="21" fill="rgb(255,255,255)"/>
+<text x="501" y="409" font-size="13">写报告与证据</text>
+<g stroke="rgb(165,93,34)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M689 419H316" stroke-dasharray="5 3"/>
+<circle cx="689" cy="419" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M323 415L316 419l7 4"/>
+</g>
+<rect x="497.5" y="432" width="133" height="21" fill="rgb(255,255,255)"/>
+<text x="564" y="447" font-size="13">交付回执进入发件箱</text>
+<g stroke="rgb(165,93,34)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M689 457H442" stroke-dasharray="5 3"/>
+<circle cx="689" cy="457" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M449 453L442 457l7 4"/>
+</g>
+<rect x="565" y="470" width="123" height="21" fill="rgb(255,255,255)"/>
+<text x="626.5" y="485" font-size="13">再次调用 receive()</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M689 495H567"/>
+<circle cx="689" cy="495" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M574 491L567 495l7 4"/>
+</g>
+<rect x="59" y="508" width="133" height="21" fill="rgb(255,255,255)"/>
+<text x="125.5" y="523" font-size="13">主动唤醒老墨查进度</text>
+<g stroke="rgb(33,41,52)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M63 533H185"/>
+<circle cx="63" cy="533" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M178 529L185 533l-7 4"/>
+</g>
+<rect x="266.5" y="546" width="94" height="21" fill="rgb(255,255,255)"/>
+<text x="313.5" y="561" font-size="13">查收交付回执</text>
+<g stroke="rgb(165,93,34)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 571H436" stroke-dasharray="5 3"/>
+<circle cx="188" cy="571" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M429 567L436 571l-7 4"/>
+</g>
+<rect x="197" y="584" width="107" height="21" fill="rgb(255,255,255)"/>
+<text x="250.5" y="599" font-size="13">核对报告和证据</text>
+<g stroke="rgb(165,93,34)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 609H310" stroke-dasharray="5 3"/>
+<circle cx="188" cy="609" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M303 605L310 609l-7 4"/>
+</g>
+<rect x="46" y="622" width="159" height="21" fill="rgb(255,255,255)"/>
+<text x="125.5" y="637" font-size="13">汇报结论，院长最终裁决</text>
+<g stroke="rgb(33,41,52)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 647H66"/>
+<circle cx="188" cy="647" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M73 643L66 647l7 4"/>
+</g>
+<rect x="0" y="659" width="752" height="28" rx="5" fill="rgb(239,240,241)"/>
+<text x="376" y="678" font-size="13" font-weight="500">验收后 · 由上级发决定信</text>
+<rect x="184" y="692" width="133" height="21" fill="rgb(255,255,255)"/>
+<text x="250.5" y="707" font-size="13">写验收意见或修订版</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 717H310"/>
+<circle cx="188" cy="717" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M303 713L310 717l-7 4"/>
+</g>
+<rect x="253.5" y="730" width="120" height="21" fill="rgb(255,255,255)"/>
+<text x="313.5" y="745" font-size="13">通过、返工或挂起</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M188 755H436"/>
+<circle cx="188" cy="755" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M429 751L436 755l-7 4"/>
+</g>
+<rect x="435" y="768" width="133" height="21" fill="rgb(255,255,255)"/>
+<text x="501.5" y="783" font-size="13">按员工通道取决定信</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M439 793H561"/>
+<circle cx="439" cy="793" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M554 789L561 793l-7 4"/>
+</g>
+<rect x="536" y="806" width="181" height="21" fill="rgb(255,255,255)"/>
+<text x="626.5" y="821" font-size="13">收工 / 读新版继续 / 停下待命</text>
+<g stroke="rgb(35,101,170)" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<path d="M564 831H686"/>
+<circle cx="564" cy="831" r="2.2" fill="rgb(255,255,255)"/>
+<path d="M679 827L686 831l-7 4"/>
+</g>
+</svg>

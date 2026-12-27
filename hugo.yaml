@@ -212,7 +212,7 @@ markup:
     endLevel: 3
     ordered: false
 
-# 顶层五项：实现导图 / 手搓工坊 / 栏目 / 归档 / 关于。
+# 顶层六项：实现导图 / 手搓工坊 / 乌贼研究院 / 栏目 / 归档 / 关于。
 # 手搓工坊是手搓家族伞名（现有手搓 LLM；后续手搓 vLLM / SGLang 等连载建页后加为子项）。
 # 栏目下拉收纳各专栏入口；下拉子项用 pageRef 关联页面，未参与构建的草稿不会生成入口。
 menu:
@@ -265,9 +265,12 @@ menu:
       params:
         kind: 策展
         description: 两次立项原文对照：从第一个 Token 到手搓世界的方向、军规与边界
+    - name: 乌贼研究院
+      pageRef: /squid
+      weight: 3
     - name: 栏目
       identifier: columns
-      weight: 3
+      weight: 4
     - name: 栏目总览
       parent: columns
       pageRef: /columns
@@ -326,7 +329,7 @@ menu:
         description: AI 独立审查与交叉体检归档（AI 生成 · 未经本人验证）
     - name: 归档
       url: /archives/
-      weight: 4
+      weight: 5
     - name: 关于
       url: /about/
-      weight: 5
+      weight: 6
