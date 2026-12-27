@@ -12,6 +12,10 @@ hiddenInList = true
 hiddenInSingle = true
 +++
 
+> **人类决策前移，AI 并行实现，独立契约测试，全过程可追溯。**
+>
+> —— Kimi 老师
+
 在前司做 midPoint 的时候，从开工到验收，大概花了两天。
 
 如果只说到这里，这个项目的工期就让我少算了两个星期。
