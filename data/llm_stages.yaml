@@ -20,18 +20,22 @@ stages:
     color: "#e11d48"
     range: "TR0～TR9"
   "5":
+    word: 强化学习
+    color: "#0284c7"
+    range: "Squid-RL"
+  "6":
     word: 能力形成
     color: "#d97706"
     range: "Agentic 后训练"
-  "6":
+  "7":
     word: Skill 生态
     color: "#0e8f9c"
     range: "工具与规范"
-  "7":
+  "8":
     word: 信息检索
     color: "#2563eb"
     range: "IR-0～IR-9"
-  "8":
+  "9":
     word: Agent 协作
     color: "#7c4ddb"
     range: "多角色编排"
