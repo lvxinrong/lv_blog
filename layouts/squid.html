@@ -15,7 +15,7 @@
         </div>
         <h1 id="sq-title">{{ .Title }}</h1>
         <p>一个人的研究院，七个 AI，<br>还有一只拒绝接受派工的猫。</p>
-        <a href="#genesis" class="sq-entry">从创世记读起 <span aria-hidden="true">↓</span></a>
+        <a href="#genesis" class="sq-entry">从名字的来历读起 <span aria-hidden="true">↓</span></a>
       </div>
       <figure>
         <a class="sq-picture" data-view="hero" href="{{ "squid/rain.webp" | relURL }}" aria-label="放大雨夜全景">
@@ -30,6 +30,13 @@
   </nav>
 
   <section class="sq-box sq-section" id="genesis">
+    <section class="sq-naming" id="name-story" aria-labelledby="sq-name-title">
+      <div>
+        <div class="sq-kicker">卷首　/　老吕自述</div>
+        <h2 id="sq-name-title">为什么叫乌贼研究院？</h2>
+      </div>
+      <div>{{ .Params.nameStory | markdownify }}</div>
+    </section>
     <div class="sq-origin">
       <div>
         <div class="sq-kicker">01　创世记　/　2026.12.25</div>
