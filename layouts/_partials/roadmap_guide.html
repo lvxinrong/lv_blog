@@ -52,7 +52,6 @@
       <a href="#matrix" data-view="matrix">工程矩阵</a>
       <a href="#timeline" data-view="timeline">时间轴</a>
     </div>
-    <a href="#open-questions">未解问题 ↓</a>
     <a href="#branches">支线探索 ↓</a>
     <button type="button" class="journey-toggle" aria-controls="recent-log" aria-expanded="true">收起右栏</button>
   </div>
@@ -132,7 +131,7 @@
     <div class="journey-log" role="region" aria-label="按日期排列的学习记录" tabindex="0"></div>
   </section>
   </div>
-  <section id="open-questions" class="route-questions">
+  <section id="open-questions" class="route-questions" hidden>
     <header><h2>仍然悬而未决</h2><a href="{{ site.Home.RelPermalink }}#questions">研究问题 →</a></header>
     {{- range $rel := $map.questions }}
       {{- range where $lab.questions "id" (index $rel 0) }}

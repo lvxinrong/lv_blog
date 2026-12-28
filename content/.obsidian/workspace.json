@@ -13,12 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "roadmap.md",
+                "file": "ai/七个AI和一间还不会派工的办公室.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "roadmap"
+              "title": "七个AI和一间还不会派工的办公室"
             }
           }
         ]
@@ -187,6 +190,10 @@
   },
   "active": "e2a2cbfd30648b32",
   "lastOpenFiles": [
+    "ai/ai-time-before-coding.md",
+    "squid.md",
+    "ai/八块黑板和一杯「忽然笑出声」.md",
+    "roadmap.md",
     "ai/七个AI和一间还不会派工的办公室.md",
     "inference-systems/squid-serving-11-paged-kv-block-manager.md",
     "ai/我把KVCache拆了，为什么还得拼回去.md",
@@ -209,10 +216,6 @@
     "ai/把全人类拉进一个群.md",
     "inference-systems/squid-serving-05-static-batch.md",
     "inference-systems/squid-serving-08-continuous-batch-step.md",
-    "inference-systems/squid-serving-07-batch-http.md",
-    "inference-systems/squid-serving-06-variable-batch-padding.md",
-    "inference-systems/squid-serving-04-request-path-review.md",
-    "ai/学习计划不该是一张孤零零的清单.md",
     "roadmap.md.tmp.33745.1797398565753",
     "roadmap.md.tmp.33745.1797223108597",
     "roadmap.md.tmp.95165.1796989980729",

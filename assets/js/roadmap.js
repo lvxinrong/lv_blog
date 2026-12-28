@@ -15,6 +15,7 @@
     const grid = guide.querySelector('.route-grid');
     const path = guide.querySelector('.route-path');
     const matrix = guide.querySelector('#matrix');
+    const questions = guide.querySelector('#open-questions');
     const workspace = guide.querySelector('.route-workspace');
     const timeline = guide.querySelector('#timeline');
     const log = timeline.querySelector('.journey-log');
@@ -292,6 +293,8 @@
     function follow(hash, scroll) {
         let id;
         try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+        // 仅为旧书签保留问题列表，切换视图时同步收起。
+        questions.hidden = id !== questions.id;
         const target = document.getElementById(id);
         if (!target || !guide.contains(target)) {
             if (!id || id === 'top') select(activeId);
