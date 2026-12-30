@@ -148,7 +148,14 @@
         <blockquote class="sq-signoff">还有，院长有时候会叫你老墨。<br>如果他这么叫你，记得应一声。</blockquote>
         <a class="sq-more" href="https://github.com/lvxinrong/squid-institute/blob/main/02-roles/letter-to-inky.md">《老墨写给知墨的一封信》 ↗</a>
       </figure>
-      <dl class="sq-people">{{ range $data.people }}<div><dt>{{ index . 0 }}<small>{{ index . 1 }}</small></dt><dd>{{ index . 2 }}</dd></div>{{ end }}</dl>
+      <dl class="sq-people">
+        {{ range $data.people }}
+          <div>
+            <dt>{{ index . 0 }}<small>{{ index . 1 }}</small></dt>
+            <dd>{{ index . 2 }}{{ with index . 3 }} <a href="#{{ . }}">看设定图 ↓</a>{{ end }}</dd>
+          </div>
+        {{ end }}
+      </dl>
     </div>
   </div></section>
 
@@ -157,9 +164,17 @@
     <h2>老墨，我要的是架构图啊</h2>
     <p class="sq-deck">一次听岔，留下两幅全景。翻到第二张，看看大宝去了哪儿。</p>
     <div class="sq-gallery">
-      {{ range $i, $image := $data.art }}
-        <figure><a class="sq-picture" data-view="album" href="{{ index . 0 | relURL }}"><img loading="lazy" width="{{ if lt $i 6 }}1672{{ else }}980{{ end }}" height="{{ if lt $i 6 }}941{{ else }}570{{ end }}" src="{{ index . 0 | relURL }}" alt="{{ index . 1 }}"></a>
-          <figcaption><strong>{{ index . 1 }}</strong><p>{{ index . 2 }}</p></figcaption>
+      {{ range $data.art }}
+        {{ $size := images.Config (printf "static/%s" (index . 0)) }}
+        {{ $feature := index . 3 }}
+        <figure{{ with $feature }} id="{{ .id }}" class="sq-feature"{{ end }}>
+          <a class="sq-picture" data-view="album" href="{{ index . 0 | relURL }}">
+            <img loading="lazy" width="{{ $size.Width }}" height="{{ $size.Height }}" src="{{ index . 0 | relURL }}" alt="{{ with $feature }}{{ .alt }}{{ else }}{{ index . 1 }}{{ end }}">
+          </a>
+          <figcaption>
+            {{ with $feature }}<span class="sq-kicker">{{ .label }}</span>{{ end }}
+            <strong>{{ index . 1 }}</strong><p>{{ index . 2 }}</p>
+          </figcaption>
         </figure>
       {{ end }}
     </div>
