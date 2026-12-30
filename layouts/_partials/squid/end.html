@@ -1,0 +1,8 @@
+  <dialog class="sq-light" aria-label="查看原图">
+    <div class="sq-toolbar"><a target="_blank" rel="noopener" class="sq-original">打开原图 ↗</a><button type="button" data-zoom>放大</button><button type="button" data-close autofocus>关闭 ×</button></div>
+    <div class="sq-scroll"><img alt=""></div>
+    <div class="sq-legend"><button type="button" data-prev aria-label="上一幅">←</button><p aria-live="polite"></p><button type="button" data-next aria-label="下一幅">→</button></div>
+  </dialog>
+</article>
+{{- $js := resources.Get "js/squid.js" | minify | fingerprint }}
+<script defer src="{{ $js.RelPermalink }}"></script>

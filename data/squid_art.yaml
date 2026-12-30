@@ -1,0 +1,57 @@
+# 每幅画为 [原图, 题名, 图注, 可选设定]。同一项可复用在总览。
+- id: rain
+  title: 历版全景
+  intro: 沿着同一条小桥看过去。先找大宝，再找院长。
+  works:
+    - [squid/rain-of022.webp, 雨夜垂钓, "院长搬了把小木凳，去桥边钓鱼了。他的白杯子留在吧台上，正好便宜了大宝。", {featured: true, label: OF-022 · 第 2 稿定稿, alt: 江南雨夜的庭院，彩虹发的院长在桥边垂钓，大宝在吧台喝水。}]
+    - [squid/first.webp, 第一张雨夜全景, "老吕要张全景图，老墨画了栋房子。院长笑了半天，他要的是架构图。后来两张都留了。初版的大宝趴在楼上。", {featured: true}]
+    - [squid/rain.webp, 同一场雨，今天的研究院, 人物定稿后重画的 OF-020。桥边还没有人，楼下的白杯子已经有了主人。]
+- id: office
+  title: 第一间办公室
+  short: 初代办公室
+  intro: 先有了木地板、三把工位椅和一只橘猫。灰色的大宝稍晚才到。
+  works:
+    - [squid/art/office.webp, 把家具摆进去, MiniMax 初版场景。书架、沙发和工位之间，给猫留了一条路。]
+    - [squid/art/study.webp, 大宝的灰色小样, 从站着、转身到趴下，先让人认得出是同一只猫。]
+- id: cast
+  title: 院中人
+  intro: 一格有方格本和短铅笔，老鲸有茶壶。院长离得再远也好认。
+  works:
+    - [squid/director-of021.webp, 老墨，我突然想到一个点, "院长的彩虹发在灯下也得一眼认得出来。书还摊在手里，他已经抬起头，朝画外的知墨比划起来。大宝连下巴都没挪，只睁开了一只眼。", {featured: true, id: director, label: OF-021 · 院长定稿, alt: 彩虹发的院长穿着绣有金乌贼的开衫，左边是全身像和近景，右边是他和大宝在听雨轩夜读。}]
+    - [squid/art/yige.webp, 一格的方格本, 客座顾问自己选了靠窗的位子。她想听你先把话说完。]
+    - [squid/art/laojing.webp, 老鲸的茶壶, 半潜酒馆的掌柜。他可以挑刺，没话的时候也可以一直擦杯子。]
+    - [squid/art/notes.webp, 知墨写《墨迹》, 同一个人坐在桌前，写字和敲键盘，手上的动作有什么区别？]
+    - [squid/friends.webp, 站在一起有多高, 一格、知墨、老鲸和大宝的同尺度对照与场景预览。]
+- id: tingyu
+  title: 听雨轩
+  intro: 最早有三种想法。要藏书室的灯、锦鲤小院的窗，还想留下观星台的天空。
+  works:
+    - [squid/art/library.webp, 雨夜藏书室, 方案 A · 弧形长窗外下着雨，灯下的书架一直排到墙角。]
+    - [squid/art/koi.webp, 锦鲤小院, 方案 B · 透过月洞窗，能看到池塘和一整座院子。]
+    - [squid/art/roof.webp, 屋顶观星台, 方案 C · 一架望远镜，等远处的天慢慢黑下来。]
+    - [squid/sun.webp, 听雨轩扩建选稿, "藏书室、锦鲤小院和观星台，三稿合一。又把屋子撑大了一回，给临时来复核的同事留条过道。", {featured: true}]
+    - [squid/sunday.webp, 一格的星期天, "她特意给自己留了个周日动作。挪把椅子，端杯茶，等院长说「哎，我有个想法」。", {featured: true}]
+- id: seasons
+  title: 窗外四季
+  intro: 同一间木屋，同一个机位。看一眼月洞窗，再看看桌上那盏灯。
+  works:
+    - [squid/art/spring.webp, 春 · 花开了, 粉色的花枝从屋檐一直垂到窗边。]
+    - [squid/art/summer.webp, 夏 · 满窗绿, 同一扇窗，院子里的树把绿荫一直铺到了水面。]
+    - [squid/art/autumn.webp, 秋 · 红叶, 抬头看看屋顶，红叶和远山一起换了颜色。]
+    - [squid/art/winter.webp, 冬 · 灯下, 天色暗下来，灯光落在桌角，大宝挨着知墨。]
+- id: tavern
+  title: 半潜酒馆
+  intro: 从听雨轩往下走半层。工单留在楼上，来这里可以只说半句话。
+  works:
+    - [squid/welcome.webp, 半潜酒馆开张, "老鲸看完三张图，选了三张。平常守吧台，开张从月洞门看进去，讨论的时候换到圆桌。", {featured: true}]
+    - [squid/art/open.webp, 老鲸在吧台, 日常营业的机位。吧台前最显眼的那把绿椅子还空着。]
+    - [squid/table.webp, 挂钟到底几分钟一格, "圆桌脑暴的概念稿。黑板平常留给星图和半句话，这回破例画了两块钟。", {featured: true}]
+    - [squid/art/snow.webp, 雪夜的空景, 挪开桌椅，才看清灯笼在木地板上投下的影子。]
+- id: screen
+  title: 从原画到实机
+  short: 实机截图
+  intro: 最后一组是桌面应用截图。可以上下楼，画面里的员工还在按剧本上班。
+  works:
+    - [ai/squid-office-v0.0-a.png, 第一张实机截图, V0.0-A。电脑时间 00:43，墙上挂钟 10:10。]
+    - [ai/squid-tingyu-upstairs.png, 回到楼上, "听雨轩实机记录。和最初的晚霞办公室相比，工位、光线和人物都换过了。", {featured: true}]
+    - [ai/squid-tavern-downstairs.png, 真能下楼了, "半潜酒馆实机记录。上下楼可以亲自走一趟，画面里的员工仍在模拟。", {featured: true}]

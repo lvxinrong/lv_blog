@@ -1,0 +1,12 @@
+{{- $.Scratch.Add "index" slice -}}
+{{- /* 总览迁为 section 后仍保留在搜索索引中。 */ -}}
+{{- $pages := site.RegularPages -}}
+{{- with site.GetPage "/squid" }}{{ $pages = $pages | append . }}{{ end -}}
+{{- range $pages -}}
+    {{- if and (not .Params.searchHidden) (ne .Layout `archives`) (ne .Layout `search`) }}
+    {{- $summary := .Summary -}}
+    {{- if eq .Section "squid" }}{{ $summary = .Description }}{{ end -}}
+    {{- $.Scratch.Add "index" (dict "title" .Title "content" .Plain "permalink" .Permalink "summary" $summary) -}}
+    {{- end }}
+{{- end -}}
+{{- $.Scratch.Get "index" | jsonify -}}

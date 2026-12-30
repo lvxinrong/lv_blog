@@ -1,0 +1,12 @@
+    <div class="sq-cases">{{ range $i, $c := . }}
+      <details id="{{ .id }}" {{ if eq $i 0 }}open{{ end }}>
+        <summary><span>{{ .topic }}</span><strong>{{ .title }}</strong></summary>
+        <div class="sq-result">
+          <div><p>{{ .test }}</p><p>{{ .result }}</p><p><b>验收到这里</b>　{{ .limit }}</p></div>
+          {{ if .image }}<figure>
+            <a class="sq-picture" data-view="evidence" href="{{ .image | relURL }}"><img loading="lazy" src="{{ .image | relURL }}" alt="{{ .alt }}"></a>
+            <figcaption>{{ .caption }}</figcaption>
+          </figure>{{ end }}
+        </div>
+      </details>
+    {{ end }}</div>

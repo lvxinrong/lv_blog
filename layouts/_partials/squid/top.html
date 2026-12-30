@@ -1,0 +1,10 @@
+{{ $css := resources.Get "css/squid.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<article class="sq {{ .Layout }}" aria-labelledby="sq-title">
+  {{ if not .IsSection }}
+    <nav class="sq-trail sq-box" aria-label="研究院分栏">
+      <a href="{{ relref . "/squid" }}">← 乌贼研究院</a>
+      {{ if ne .Layout "squid-journal" }}<a href="{{ relref . "/squid/journal" }}">研究院手记</a>{{ end }}
+      {{ if ne .Layout "squid-art" }}<a href="{{ relref . "/squid/art" }}">美术设定集</a>{{ end }}
+    </nav>
+  {{ end }}

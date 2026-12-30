@@ -17,6 +17,7 @@
 | “把这个问题放到首页” | `data/lab.yaml` 和证据文章对应小节 | `/#q-问题ID`，按需加入导图未解问题 |
 | “换一组首页实测图” | 原始表格、`data/lab.yaml` 的 `figure`、`layouts/_partials/lab_figure.html` | 各指标、单位、设备列、原始记录链接 |
 | “调整阅读体验” | `layouts/` 与 `assets/css/extended/`，见第 7 节 | 桌面和手机截图、真实文章、明暗主题 |
+| “更新乌贼研究院” | `content/squid/`、`data/squid.yaml`、`data/squid_projects/`，见第 7 节 | 总览旧锚点、项目主页、手记原文、设定集大图 |
 
 ### 每次开始
 
@@ -202,6 +203,15 @@ questions:
 - `/museum/` 是独立图录。更新 `data/museum.yaml` 时按展柜追加 `[原文slug, /原图路径, 标题, 注记]`。先查看原图与上下文，确认可公开且确实出现在来源文章。展品序号和总数自动计算，日期来自原文。当前展柜有 `#paper`、`#screen`、`#figures` 三个锚点。无需复制图片。
 - `hugo.yaml` 把 `static/llm` 与 `static/images` 额外挂载到 `assets/exhibits` 下，同时保留站点原有的 assets。预览图由 `workshop_photo.html` 生成，原图 URL 不变。缺图会构建报错；来源文章未进入 `lab_index.html` 的条目会被跳过。改路径时一起核对原文、工坊故事和图录。
 - 样式在 `assets/css/extended/workshop.css`，交互在 `assets/js/workshop.js` 和 `assets/js/museum.js`。验收时从菜单进入总览，切换版本、筛选阶段、展开实验、直达旧栏目锚点。验证图录缩略图、放大翻页、Esc、触屏按钮与原文回链。禁用脚本时版本和故事可顺序阅读，缩略图直达原图。
+
+### 乌贼研究院
+
+- `content/squid/_index.md` 保留总览与名字由来。页面用 `layouts/squid*.html` 和 `layouts/_partials/squid/`，专栏样式与交互在 `assets/css/squid.css`、`assets/js/squid.js`。总览是 section，`layouts/index.json` 单独将它加入搜索。栏目页不计入文章归档和 RSS。
+- 新项目参照 `office.md` 和 `data/squid_projects/office.yaml`，以相同英文文件名关联。在 `data/squid.yaml` 的 `projects` 里加入工程名，在 `hugo.yaml` 的 `institute` 菜单下添加入口。工程导航自动选用布局为 `squid-project` 的子项。Institute 只在总览说明文档职责。
+- 核对可公开的工程文档、对应分支与原始验收记录，再更新 `state`、`evidence`、`stages`、`sources`、页面 `lastmod` 及总览 `asof`。分清目标设计、原型、实现和正式验收。私人黑板、内部记录和待确认计划不写入博客。验收现场在 `cases` 追加，用 `projects` 关联工程，保留原有 ID。
+- 手记按“乌贼研究院”标签跨栏目收录，排除草稿和占位文。原文留在原栏目。总览取最新三篇，项目页用 `notes` 按原文 slug 精选。
+- 设定集在 `data/squid_art.yaml` 分组追加，`featured` 同步到总览。原图复用 `static/ai`、`static/squid`，从研究院 `04-art` 选用的公开图转成 WebP 放在 `static/squid/art/`。Hugo 生成缩略图。保留历版雨夜全景和 OF-021 院长鲜艳的彩虹发。
+- 验收两组二级菜单、手机翻图与放大、无脚本原图链接，直接打开 `/squid/#squid-relay`、`#case-5`、`#director` 并核对定位与折叠状态。
 
 ### 已经做过的取舍
 

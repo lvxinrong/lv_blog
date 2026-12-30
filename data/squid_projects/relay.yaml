@@ -1,0 +1,28 @@
+name: 异构 Agent 通信
+question: 已经有黑板了，怎么还要院长去喊人？
+origin: 写下一个念头和叫人立刻去做，原来是两件事。四封信的实验让我们看到，上级可以代为通知，院长依然能亲自决定收不收货。
+design: 一期设计只留滚动黑板和定向下发。老吕坚持由他叫醒老墨，他还想亲自参与验收。每个工作区采用星型拓扑，只有一个 Manager。Worker 看不到未来任务，彼此不能传话，Manager 之间也不通。原会话交卷后停下来等下一次指令，下一项任务接单时，才归档已经结束的上一项。
+evidence: DSH 在线等信原型走完两次退修。Kimi Code 桌面端在指定会话和模拟黑板上完成了定向投递与自动收件。Go 工程已有离线基线，正式绑定与跨端恢复待验。
+state: 通信原型
+
+flowTitle: 一条指令，怎么找到原来的窗口
+flowType: 一期候选架构 · 尚未整体接通
+flow:
+  - [Manager, 写好本轮要求，选定工位，明确下发。]
+  - [Core, 检查绑定，登记投递编号，固定本轮材料。]
+  - [宿主插件, 在指定会话接单，把本轮材料交给 Agent。]
+  - [终端适配器, 按回合取回最终回答，交给 Manager 验收。]
+decision: 酒水单只改了九个字节，为什么要留一整份？
+tradeoff: 同一个文件名，同样的长度，院长看到的那杯酒已经换了一个词。摘要可以证明文件变过，却找不回交卷时的原文。于是一期设计选择保存每轮交付和附件的独立版本。多占一些磁盘，换来半年后还能调出当时点头的那一稿。
+stages:
+  - [DSH, 历史原型, 在线会话通过 MCP 等信，老墨看完一稿才写下一封。四封信里有三次交稿和一次收工。]
+  - [Kimi P1–P4, 原型验证, 在指定桌面会话和模拟黑板上区分会话、投递、取回原答。P4 还补收了一次旧回答，没有要求模型重写。]
+  - [RC1, 候选设计, 把接单和收件交给程序。任务、轮次和投递分开记，收到回复只进入待验收。]
+  - [RL-101, 开发基线, develop 分支已有 Go 入口、消息契约和离线测试替身。服务、持久化和真实终端收发尚未接入这条基线。]
+sources:
+  - [DSH 早期实验, squid-relay/blob/main/mvp/rl003/README.md]
+  - [Kimi 桌面端接入实验, squid-relay/blob/main/docs/access-design.md]
+  - [一期候选架构, squid-institute/blob/main/01-architecture/relay.md]
+  - [架构决策记录, squid-institute/blob/main/01-architecture/relay-adr.md]
+  - [Go 开发基线 · develop, squid-relay/blob/develop/docs/rl-101.md]
+notes: [squid-relay-a-glass-of-laughter, ai-time-before-coding]

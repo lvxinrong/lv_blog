@@ -1,0 +1,17 @@
+{{ define "main" }}
+{{ partial "squid/top.html" . }}
+{{ $entries := partialCached "squid/entries.html" site.Home }}
+  <div class="sq-box sq-journal-grid">
+    <header>
+      <div class="sq-kicker">老吕与老墨　/　共 {{ len $entries }} 篇</div>
+      <h1 id="sq-title">{{ .Title }}</h1>
+      <p>第一间办公室还没交工，老吕就拉上负责验收的老墨，想趴在门缝上偷偷看一眼。</p>
+      <figure>
+        {{ partial "squid/photo.html" (dict "group" "cover" "src" .Params.cover.image "alt" .Params.cover.alt "eager" true) }}
+        <figcaption>一格的星期天　·　窗台归猫</figcaption>
+      </figure>
+    </header>
+    {{ partial "squid/posts.html" $entries }}
+  </div>
+{{ partial "squid/end.html" . }}
+{{ end }}

@@ -1,0 +1,26 @@
+name: 隔离执行
+question: 把源码复制两份，就能放心让两个人同时改吗？
+origin: 一人改坏了编译，另一人应该照样能交卷。再进一步，研发员的残留文件不能帮审查员把测试跑绿。于是第二个仓库专门管每轮工作的副本。
+design: 研发和复核各拿干净环境，按授权执行、带回证据、回收进程与文件。退出码、清理结果、取消回执分别记。收拾不干净的环境先隔离。
+evidence: 在 macOS 的固定脚本试验里，A 编译失败，B 仍通过。A 跨目录读 B，得到 EPERM。桌面抢焦点和任意真实工程的隔离仍要另验。
+state: 受控试验
+
+flowTitle: 把同一个 Vite 项目分给两个人
+flowType: 实验 002 · macOS 固定脚本
+flow:
+  - [同一起点, 从同一个小项目准备 A、B 两份工作副本。]
+  - [故意改坏 A, 给 A 塞一个类型错误，两边各自运行编译。]
+  - [对照 B, A 编译失败，B 仍能编过。A 跨目录读 B 得到 EPERM。]
+  - [修复再验, 两边分别测试、构建，在宿主浏览器里核对页面。]
+decision: 给每人一张桌子，就能管住隔壁的抽屉吗？
+tradeoff: 给脚本指定工作目录，只能告诉它从哪儿开始找文件。要限制它能去哪里，得让操作系统也管起来。先在 macOS 上试原生隔离，省去了容器环境，也要为平台差异逐项补证。文件访问通过一组对照后，还得另外研究进程、网络和桌面焦点。
+stages:
+  - [实验 001, 原生对照, 用固定脚本比较允许和拒绝路径。A、B 两组各观察到 18 次 EPERM，覆盖选定的文件、子进程和部分回环访问。]
+  - [实验 002, 并行构建, 两份合成工程各通过 4 项测试和生产构建。故意注入的编译错误只影响 A。]
+  - [S1, 控制面实现, 在模拟后端检查授权、会话生命周期与清理异常。原生脚本的结果不能替 SDK 证明真实负载下的隔离。]
+sources:
+  - [原生权限对照, squid-sandbox/blob/main/experiments/001-macos-seatbelt/README.md]
+  - [并行 Vite 构建, squid-sandbox/blob/main/experiments/002-parallel-vite/README.md]
+  - [SDK 契约, squid-sandbox/blob/main/docs/sdk-design.md]
+  - [安全模型, squid-sandbox/blob/main/docs/security-model.md]
+notes: [squid-office-first-night]

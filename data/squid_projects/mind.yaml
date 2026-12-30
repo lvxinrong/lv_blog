@@ -1,0 +1,27 @@
+name: 人格与记忆
+question: 换了模型，昨天一起定下来的事还算数吗？
+origin: 起草院长助理的设定时，我们停了下来。人可以换办公室，搭档也可以换模型。共同经历应该能跟着人走。于是第三个工程从 Office 里独立出来。
+design: 知墨负责判断与分工，拾遗负责记忆。事件日志只追加，事件与正文分开保存。把亲历、转述和后来形成的看法分开，允许纠正。旧批准能帮人回忆，不能替今天签字。
+evidence: 用离线替身试过只更正西区的颜色。重启并换替身以后，东区仍是蓝色，西区变成黄色。真实跨模型延续和知墨正式上岗还要分开验证。
+state: 离线验证
+
+flowTitle: 昨天那只钟，测过了吗？
+flowType: 两日交接 · 离线回放
+flow:
+  - [换日, 合成时钟走到第二天，重建会话。]
+  - [拾遗查证, 按搭档和实验室找出决定、版本与出处。]
+  - [只读交接, 分列验收要求、已有回执和没查到的证据。]
+  - [知墨答复, 昨天说过要测，不代表今天已有测试报告。]
+decision: 正确答案说两遍，怎么反而忘了？
+tradeoff: 挂钟改成每分钟刷新一次，院长又确认了一遍。早期的拾遗把更正也一起撤了。修订后，同一个决定能查到两处出处。保留版本与依赖会增加整理成本，尤其在用户要求遗忘时，旧摘要和索引也得跟着处理。
+stages:
+  - [MD-001, 离线复验, 拾遗按来源写入和查询，验证了更正、冲突与遗忘的基本案例。完整备份恢复后的清理仍有待检查。]
+  - [MD-002, 离线复验, 回放仅讨论、曾批准预览和模型声称获批三种情景。交给知墨的资料始终没有执行权。]
+  - [MD-003, 原型复验, 离线中文对话能分开提议与确认。换用的是模型替身，不能据此推断真实模型表现。]
+sources:
+  - [知墨与拾遗的分工, squid-institute/blob/main/01-architecture/mind.md]
+  - [分层记忆设计, squid-institute/blob/main/01-architecture/memory.md]
+  - [前三阶段的复验范围, squid-institute/blob/main/03-projects/squid-mind-phase-1.md]
+  - [拾遗的架构与接入, squid-mind/blob/main/docs/memory-keeper/architecture.md]
+  - [记忆官的数据模型, squid-mind/blob/main/docs/memory-keeper/memory-model.md]
+notes: [squid-office-first-night]

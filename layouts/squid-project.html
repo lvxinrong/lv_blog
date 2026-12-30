@@ -1,0 +1,59 @@
+{{ define "main" }}
+{{ $key := .File.ContentBaseName }}
+{{ $p := index hugo.Data.squid_projects $key }}
+{{ partial "squid/top.html" . }}
+  <header class="sq-box sq-project-head">
+    <div>
+      <div class="sq-kicker">{{ $p.name }}　/　{{ $p.state }}</div>
+      <h1 id="sq-title">{{ .Title }}</h1>
+      <h2>{{ $p.question }}</h2>
+      <p>{{ $p.origin }}</p>
+      <a class="sq-more" href="https://github.com/lvxinrong/squid-{{ $key }}">GitHub · squid-{{ $key }} ↗</a>
+    </div>
+    <figure>
+      {{ partial "squid/photo.html" (dict "group" "cover" "src" .Params.cover.image "alt" .Params.cover.alt "eager" true "sizes" "(max-width: 800px) 90vw, 580px") }}
+      <figcaption>{{ .Params.caption }}</figcaption>
+    </figure>
+  </header>
+  <div class="sq-tint">
+    <section class="sq-box sq-chapter" id="design">
+      <div class="sq-kicker">01　设计与分工　/　{{ $p.flowType }}</div>
+      <h2>{{ $p.flowTitle }}</h2>
+      <ol class="sq-flow">{{ range $i, $step := $p.flow }}
+        <li><b>{{ printf "%02d" (add $i 1) }}</b><strong>{{ index $step 0 }}</strong><p>{{ index $step 1 }}</p></li>
+      {{ end }}</ol>
+      {{ with .Content }}<div class="sq-reading">{{ . }}</div>{{ end }}
+      <div class="sq-decision">
+        <h3>{{ $p.decision }}</h3>
+        <div><p>{{ $p.tradeoff }}</p><p><b>目标设计　</b>{{ $p.design }}</p></div>
+      </div>
+    </section>
+  </div>
+  <section class="sq-box sq-chapter sq-progress" id="progress">
+    <div>
+      <div class="sq-kicker">02　工程记录　/　{{ .Lastmod.Format "2006.01.02" }}</div>
+      <h2>走到哪了</h2>
+      <p>{{ $p.evidence }}</p>
+    </div>
+    <ol>{{ range $p.stages }}
+      <li><h3>{{ index . 0 }}<small>{{ index . 1 }}</small></h3><p>{{ index . 2 }}</p></li>
+    {{ end }}</ol>
+  </section>
+  {{ with where hugo.Data.squid.cases "projects" "intersect" (slice $key) }}
+    <section class="sq-box sq-chapter" id="research">
+      <h2>验收现场</h2>
+      {{ partial "squid/cases.html" . }}
+    </section>
+  {{ end }}
+  <section class="sq-box sq-chapter" id="references">
+    <div class="sq-kicker">03　原始资料</div>
+    <h2>循着记录往回读</h2>
+    <nav class="sq-refs" aria-label="工程文档">
+      {{ range $p.sources }}<a href="https://github.com/lvxinrong/{{ index . 1 }}">{{ index . 0 }} ↗</a>{{ end }}
+    </nav>
+    {{ with where (partialCached "squid/entries.html" site.Home) "Slug" "in" $p.notes }}{{ partial "squid/posts.html" . }}{{ end }}
+    <a class="sq-more" href="{{ relref . "/squid" }}#squid-{{ $key }}">← 在总体架构里看 {{ .Title }}</a>
+  </section>
+  {{ partial "squid/projects.html" . }}
+{{ partial "squid/end.html" . }}
+{{ end }}

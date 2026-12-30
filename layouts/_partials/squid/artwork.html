@@ -1,0 +1,8 @@
+{{ $info := index .work 3 }}
+<figure{{ with $info.id }} id="{{ . }}" class="sq-feature"{{ end }}>
+  {{ partial "squid/photo.html" (dict "group" "album" "src" (index .work 0) "alt" ($info.alt | default (index .work 1)) "eager" .eager "sizes" .sizes) }}
+  <figcaption>
+    {{ with $info.label }}<span class="sq-kicker">{{ . }}</span>{{ end }}
+    <strong>{{ index .work 1 }}</strong><p>{{ index .work 2 }}</p>
+  </figcaption>
+</figure>

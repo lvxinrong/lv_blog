@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{ partial "squid/top.html" . }}
+  <header class="sq-box sq-art-title">
+    <h1 id="sq-title">{{ .Title }}</h1>
+    <p>最早，老吕只想要一张架构图。<br>老墨画了一座灯火通明的院子。</p>
+  </header>
+  <nav class="sq-index" aria-label="设定集目录">
+    <div class="sq-box">{{ range $i, $c := hugo.Data.squid_art }}<a href="#{{ .id }}"><small>{{ printf "%02d" (add 1 $i) }}</small>{{ .short | default .title }}</a>{{ end }}</div>
+  </nav>
+  {{ range $i, $s := hugo.Data.squid_art }}
+    <section id="{{ .id }}" class="sq-box sq-chapter">
+      <h2>{{ .title }}</h2><p>{{ .intro }}</p>
+      <div class="sq-plates">
+        {{ range $j, $work := .works }}
+          {{ $lead := and (eq $i 0) (eq $j 0) }}
+          {{ $sizes := cond $lead "(max-width: 960px) 90vw, 800px" "(max-width: 740px) 90vw, 560px" }}
+          {{ partial "squid/artwork.html" (dict "work" $work "eager" $lead "sizes" $sizes) }}
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+  <div class="sq-box sq-refs">
+    <a href="#top">回到卷首 ↑</a>
+    <a href="https://github.com/lvxinrong/squid-institute/tree/main/04-art">查看总部美术原稿 ↗</a>
+  </div>
+{{ partial "squid/end.html" . }}
+{{ end }}

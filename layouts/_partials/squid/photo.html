@@ -1,0 +1,13 @@
+{{- /* 同一份静态原图用于直接访问和放大，列表只下载合适宽度的预览。 */ -}}
+{{- $src := .src -}}
+{{- $img := resources.Get (printf "exhibits/%s" $src) -}}
+{{- if not $img }}{{ errorf "研究院缺图 %s" $src }}
+{{- else -}}
+  {{- $small := $img.Fit "540x720 webp q84" -}}
+  {{- $large := $img.Fit "1080x1400 webp q88" -}}
+  <a class="sq-picture" data-view="{{ .group }}" href="{{ $src | relURL }}">
+    <img src="{{ $small.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}"
+      {{ if ne $small.Width $large.Width }}srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w{{ if and .eager (gt $img.Width 1080) }}, {{ $src | relURL }} {{ $img.Width }}w{{ end }}" sizes="{{ .sizes | default "(max-width: 740px) 90vw, (max-width: 960px) 46vw, 380px" }}"{{ end }}
+      {{ if .eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} decoding="async" alt="{{ .alt }}">
+  </a>
+{{- end -}}

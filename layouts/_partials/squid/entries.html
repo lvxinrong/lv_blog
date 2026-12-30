@@ -1,0 +1,3 @@
+{{- $entries := where site.RegularPages "Params.tags" "intersect" (slice "乌贼研究院") -}}
+{{- $entries = where (where $entries "Draft" false) "Params.placeholder" "ne" true -}}
+{{- return $entries.ByDate.Reverse -}}

@@ -5474,3 +5474,22 @@ html[data-series="experiments"] .table-scroll::-webkit-scrollbar-thumb:hover {
         transform: translateY(8px);
     }
 }
+
+/* 矮屏也能访问研究院菜单底部的手记和图录。 */
+@media (min-width:769px) {
+    .nav-submenu:has(a[href$="/squid/"]) {
+        left: 0;
+        right: auto;
+        max-height: calc(100dvh - var(--header-height) - 14px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+/* 平板竖屏在桌面导航与折叠菜单之间，保持顶栏单行。 */
+@media (min-width:769px) and (max-width:940px) {
+    .header-nav { padding-inline: 14px; column-gap: 8px; }
+    .header-nav .logo { column-gap: 4px; }
+    .header-nav .logo > a:first-child { font-size: 17px; }
+    .menu > li > a > span, .nav-dropdown-toggle { padding-inline: 6px; font-size: 14px; }
+}

@@ -1,0 +1,9 @@
+<nav class="sq-doors sq-box" aria-label="研究院工程">
+  {{ range site.Menus.main }}{{ if eq .Identifier "institute" }}
+    {{ range .Children }}{{ if and .Page (eq .Page.Layout "squid-project") }}
+      <a href="{{ .Page.RelPermalink }}"{{ if eq $.RelPermalink .Page.RelPermalink }} aria-current="page"{{ end }}>
+        <strong>{{ strings.TrimPrefix "Squid " .Name }}</strong><span>{{ .Params.kind }}</span>
+      </a>
+    {{ end }}{{ end }}
+  {{ end }}{{ end }}
+</nav>

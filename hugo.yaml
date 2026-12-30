@@ -12,6 +12,10 @@ module:
       target: static/license.txt
     - source: assets
       target: assets
+    - source: static/squid
+      target: assets/exhibits/squid
+    - source: static/ai
+      target: assets/exhibits/ai
     - source: static/llm
       target: assets/exhibits/llm
     - source: static/images
@@ -218,8 +222,64 @@ markup:
 menu:
   main:
     - name: 乌贼研究院
+      identifier: institute
+      weight: 1
+    - name: 研究院总览
+      parent: institute
       pageRef: /squid
       weight: 1
+      params:
+        kind: 院史与愿景
+        description: 从停在 10:10 的挂钟说起，认识院中人和六个工程
+    - name: Squid Office
+      parent: institute
+      pageRef: /squid/office
+      weight: 2
+      params:
+        kind: 像素办公室
+        description: 走进听雨轩，看看谁在等院长拍板
+    - name: Squid Relay
+      parent: institute
+      pageRef: /squid/relay
+      weight: 3
+      params:
+        kind: 异构 Agent 通信
+        description: 把任务送到指定会话，带回那一稿原文
+    - name: Squid Mind
+      parent: institute
+      pageRef: /squid/mind
+      weight: 4
+      params:
+        kind: 人格与记忆
+        description: 换个会话，知墨还记得昨天的约定吗？
+    - name: Squid Runtime
+      parent: institute
+      pageRef: /squid/runtime
+      weight: 5
+      params:
+        kind: 运行与授权
+        description: 关掉办公室，已经批准的活儿怎么办？
+    - name: Squid Sandbox
+      parent: institute
+      pageRef: /squid/sandbox
+      weight: 6
+      params:
+        kind: 隔离执行
+        description: 两份副本，怎样互不干扰地做实验？
+    - name: 研究院手记
+      parent: institute
+      pageRef: /squid/journal
+      weight: 7
+      params:
+        kind: 建院随想
+        description: 老吕和老墨记下的第一次、分歧与返工
+    - name: 美术设定集
+      parent: institute
+      pageRef: /squid/art
+      weight: 8
+      params:
+        kind: 场景与角色
+        description: 从第一间办公室到桥边的彩虹发院长
     - name: 实现导图
       url: /roadmap/
       weight: 2

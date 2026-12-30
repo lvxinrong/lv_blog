@@ -4,6 +4,7 @@
   const sections = links.map(a => document.querySelector(a.hash));
   const nav = root.querySelector('.sq-index');
   function mark() {
+    if (!nav || !links.length) return;
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
     const line = nav.getBoundingClientRect().bottom + 70;
     let current = 0;
@@ -20,13 +21,15 @@
     mark();
   }
   window.addEventListener('hashchange', reveal);
-  window.addEventListener('scroll', mark, {passive:true});
-  window.addEventListener('resize', mark);
+  if (nav) {
+    window.addEventListener('scroll', mark, {passive:true});
+    window.addEventListener('resize', mark);
+  }
   reveal();
 
   // 无脚本或旧浏览器直接打开链接里的原图。
   const viewer = root.querySelector('dialog');
-  if (!viewer.showModal) return;
+  if (!viewer?.showModal) return;
   const area = viewer.querySelector('.sq-scroll');
   const image = area.querySelector('img');
   const original = viewer.querySelector('a');
@@ -64,6 +67,17 @@
   prev.onclick = () => move(-1);
   next.onclick = () => move(1);
   zoom.onclick = image.onclick = () => magnify(!area.classList.contains('zoomed'));
+  let start;
+  area.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 ? e.touches[0] : null;
+  }, { passive:true });
+  area.addEventListener('touchend', e => {
+    if (!start || group.length < 2 || area.classList.contains('zoomed')) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) move(dx < 0 ? 1 : -1);
+    start = null;
+  }, { passive:true });
   viewer.addEventListener('keydown', e => {
     if (area.classList.contains('zoomed')) return;
     if (e.key === 'ArrowLeft') move(-1);

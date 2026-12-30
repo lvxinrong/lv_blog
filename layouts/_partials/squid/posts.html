@@ -1,0 +1,9 @@
+<div class="sq-posts">
+  {{ range . }}
+    <a href="{{ .RelPermalink }}">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      <span>{{ .CurrentSection.Title }}　/　{{ .Params.author | default site.Params.author }}</span>
+      <h3>{{ .Title }} ↗</h3><p>{{ .Params.summary }}</p>
+    </a>
+  {{ end }}
+</div>

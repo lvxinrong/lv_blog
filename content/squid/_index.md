@@ -1,5 +1,8 @@
 +++
 title = "乌贼研究院"
+outputs = ["HTML"]
+columnKind = "column"
+lastmod = 2026-12-30T00:00:00+08:00
 slug = "squid"
 layout = "squid"
 date = 2026-12-28T00:00:00+08:00
@@ -24,6 +27,9 @@ nameStory = '''
 '''
 hiddenInRss = true
 ShowToc = false
+[cascade]
+  hiddenInRss = true
+  ShowToc = false
 [cover]
   image = "squid/rain-of022.webp"
   alt = "乌贼研究院雨夜全景，院长坐在小桥边钓鱼。"
