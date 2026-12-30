@@ -25,8 +25,8 @@ nameStory = '''
 hiddenInRss = true
 ShowToc = false
 [cover]
-  image = "squid/rain.webp"
-  alt = "同一场雨，今天的研究院"
+  image = "squid/rain-of022.webp"
+  alt = "乌贼研究院雨夜全景，院长坐在小桥边钓鱼。"
 +++
 
 那天晚上，老吕本来要做个 K 线模型。为了弄清几个写代码的 AI 各自在忙什么，他找到了 Pixel Agents。翻了一圈，没找到中文版。
