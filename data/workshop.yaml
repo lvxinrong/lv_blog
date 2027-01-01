@@ -139,5 +139,5 @@ experiments:
   looped-transformer-recurrent-depth:
     run: design
     name: Loop Transformer
-    design: 固定权重，让中间层多算几遍，同时记录质量变化与额外计算成本。
-    observation: 已做代码勘察，零训练探针尚未运行。
+    design: 先建立 Qwen3-4B 能力 Baseline，再固定权重比较跳层、单层重复、连续块循环与额外循环。
+    observation: 实验已启动，Baseline 尚未验收，尚无本地运行结果。

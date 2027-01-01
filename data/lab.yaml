@@ -165,20 +165,20 @@ questions:
     boundary: 这次对齐限于给定输入、权重与运行环境。换设备或精度，还需要重新对照。
   - id: loop
     title: 让同一组层多算几遍，会有用吗？
-    status: 未执行
+    status: 进行中 · 尚无结果
     tone: open
     experiment: looped-transformer-recurrent-depth
-    subject: 给中间层再一次计算机会
+    subject: 先建立 4B 能力基线，再冻结权重改变执行深度
     steps:
       - slug: looped-transformer-recurrent-depth
-        label: 先固定权重
-        anchor: 最小起点零训练静态探针
-        text: 计划用 0.6B 做零训练探针。开头和结尾各走一次，中间同一组层重复执行，先不开 Cache。
+        label: 先固定 4B Baseline
+        anchor: baseline
+        text: 使用 36 层 Qwen3-4B，记录当前代码、权重、设备、逐题输出和资源成本。Baseline 未验收前不实现 Loop。
       - slug: looped-transformer-recurrent-depth
-        label: 把计算代价算进去
-        anchor: 想回答的问题
-        text: 对照只执行一次的基线。即使质量提高，也要单独记录每多走一轮花了多少时间。
-    boundary: 已做代码勘察，还没有运行结果。外部项目的分数不能当作本地复现。
+        label: 再比较冻结层循环
+        anchor: comparison
+        text: 不训练，分别比较跳层、单层重复、连续块循环与额外循环；执行层数、不同权重层数和额外计算分开报告。
+    boundary: 实验已启动，尚无本地运行结果。旧 0.6B 备忘和外部项目分数不能当作本次复现证据。
   - id: cuda
     title: 编译加速了训练，也省显存吗？
     status: 实测对照

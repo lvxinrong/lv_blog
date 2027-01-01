@@ -4,23 +4,26 @@ description = "不只问“它是什么”，还要问“怎样亲手验证”�
 columnKind = "serial"
 status = "ongoing"
 featured = 3
-curatedNote = "3 篇已完成实验自手搓 LLM 迁入 · 3 篇设计阶段未执行"
+curatedNote = "3 篇已完成实验自手搓 LLM 迁入 · 1 篇实验进行中 · 2 篇设计阶段未执行"
 +++
 
 **只收录满足全部以下条件的实验**：有明确、可证伪的问题；有独立对照基线或实验变量；有真实执行、测量或审计结果；允许负结果；不阻塞任何主线。番外、问答与规划不会因为改名为“实验”而进入本系列。一个实验对应本目录下一篇文章；处于设计或勘察阶段的文章必须清楚标注未执行状态，不计入已完成实验；规划摘要与占位文章不算实验成果。
 
 {{< series_reading firstLabel="进入首项" latestLabel="进入最新" >}}
 
-## 候选实验（尚未开始 · 不与已完成混算）
+## 进行中的实验
 
-{{< lab_board note="以下六项均未执行。Squid-Serving、Loop 和 Token ID 互换已有设计稿，其余三项仅有规划摘要。" >}}
+{{< lab_board note="Loop 实验已进入 4B Baseline 阶段，尚无本地运行结果；进行中不等于已验收。" >}}
+{{< lab_candidate title="Loop / Looped Transformer：Qwen3-4B 冻结层循环" tag="进行中 · Baseline 未验收" url="/experiments/looped-transformer-recurrent-depth/" urlLabel="进入实验" >}}
+先用 1～2 天建立可复跑的 Qwen3-4B 能力 Baseline，再在不训练的前提下比较跳层、单层重复、连续块循环与额外循环。原始论文、冻结模型的负结果先例和继续训练架构的边界已补充到[实验文章](/experiments/looped-transformer-recurrent-depth/)。跨轮 KV、Bridge 和 Token 级自适应深度留待后续，不计入主线里程碑。
+{{< /lab_candidate >}}
+{{< /lab_board >}}
+
+## 候选实验（尚未开始 · 不与进行中或已完成混算）
+
+{{< lab_board note="以下五项均未执行。Squid-Serving 和 Token ID 互换已有设计稿，其余三项仅有规划摘要。" >}}
 {{< lab_candidate title="Squid-Serving 换掉 Python，能多接多少请求？" tag="设计阶段 · 未执行" url="/experiments/squid-serving-language-vs-design/" urlLabel="实验大纲" >}}
 等纯 Python 服务层收官，先改调度设计，再用 Rust 对照相同策略。逐 Token 核对输出，用模拟执行器和真实模型分别测吞吐量、尾延迟和最大达标并发。
-{{< /lab_candidate >}}
-{{< lab_candidate title="Loop / Looped Transformer：共享中间层的参数效率与迭代计算对照" tag="设计已记录 · 未实现未训练" url="/experiments/looped-transformer-recurrent-depth/" urlLabel="实验文章" >}}
-实验设计与 squid-llms 只读代码勘察已记录于[实验文章](/experiments/looped-transformer-recurrent-depth/)（设计阶段）；未实现、未训练、未验收，不计入已完成实验。原始论文与准确名称待核对；比较独立层与共享中间层循环执行；区分参数效率、计算成本、质量和推理性能四类口径。与[实现导图](/roadmap/)支线探索中的同名候选对应，不计入主线里程碑。
-
-第二阶段扩展方向（个人研究假设，同样尚未开始）：动态 Loop：Token 级自适应计算深度——因果 Observer 按每个 Token 的因果信息决定跳过、执行一次、继续循环或进入下一层，区别于 MoE Router 的“由哪个专家计算”；只使用当前及过去信息，动态跳层的 KV 语义与路由塌缩必须定义并报告；按静态基线 → 人工跳层探针 → Observer 渐进，第一版只做训练或单步前向观察。详见[实现导图](/roadmap/)支线探索。
 {{< /lab_candidate >}}
 {{< lab_candidate title="Token ID 互换：同步交换 Tokenizer / Embedding / out_head / 解码映射" tag="设计已记录 · 未执行" url="/experiments/token-id-swap/" urlLabel="实验文章" >}}
 同步交换两个 Token 的 ID、Tokenizer 映射、Embedding 行、out_head 行与解码映射，检查模型语言行为是否保持不变，借此区分 ID 的标签作用与训练得到的表示、关系和计算。当前仅有[实验设计](/experiments/token-id-swap/)，未选择模型与 Token 对，未执行权重交换或生成，不计入已完成实验。
@@ -38,7 +41,7 @@ curatedNote = "3 篇已完成实验自手搓 LLM 迁入 · 3 篇设计阶段未�
 
 {{< series_details title="收录边界、写作约定与归属说明" >}}
 
-**当前状态：已开展、持续进行。** 本目录现有 6 篇实验文章，按发布时间倒序进入本页时间线（最新在前）：3 篇已完成实验（权重空间算术、Windows CUDA 对照、Qwen3 兼容性）原载[手搓 LLM](/llm/)，于 2026-12-06 迁入本目录，旧 URL 以 aliases 保留跳转，迁出后手搓 LLM 连载不再计入这 3 篇；3 篇为设计阶段（[Squid-Serving 语言与设计对照](/experiments/squid-serving-language-vs-design/)、[Loop Transformer 的 0.6B 最小复现](/experiments/looped-transformer-recurrent-depth/) 与 [Token ID 互换](/experiments/token-id-swap/)，均标注未执行）。未来每个实验对应本目录下一篇文章。
+**当前状态：已开展、持续进行。** 本目录现有 6 篇实验文章，按发布时间倒序进入本页时间线（最新在前）：3 篇已完成实验（权重空间算术、Windows CUDA 对照、Qwen3 兼容性）原载[手搓 LLM](/llm/)，于 2026-12-06 迁入本目录，旧 URL 以 aliases 保留跳转，迁出后手搓 LLM 连载不再计入这 3 篇；[Loop Transformer 的 4B 冻结层循环](/experiments/looped-transformer-recurrent-depth/)已启动但 Baseline 尚未验收；[Squid-Serving 语言与设计对照](/experiments/squid-serving-language-vs-design/)和 [Token ID 互换](/experiments/token-id-swap/)仍为设计阶段、未执行。未来每个实验对应本目录下一篇文章。
 
 ## 不纳入本系列的内容
 
@@ -63,7 +66,7 @@ curatedNote = "3 篇已完成实验自手搓 LLM 迁入 · 3 篇设计阶段未�
 - 复现材料；
 - 后续追加的修正记录。
 
-所有实验文章按发布时间倒序进入本页时间线（最新在前），已完成与设计阶段混排但状态各自标注。设计阶段的文章标注未执行状态，不进入已完成口径。
+所有实验文章按发布时间倒序进入本页时间线（最新在前），已完成、进行中与设计阶段混排但状态各自标注。进行中没有结果的部分和设计阶段文章均不进入已完成口径。
 
 主线施工顺序与阶段状态以[实现导图](/roadmap/)为准；本系列不阻塞主线，也不改变任何主线里程碑计数。
 
